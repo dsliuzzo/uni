@@ -574,6 +574,209 @@ Trasferimento dati host-host.
 >Il ricevitore calcola la checksum del segmento ricevuto. Considera se la checksum calcolata è uguale al valore del campo checksum.
 
 
+Fornisce alle entità di livello sessione le connessioni di livello trasporto, colmando le deficienze della qualità di servizio delle connessioni di livello rete (perdite, errori, ordine non garantito).
+
+## Servizi del livello
+
+È il livello più basso con significato **da estremo a estremo** (*end-to-end*): la rete è vista come una scatola nera, non interessa cosa avviene tra gli host. Per questo è implementato **solo nei sistemi terminali**. I messaggi del livello superiore vengono frammentati in **segmenti**.
+
+Funzioni principali:
+- multiplazione: più processi sullo stesso host condividono la rete, distinti tramite indirizzi di livello trasporto (in TCP/IP: le *porte*);
+- gestione della connessione (apertura, chiusura);
+- controllo di errore e di flusso da estremo a estremo.
+
+![[Modello ISO OSI-trasporto-end-to-end.png|center|480]]
+
+### Scenario
+Internet è composta da **host** (*end device*) connessi a reti a commutazione di pacchetto, a loro volta interconnesse tramite **router** (dispositivi intermedi). Dal punto di vista della rete gli host sono **sorgenti e destinazioni** dei pacchetti.
+
+I **processi**, cioè programmi in esecuzione, sono gli elementi attivi negli host: producono e consumano i messaggi. Il traffico è quindi **generato dai processi applicativi** (livello applicativo); terminali, file e dispositivi I/O comunicano tra loro tramite processi.
+- un processo deve distinguere più flussi di comunicazione con altri processi: si assume perciò che ogni processo abbia un **numero di porta**, attraverso le quali comunica con le porte di altri processi;
+- tutta la comunicazione è **inter-processo** e fornisce flussi **bidirezionali** di dati su connessioni logiche tra le porte dei processi coinvolti.
+
+### Tipi di servizio
+
+Il livello 3 è **non affidabile** (servizio *best effort*): non si accorge delle perdite di dati, di cui ci si deve occupare ai livelli superiori. Anche nel caso del livello 4, il servizio di comunicazione fornito dal livello di trasporto può essere:
+- **affidabile**: con garanzia di consegna dei messaggi nel corretto ordine (si cerca di dare garanzia della consegna);
+- **non affidabile**: implementata **solo indirizzamento** (dati non arrivano $\implies$ livello applicativo).
+
+Il tipo di servizio fornito all'applicazione dipende anche dal livello rete sottostante. Nella suite IP sono definiti due tipi di trasporto:
+- **TCP** (*Transmission Control Protocol*), orientato alla connessione e affidabile (RFC 793);
+- **UDP** (*User Datagram Protocol*), senza connessione e non affidabile (RFC 768).
+
+%% AGGIUNTA: spiegazione di RFC e IETF, non nelle slide (conoscenza generale; richiesta dall'utente in un commento sulla slide 25). Nessuna fonte in archivio/. %%
+>[!attention] AGGIUNTA — RFC e IETF
+>Un **RFC** (*Request For Comments*) è un documento di standardizzazione che descrive come sono definiti e implementati i protocolli di Internet; ogni RFC ha un numero (RFC 793 per il TCP, RFC 768 per l'UDP). La redazione degli RFC e la standardizzazione dei protocolli connessi a Internet è svolta dall'**IETF** (*Internet Engineering Task Force*, `www.ietf.org`), l'ente che si occupa della standardizzazione di qualunque protocollo associabile a Internet.
+>
+>Il percorso di standardizzazione è: si presenta all'IETF un documento (*draft*) che spiega il protocollo; il draft viene valutato e portato in discussione (grandi aziende e gruppi universitari) e, se va bene, diventa un RFC. Gli RFC di uso comune diventano **STD** (standard):
+>$$
+>\text{draft} \;\to\; \text{RFC} \;\to\; \text{STD}
+>$$
+
+### Indirizzamento: SAP e porte
+
+Il primo compito del livello di trasporto è **indirizzare i SAP** (*Service Access Point*) su cui sono attestati i diversi processi applicativi in esecuzione su un host (ad es. HTTP, FTP, SMTP). Il livello di trasporto distingue, all'interno di uno stesso host, il **processo applicativo** destinatario (o sorgente) dei dati o i diversi utenti che usano lo stesso host.
+
+Qualunque sia il tipo di servizio (affidabile o no) l'indirizzamento serve sempre, altrimenti non si arriverebbe al livello applicativo di destinazione: il livello di trasporto indirizza **processi applicativi**, mentre il livello di rete indirizza **macchine** (le interfacce di rete).
+Ogni flusso generato dall'applicazione comunica con il livello di trasporto tramite il proprio SAP, e viceversa.
+$\therefore$ far corrispondere il SAP al servizio giusto è **compito** del livello 4 (porta logica).
+
+La figura mostra due sistemi: tra applicazioni e trasporto ci sono i **SAP di livello 4** (i punti): ogni applicazione si attesta su un suo SAP, che è l'indirizzo di trasporto. Le due entità di trasporto dialogano con il **protocollo di trasporto** (tratteggiato), mentre i livelli rete usano il **protocollo di rete**, con indirizzi di livello rete (il punto).
+$\therefore$ più applicazioni condividono un unico accesso alla rete, e il trasporto le distingue grazie ai SAP.
+![[Modello TCP IP-trasporto-1.svg|center]]
+
+**Porte.** L'indirizzo IP identifica l'**host** e non gli utenti o i processi attestati all'host: l'indirizzo usato dai protocolli di trasporto è il **numero di porta**.
+Infatti, ogni elaboratore contiene un insieme di punti logici di accesso/destinazione detti **porte**: ogni porta è individuata da un intero positivo ed è il sistema operativo a mettere in corrispondenza ogni porta con il relativo processo.
+In terminologia OSI una porta non è altro che un SAP dello strato 4, situato tra gli strati di trasporto e applicativo, che identifica **univocamente** una specifica **entità** di destinazione responsabile del **processo** di destinazione.
+
+Per indirizzare un flusso servono **SAP sorgente e SAP destinazione**: l'indirizzo IP non basta. L'IP serve per raggiungere la macchina finale, ma una volta arrivati bisogna indirizzare il flusso verso il processo applicativo corretto, poiché sullo stesso host possono esserci più processi che usano protocolli diversi.
+
+L'**indirizzo completo TCP/IP** è costituito dall'insieme di indirizzo IP e numero di porta, e identifica univocamente un **processo in esecuzione** su un host. La divisione dei compiti tra lo strato di trasporto (UDP, TCP) e lo strato di rete (IP) è la seguente:
+- **IP** si occupa del trasferimento dei dati fra host collegati alle reti interconnesse: l'header IP identifica gli host sorgente e destinazione;
+- **UDP (TCP)** si occupa dello smistamento dei dati fra sorgenti o destinazioni multiple all'interno dello stesso host tramite il numero di porta.
+
+![[Modello TCP IP-trasporto-2.svg|center]]
+Il segmento di trasporto viaggia come **dati** di un datagramma IP. Quindi la componente *porta* sta nell'header di trasporto, mentre la componente *indirizzo IP* sta nell'intestazione IP.
+
+>[!important] Porta destinazione (server port)
+>Individua il **particolare servizio** che l'applicativo client sta richiedendo all'applicativo server. Deve essere **univocamente assegnata** al servizio e ha **valore globale**: deve essere conosciuta da tutti i client che a quel servizio vogliono accedere. Per richiedere un servizio, il client deve conoscere e indicare l'IP dell'elaboratore remoto e la porta associata al servizio.
+
+>[!important] Porta sorgente (client port)
+>Permette allo stesso client di attivare **diverse connessioni o sessioni** dello stesso servizio (apertura di diverse finestre del browser verso lo stesso sito Web). È scelta dall'applicativo client e ha valore **solo locale**. È importante perché, per rispondere, il server ha bisogno di conoscere anche la porta (SAP) del client.
+
+%% AGGIUNTA: 0--255 servizi storici e 256--1023 servizi nati dopo (es. HTTPS) sono commenti dell'utente %%
+%% e di Davide; la slide riporta "da 0 a 1023 (?256)": TODO verificare col prof la soglia. %%
+%% TODO: Davide scrive che per le porte 1024--65535 "una parte è gestita dal sistema operativo e un'altra dall'utente (da verificare)". %%
+**Assegnazione dei numeri di porta.** I numeri di porta devono essere **disciplinati**: i servizi devono essere conosciuti universalmente. Possono essere assegnati in due modi:
+- **assegnazione universale**: assegnati dall'**IANA** (*Internet Assigned Numbers Authority*) in maniera globale e univoca a determinati processi applicativi (*well-known ports*);
+- **assegnazione dinamica**: assegnati dal processo applicativo sorgente dopo una fase di negoziazione con il processo applicativo destinazione, e validi per una determinata sessione.
+
+La porta è individuata da un numero naturale di **16 bit**; lo spazio di numerazione è diviso in due gruppi:
+- **da 0 a 1023**: spazio riservato alle porte privilegiate o **well-known port**, per indirizzare un certo servizio. Le porte da 0 a 255 sono i servizi storici; da 256 a 1023 sono comunque molto note e riguardano protocolli nati dopo (ad es. HTTPS);
+- **da 1024 a 65535**: lasciato libero per le **porte utenti**, scelte dall'applicativo client come porta sorgente.
+
+Le well-known port sono associate agli applicativi principali (si riferiscono alla **porta destinazione**):
+
+| **Servizio** | **Porta** | **TCP** | **UDP** |
+| --- | --- | --- | --- |
+| FTP | 21 | ✓ |  |
+| Telnet | 23 | ✓ |  |
+| SMTP | 25 | ✓ |  |
+| TFTP | 69 |  | ✓ |
+| DNS | 53 | ✓ | ✓ |
+| HTTP | 80 | ✓ |  |
+| SNMP | 161 |  | ✓ |
+
+>[!question] Esaurimento delle porte
+>Le porte sono in numero finito (16 bit). Se venissero esaurite, anche per attacchi DoS mirati, non ci sarebbe modo di distinguere i flussi tra sorgente e destinazione, e potrebbero finire come gli indirizzi IP. Il problema è però meno grave: gli indirizzi IP hanno valore **globale**, le porte solo **locale** (all'host), quindi il rischio c'è ma è più contenuto.
+
+>[!important] Socket
+>
+>Il **socket** è la coppia *(numero di porta, indirizzo IP)*: tramite un socket si apre un **flusso** tra due processi applicativi. Per caratterizzare un flusso servono **due coppie**:
+>$$
+>\text{Socket}_{\text{sorgente}} = \langle \text{porta}_S,\ \text{IP}_S \rangle, \qquad \text{Socket}_{\text{destinazione}} = \langle \text{porta}_D,\ \text{IP}_D \rangle
+>$$
+>Un flusso è identificato in modo univoco dalla **coppia di socket** (sorgente e destinazione).
+
+Per questo non è un problema se due dispositivi hanno la stessa porta sorgente: ciò che identifica il flusso è la coppia completa. Quando lo stesso processo deve rispondere, lo fa con le porte invertite (la porta sorgente diventa destinazione e viceversa).
+
+![[Modello TCP IP-trasporto-3.svg|center]]
+
+Il server web B riceve tre connessioni: tutte hanno **porta destinazione 80**, ma sono distinte dalla coppia (indirizzo IP e porta sorgente) del client: gli host C e A possono anche usare la stessa porta sorgente (26145) senza confusione, perché l'IP sorgente è diverso, e il server le assegna ognuna a un proprio processo (demultiplexing).
+![[Modello TCP IP-trasporto-4.svg|center]]
+
+Un client scambia dati con un server: nella risposta le porte **si invertono** (19157 e 46428).
+
+### Multiplexing e demultiplexing
+
+- **multiplexing**: il livello di trasporto riceve dati da più **canali logici** (le porte), legati a più processi applicativi, e li invia come un unico flusso verso i livelli sotto;
+- **demultiplexing**: il processo inverso, dal flusso in arrivo si passa a più flussi distinti verso i processi giusti, in base alla porta destinazione.
+
+Multiplexing e demultiplexing ci sono **a prescindere** dal fatto che il servizio sia affidabile o no.
+
+![[Modello TCP IP-trasporto-5.svg|center]]
+Ogni processo ($P_1$, $P_2$, $P_3$, $P_4$) comunica con il livello di trasporto attraverso un **socket**. Sull'host centrale ci sono due processi che condividono la stessa rete: il trasporto li **multiplexa** in uscita (dati di $P_1$ e $P_2$ in un unico flusso) e in ingresso li **demultiplexa**, consegnando ogni segmento al socket giusto.
+
+## PDU e header
+
+### Formato del segmento UDP
+
+L'unità dati UDP (*datagramma utente*) ha **lunghezza variabile**, viene imbustata in IP e indirizzata con il campo *Protocol* pari a **17**. L'intestazione UDP è lunga **8 byte**, contro i 20 byte dell'intestazione TCP.
+
+![[Modello TCP IP-trasporto-6.svg|center]]
+L'header occupa due righe da 32 bit (8 byte) (sotto ci sono i dati dell'applicazione). Le due porte identificano i processi, *length* e *checksum* servono al controllo.
+
+#### Port number (16 bit ciascuno)
+Indirizzi delle porte **sorgente** e **destinazione**.
+
+#### Length (16 bit)
+Lunghezza in byte del datagramma UDP (**header $+$ dati**): il valore minimo è 8 byte, quando la parte dati è vuota. L'informazione è **ridondante**: l'header UDP ha lunghezza fissa di 8 byte, quindi la lunghezza della parte dati si potrebbe ricavare dal campo *Total length* dell'header IP sottraendo la lunghezza dell'header IP e gli 8 byte dell'header UDP.
+
+#### Checksum (16 bit)
+Campo **opzionale** per il controllo di errore: quando non si usa (in reti altamente affidabili) si riduce il carico di processamento di un datagramma. Ma siccome IP non fa controllo di errore sui dati, la checksum è l'**unico strumento** per verificare che i dati siano giunti a destinazione correttamente (calcolo in [[Protocolli#Controllo di errore|controllo di errore UDP]]).
+
+### Formato del segmento TCP
+
+L'header è lungo **20 byte** se il campo opzioni non viene utilizzato. Il campo dati può essere vuoto (segmenti di acknowledgment, di connessione, ecc.). Il TCP usa un **unico formato** sia per l'informazione d'utente sia per l'informazione di servizio (apertura e chiusura della connessione, controllo di errore e di flusso).
+
+![[Modello TCP IP-trasporto-7.svg|center]]
+Le prime cinque righe (20 byte) sono sempre presenti, *Options* e *Padding* compaiono solo se servono. Il campo *Control* racchiude i sei bit di controllo (URG, ACK, PSH, RST, SYN, FIN); i campi SN e RN (numeri di sequenza e di riscontro) e *Window* servono ad affidabilità e controllo di flusso.
+
+#### Source Port e Destination Port (16 bit ciascuno)
+Definiscono l'indirizzo logico del processo sorgente e del processo destinatario dei dati.
+
+#### Sequence Number – SN (32 bit)
+Numero di sequenza in trasmissione: contiene il numero di sequenza del **primo byte** di dati contenuti nel segmento, a partire dall'inizio della sessione. Se $SN=m$ e il segmento contiene $n$ byte, il prossimo SN sarà $m+n$. Il numero di sequenza è quindi associato al **byte iniziale**, non al segmento.
+
+#### Acknowledgement Number – RN (32 bit)
+Numero di sequenza in ricezione: nei segmenti in cui il bit ACK è 1 contiene il numero di sequenza del **prossimo byte** che il ricevitore si aspetta di ricevere. Il riscontro è **cumulativo**: l'ack di un SN $X$ indica che sono stati ricevuti tutti i byte fino a $X$ escluso $X$. Per convenzione l'ack contiene quindi il numero del byte **da ricevere**, non di quello ricevuto: se si è ricevuto fino al byte 10, l'ack contiene 11. In caso di connessioni interattive bidirezionali gli ack sono inviati in *piggybacking* (nei segmenti di risposta che contengono dati di utente). Il meccanismo ricorda quelli del livello 2: ack cumulativo come nel Go-Back-N e piggybacking ([[Protocolli#Controllo del flusso e ritrasmissione (tecniche ARQ)|tecniche ARQ]]). SN e RN sono usati per il controllo di errore e di flusso.
+
+>[!question] Come SN e ack rendono affidabile il TCP
+>Ad ogni byte di dati si assegna un numero di sequenza; in ogni segmento si inserisce l'SN del primo byte contenuto. I segmenti in direzione opposta portano anche un numero di acknowledgment, cioè l'SN del successivo byte atteso dal ricevitore. Quando il TCP trasmette un segmento dati ne conserva una copia in una **coda di ritrasmissione** e fa partire un **timer**; quando riceve l'ack per quei dati cancella il segmento dalla coda, mentre se l'ack non è ricevuto prima della scadenza del time-out il segmento viene **ritrasmesso**. Così il TCP mantiene la corretta sequenza dei segmenti in ricezione.
+> %% TODO: la slide aggiunge "prima di inviare una nuova sequenza di byte aspetta che la precedente venga riscontrata", che sembra in contrasto con la finestra scorrevole (sliding window): da verificare col prof. %%
+
+#### Offset (4 bit)
+Numero di **parole di 32 bit** contenute nell'intestazione TCP (da Source Port a Padding). L'intestazione non supera i 60 byte (15 parole) ed è multiplo di 32 bit.
+
+#### Reserved (6 bit)
+Riservato per usi futuri, contiene zeri.
+
+#### Control bit (6 bit)
+Il campo *Control* contiene i **flag**, cioè sei bit di controllo:
+- **URG**: vale 1 quando il campo Urgent Pointer contiene un valore significativo; indica dati urgenti, trasmessi al di fuori del controllo di flusso con un meccanismo di segnalazione end-to-end tra processi remoti;
+- **ACK**: vale 1 quando il campo Acknowledgement Number contiene un valore significativo;
+- **PSH**: vale 1 quando l'applicazione esige che i dati forniti vengano trasmessi e consegnati all'applicazione ricevente prescindendo dal riempimento dei buffer allocati fra applicazione e TCP e viceversa (di solito il riempimento del buffer scandisce la trasmissione e la consegna dei dati);
+- **RST**: vale 1 quando un malfunzionamento impone il reset della connessione;
+- **SYN**: indica l'inizio della connessione; vale 1 solo nel primo segmento inviato durante la fase di sincronizzazione fra le entità TCP (*3-way handshaking*, [[Protocolli#Gestione della connessione|gestione della connessione]]);
+- **FIN**: indica la fine della connessione; vale 1 quando la sorgente ha esaurito i dati da trasmettere.
+
+>[!question] I flag in sintesi
+>- **SYN** e **FIN**: avvio e chiusura della sessione di trasporto (l'avvio avviene con il *three-way handshake*);
+>- **RST**: chiude e riattiva la sessione (reset);
+>- **ACK**: vale 1 se il segmento porta un riscontro;
+>- **PSH**: il segmento **scavalca la normale coda di invio** del mittente. È però una forzatura solo lato mittente e non permette di scavalcare tutto il processo;
+>- **URG**: come PSH, ma agisce anche sulla **coda del destinatario**: il segmento ha precedenza su tutto il resto ed è il primo a essere gestito non appena arriva.
+>
+
+#### Window (16 bit)
+Larghezza della finestra per il controllo di flusso: il TCP ricevente riporta al TCP trasmittente il valore di una “window”, che contiene il numero di byte che, a cominciare dal valore del campo Acknowledgement Number, il TCP ricevente è disposto a ricevere. Il controllo di flusso è orientato al byte ([[Protocolli#Controllo di flusso|controllo di flusso]]). Con l'**apertura e chiusura della finestra** si gestiscono sia il **controllo di flusso** sia il **controllo di congestione**: l'aumento e la diminuzione della window sono regolati da algoritmi che cambiano in base alla versione del TCP.
+
+#### Checksum (16 bit)
+Sequenza che permette al TCP ricevente di verificare la correttezza del segmento; protegge l'**intero segmento** più alcuni campi dell'header IP, cioè uno **pseudo-header di 96 bit**. È il complemento a 1 della somma in complemento a 1 di tutte le word da 16 bit nell'header e nel testo (come l'Internet checksum, [[#Livello di trasporto (livello 3)|Internet checksum]]); se un segmento contiene un numero dispari di byte, l'ultimo byte è riempito di zeri a destra (*padding*) per formare una word di 16 bit, e il pad non è trasmesso come parte del segmento.
+
+![[Modello TCP IP-trasporto-8.svg|center]]
+Lo pseudo-header ha 12 byte ed è considerato solo per il calcolo della checksum: contiene gli indirizzi IP sorgente e destinazione, il campo Protocol e la lunghezza del segmento. **TCP length** è la lunghezza dell'header TCP più la lunghezza dei dati in byte: non viene trasmessa esplicitamente ma calcolata, e non tiene conto dei 12 byte dello pseudo-header.
+
+#### Urgent Pointer (16 bit)
+Indica i dati urgenti all'interno del segmento: contiene il numero di sequenza dell'**ultimo byte** di dati che devono essere consegnati con urgenza al processo ricevente. Tipicamente sono messaggi di controllo che esulano dalla comunicazione in senso stretto; a tale traffico ci si riferisce di solito con il nome di *out-of-band*.
+
+#### Options (lunghezza variabile)
+Presenti solo raramente; la più importante è l'MSS. Le più note sono *End of Option List*, *No-operation* e *Maximum Segment Size* (MSS, di default 536 byte). L'**MSS** serve per comunicare al TCP trasmittente la dimensione massima del segmento accettabile in ricezione; il campo è inviato soltanto nella richiesta iniziale di connessione (cioè nei segmenti con bit SYN settato); se non si usa questa opzione è ammessa una qualsiasi dimensione del segmento.
+
+#### Padding (lunghezza variabile)
+Contiene sempre degli zeri: serve come riempitivo per far sì che l'intestazione abbia una lunghezza multipla di 32 bit.
+
+## Protocolli
 Protocollo: [[Protocolli#TCP]]
 
 Protocollo: [[Protocolli#UDP]]

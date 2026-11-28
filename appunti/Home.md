@@ -11,10 +11,10 @@
 ## 2 anno
 [[Matematica 2]]
 [[Programmazione orientata agli oggetti]]
-[[Elettromagnetismo ed elettrotecnica.canvas|Elettromagnetismo ed elettrotecnica]]
+[[Elettromagnetismo ed elettrotecnica]]
 [[Metodi probabilistici della ricerca operativa]]
 [[Fondamenti di automatica]]
-[[Sistemi operativi.canvas|Sistemi operativi]]
+[[Sistemi operativi]]
 [[Algoritmi]]
 
 ## 3 anno
@@ -24,6 +24,3 @@
 [[Ricerca operativa]]
 [[Web]]
 
-
-
----

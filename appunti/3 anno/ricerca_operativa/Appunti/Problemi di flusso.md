@@ -1388,7 +1388,13 @@ f'_{ki} = f_{ki} - \delta \implies f'_{kt} = f_{kt} + \delta
 $$
 e quindi $v' = v + \delta$.
 
-Il massimo valore consentito per $\delta$ si ottiene imponendo il rispetto delle limitazioni inferiori e superiori sul flusso degli archi di $P$:
+Il massimo valore consentito per $\delta$ si ottiene imponendo il rispetto delle limitazioni inferiori e superiori sul flusso degli archi di $P$; 
+- **limitazioni superiori**
+  la limitazione superiore per un aumento del flusso su un arco è la capacità di esso
+- **limitazioni inferiori**
+  la limitazione inferiore per una diminuzione del flusso su un arco è lo 0
+
+Per identificare $\hat{\delta}$ quindi distinguiamo il calcolo in $\delta^+$ e $\delta^-$
 $$
 \hat{\delta} = \min \{ \delta^+, \delta^- \}
 $$
@@ -1396,12 +1402,7 @@ dove
 $$
 \delta^+ = \min \{ u_{ij} - f_{ij} \mid (i,j) \in P^+ \} \qquad \delta^- = \min \{ f_{ij} \mid (i,j) \in P^- \}
 $$
-%%
-Quando vado ad aumentare guardo la capacità
-Quando riduco vedo lo 0
-Per identificare $\hat{\delta}$ quindi distinguiamo il calcolo in $\delta^+$ e $\delta^-$
 Una volta calcolati identifico $\hat{\delta}$ come il minimo tra queste due quantità, in quanto la quantità di flusso da sottrarre/sommare deve essere comune a entrambi gli insiemi di archi
-%%
 
 Se $\hat{\delta} = 0$ la catena non è utile per incrementare il flusso: succede se almeno un arco di $P^+$ è **saturo** oppure almeno un arco di $P^-$ ha flusso nullo, cioè è **scarico**.
 
@@ -1453,21 +1454,23 @@ Da cui segue
 >2. Per come è definito $\hat{\delta}$, dopo l'aggiornamento del flusso sugli archi di un cammino aumentante $P$ almeno uno degli archi di $P^+$ risulterà **saturo** o uno degli archi di $P^-$ risulterà **scarico**: perciò $P$ non potrà essere un cammino aumentante per $f'$.
 >3. Il punto 4 dell'algoritmo definisce una condizione sufficiente di ottimalità, che verrà giustificato in seguito
 
-%%
-Nel momento in cui incremento di delta cappuccio il cammino non sarà più aumentante, ho almeno scaricato un arco o saturato un altro, quindi non posso più agire sullo stesso commino.
-%%
+Nel momento in cui incremento di delta cappuccio il cammino non sarà più aumentante, ho almeno scaricato un arco o saturato un altro, quindi non posso più agire sullo stesso cammino.
 
 ### Ricerca del cammino aumentante
 La visita del grafo avviene in due fasi:
 - **fase in avanti**: tecnica di **propagazione di etichette**;
 - **fase all'indietro**: **ricostruzione del cammino** mediante lettura delle etichette.
 
-%%
-Concentrandosi all'incremento del flusso un arco per volta potrebbe succedere che arriviamo ad un nodo che avrebbe un arco entrante scarico, ma tutte le sue uscite sono sature. In quel caso non posso aumentare ulteriormente il flusso, ma è tutto bloccato.
-L'idea è quella di non puntare su una sola uscita della sorgente, ma lavorare parallelamente su tutti gli archi
-su ogni nodo mantengo le informazioni riguardanti quanto flusso sto riuscendo a propagare
-mantengo nelle etichette il massimo flusso che sono riuscito a propagare fino al nodo i
-%%
+>[!question] Osservazione (perché le etichette)
+>Se cercassimo il cammino seguendo **un solo percorso alla volta** (scelgo un arco uscente da $s$, poi uno dal nodo raggiunto, e così via), potremmo arrivare a un nodo $i$ in cui potremmo ancora far entrare flusso, ma da cui **tutti gli archi uscenti sono saturi**: il percorso è bloccato e dovremmo tornare indietro e provarne un altro.
+>
+>Per evitarlo, la ricerca **non sceglie un'unica strada**: parte da $s$ ed esplora **contemporaneamente tutti gli archi utilizzabili**, allargandosi a tutti i nodi raggiungibili (come una visita in ampiezza).
+>
+>Ogni nodo raggiunto viene **etichettato** e l'etichetta ricorda:
+>- **da dove** ci si è arrivati (il predecessore), per poter poi ricostruire il cammino;
+>- **quanto flusso** al massimo si riesce a portare da $s$ fino a quel nodo lungo quel cammino parziale.
+>
+>Se l'etichetta arriva a $t$, il cammino aumentante esiste e $\text{incr}(t)$ dice di quanto aumentare il flusso.
 
 >[!important] Etichette
 >L'etichetta del nodo $i$ ha due campi: $[\text{pred}(i), \text{incr}(i)]$
@@ -1475,13 +1478,15 @@ mantengo nelle etichette il massimo flusso che sono riuscito a propagare fino al
 >- $\text{incr}(i)$ contiene il **massimo incremento** ammissibile di flusso sugli archi del cammino parziale da $s$ ad $i$.
 
 #### Propagazione delle etichette
-Alla generica iterazione indichiamo con $W^* \subset V$ l'insieme dei nodi già etichettati, e poniamo $W := W^*$.
-%%
-W e W* coincidono
-W contiene tutti i nodi etichettati
-come faccio a propagare flusso da un nodo etichettato
-Se sono ad un nodo i etichettato so come ci sono arrivato e quanto flusso sono riuscito a propagare, voglio quindi propagare più flusso possibile verso un nodo non etichettato
-%%
+Alla generica iterazione indichiamo con $W^* \subset V$ l'insieme dei nodi già etichettati, e poniamo $W := W^*$, dove $W \subseteq W^*$ contiene i nodi **già etichettati ma non ancora esplorati**, cioè quelli da cui non si è ancora provato a propagare l'etichetta. All'inizio $W^* = W = \{s\}$.
+
+>[!question] Osservazione
+>$W$ ha lo stesso ruolo della **frontiera** nelle visite di un grafo: è la struttura da cui si estrae il prossimo nodo da esplorare e in cui si inseriscono i nodi appena scoperti. $W^*$ invece corrisponde all'insieme dei **visitati** (il bit set).
+>- Se $W$ è gestito come una **coda** (FIFO), si ottiene una [[Strutture dati#Visita a ventaglio / in ampiezza|visita in ampiezza]] (BFS).
+>- Se è gestito come una **pila** (LIFO), si ottiene una [[Strutture dati#Visita a scandaglio / in profondità|visita in profondità]] (DFS).
+>
+>Per Ford-Fulkerson va bene qualsiasi ordine di estrazione. Con la coda si trova sempre il cammino aumentante con meno archi: questa variante è nota come **algoritmo di Edmonds-Karp**.
+
 Estraiamo $i \in W$, ponendo $W := W \setminus \{i\}$, e tentiamo di propagare l'etichetta ai nodi **adiacenti e non ancora etichettati**:
 $$
 \begin{aligned}
@@ -1489,14 +1494,17 @@ $$
 (j,i) \in E : j \notin W^*, \ f_{ji} > 0 &\implies \text{pred}(j) := -i, \quad \text{incr}(j) := \min \{ \text{incr}(i), \ f_{ji} \}
 \end{aligned}
 $$
-%%
-provo a propagare flusso agli adiacenti che non appartengono a W*
-In particolare mi interessano gli archi che mi possono dare un risultato di incremento del flusso
-- In avanti sono gli archi che non sono saturi
-  Se io riesco a raggiungere j da un nodo i e il suo arco non è scarico riesco a toccare j e quindi il predecessore di j è i, ci sto arrivando da i e l'incremento di j sarà il minimo tra tutto il flusso che riesco a propagare da i, ciò che ho propagato da i e il residuo di ciò che posso propagare verso j, dipende dalla capacità dell'arco i-j
-- Indietro sono gli archi che non sono scarichi
-  il predecessore sarà -i (percorso al contrario) e riesco a propagare il flusso che ho portato fino ad i, ma questo flusso è destinato a ridurre il flusso sull'arco j-i, quindi sarà il minimo tra il flusso presente già sull'arco e ciò che ho portato fino ad i
-%%
+
+>[!question] Osservazione (come si leggono le due regole)
+>Da un nodo $i$ etichettato si prova a raggiungere i nodi adiacenti $j$ **non ancora etichettati** ($j \notin W^*$), ma solo attraverso archi su cui il flusso si può davvero modificare nella direzione giusta:
+>- **Arco in avanti** $(i,j)$: deve essere **non saturo** ($f_{ij} < u_{ij}$), perché bisogna poterci **aggiungere** flusso.
+>  - $\text{pred}(j) = +i$: si arriva a $j$ da $i$ seguendo il verso dell'arco.
+>  - $\text{incr}(j) = \min\{\text{incr}(i),\ u_{ij} - f_{ij}\}$: a $j$ non può arrivare più flusso di quello portato fino a $i$, né più della **capacità residua** dell'arco.
+>- **Arco all'indietro** $(j,i)$: deve essere **non scarico** ($f_{ji} > 0$), perché il flusso portato in $i$ lo si "spinge verso $j$" **togliendolo** dall'arco $(j,i)$.
+>  - $\text{pred}(j) = -i$: l'arco si percorre al contrario.
+>  - $\text{incr}(j) = \min\{\text{incr}(i),\ f_{ji}\}$: non si può togliere più flusso di quanto ce n'è già sull'arco.
+>
+>In entrambi i casi $\text{incr}(j)$ è il **collo di bottiglia** del cammino parziale da $s$ a $j$.
 Se $(i,j)$ è saturo o se $(j,i)$ è scarico, $j$ non può essere etichettato da $i$.
 Tutti i nodi etichettati da $i$ sono inseriti in $W^*$.
 La propagazione continua fino a che $t \in W^*$ oppure $W = \emptyset$.
@@ -1565,71 +1573,79 @@ $$
 \end{array}
 $$
 
-%%
-W* induce una partizione tra i nodi etichettati e quelli non etichettati
-Da W viene fatta la pop dei nodi aggiunti per esplorare ogni singolo nodo
-Da W* non vengono rimossi nodi
-Le condizioni 10 e 17 verificano se l'arco è entrante o uscente
-7-22 cerchiamo il cammino aumentante
-23-35 modifico il flusso della rete conseguentemente a quanto trovato nei passi precedenti ricostruendo il cammino a retroso
-%%
-
->[!attention] AGGIUNTA: dubbio sullo pseudocodice
->Così come è scritto nelle slide, la riga 36 (`until esisteCamminoAumentante`) fa terminare il ciclo proprio quando un cammino **è stato trovato**, e la variabile non viene mai rimessa a False all'inizio di ogni iterazione. Il senso è: ripeti finché esiste un cammino aumentante (cioè `until not esisteCamminoAumentante`), azzerando la variabile a ogni ricerca.
+- **$W$ e $W^*$**: da $W$ si **estraggono** i nodi uno alla volta per esplorarli (riga 8); da $W^*$ invece **non si toglie mai nulla**. Quindi $W^*$ divide i nodi in due gruppi: **etichettati** ($W^*$) e **non etichettati** ($V \setminus W^*$).
+- **Righe 10 e 17**: distinguono il tipo di arco tra $i$ e $j$. La riga 10 considera l'arco **uscente** da $i$ $(i,j)$, cioè in avanti; la riga 17 l'arco **entrante** in $i$ $(j,i)$, cioè all'indietro.
+- **Righe 7–22, fase in avanti**: si propagano le etichette per cercare un cammino aumentante.
+- **Righe 23–35, fase all'indietro**: se $t$ è stato etichettato, si ricostruisce il cammino **a ritroso** da $t$ a $s$ seguendo $\text{pred}$. Il flusso **aumenta** di $\hat{\delta}$ sugli archi con $\text{pred} > 0$ e **diminuisce** su quelli con $\text{pred} < 0$. Altrimenti il flusso corrente è ottimo.
 
 ### Esempio
 Rete con flusso ammissibile iniziale $v = 6$ (la stessa di [[#Cammini aumentanti|sopra]]). In ogni figura: etichette $[\text{pred}, \text{incr}]$ accanto ai nodi, flussi **prima** dell'aggiornamento, cammino aumentante trovato in rosso.
 
->[!check] Iterazione 1: $v = 6$
->| $W$ | nodo estratto $i$ | nodi etichettati |
->|---|---|---|
->| $\{s\}$ | $s$ | $2: [+s, 1]$, $1: [+s, 4]$ |
->| $\{1, 2\}$ | $1$ | $4: [+1, 1]$ |
->| $\{2, 4\}$ | $2$ | $3: [+2, 1]$ |
->| $\{3, 4\}$ | $3$ | — ($4$ e $t$: $4$ già etichettato, $(3,t)$ saturo) |
->| $\{4\}$ | $4$ | $t: [+4, 1]$ |
+>[!check] Esempio
+>Ogni riga della tabella corrisponde al nodo estratto da $W$. Nelle colonne dei nodi c'è l'etichetta $[\text{pred}, \text{incr}]$ assegnata in quel passo. La prima riga è l'inizializzazione, con $s$ etichettato $[0, +\infty]$.
+>
+>**Iterazione 1** ($v = 6$)
+>
+>| estratto | $s$ | $1$ | $2$ | $3$ | $4$ | $t$ | $W$ | $W^*$ |
+>|---|---|---|---|---|---|---|---|---|
+>| | $[0, +\infty]$ | | | | | | $\{s\}$ | $\{s\}$ |
+>| $s$ | | $[+s, 4]$ | $[+s, 1]$ | | | | $\{1, 2\}$ | $\{s, 1, 2\}$ |
+>| $1$ | | | | | $[+1, 1]$ | | $\{2, 4\}$ | $\{s, 1, 2, 4\}$ |
+>| $2$ | | | | $[+2, 1]$ | | | $\{4, 3\}$ | $\{s, 1, 2, 4, 3\}$ |
+>| $3$ | | | | | | | $\{4\}$ | $\{s, 1, 2, 4, 3\}$ |
+>| $4$ | | | | | | $[+4, 1]$ | $\{t\}$ | $V$ |
+>
+>- Estraendo $1$: il nodo $2$ è già etichettato, quindi non lo etichetto di nuovo.
+>- Estraendo $3$: non posso raggiungere $t$ perché $(3,t)$ è saturo, quindi si continua a svuotare $W$.
+>- $t \in W$, quindi l'iterazione si arresta e ricostruisco il cammino a ritroso.
 >
 >![[Problemi di flusso-ff-it1.svg|center|450]]
->Cammino aumentante $s \to 1 \to 4 \to t$, $\hat{\delta} = 1$: $f_{s1}: 1 \to 2$, $f_{14}: 2 \to 3$, $f_{4t}: 5 \to 6$, quindi $v := 7$.
-
-%%
-aggiungi tabella quaderno
-%%
-
->[!check] Iterazione 2: $v = 7$
->| $W$ | nodo estratto $i$ | nodi etichettati |
->|---|---|---|
->| $\{s\}$ | $s$ | $2: [+s, 1]$, $1: [+s, 3]$ |
->| $\{1, 2\}$ | $1$ | — ($(1,4)$ saturo) |
->| $\{2\}$ | $2$ | $3: [+2, 1]$ |
->| $\{3\}$ | $3$ | $4: [+3, 1]$ |
->| $\{4\}$ | $4$ | $t: [+4, 1]$ |
+>Cammino aumentante $s \to 1 \to 4 \to t$, $\hat{\delta} = 1$. Incremento di $\hat{\delta}$ tutti i flussi sul cammino: $f_{s1}: 1 \to 2$, $f_{14}: 2 \to 3$, $f_{4t}: 5 \to 6$, quindi $v := 7$.
+>
+>**Iterazione 2** ($v = 7$)
+>
+>| estratto | $s$ | $1$ | $2$ | $3$ | $4$ | $t$ | $W$ | $W^*$ |
+>|---|---|---|---|---|---|---|---|---|
+>| | $[0, +\infty]$ | | | | | | $\{s\}$ | $\{s\}$ |
+>| $s$ | | $[+s, 3]$ | $[+s, 1]$ | | | | $\{1, 2\}$ | $\{s, 1, 2\}$ |
+>| $1$ | | | | | | | $\{2\}$ | $\{s, 1, 2\}$ |
+>| $2$ | | | | $[+2, 1]$ | | | $\{3\}$ | $\{s, 1, 2, 3\}$ |
+>| $3$ | | | | | $[+3, 1]$ | | $\{4\}$ | $\{s, 1, 2, 3, 4\}$ |
+>| $4$ | | | | | | $[+4, 1]$ | $\{t\}$ | $V$ |
+>
+>- Estraendo $1$ non si etichetta nulla: $(1,4)$ è saturo.
 >
 >![[Problemi di flusso-ff-it2.svg|center|450]]
->Cammino aumentante $s \to 2 \to 3 \to 4 \to t$, $\hat{\delta} = 1$: $f_{s2}: 5 \to 6$, $f_{23}: 4 \to 5$, $f_{34}: 3 \to 4$, $f_{4t}: 6 \to 7$, quindi $v := 8$.
+>Ho trovato il cammino $s \to 2 \to 3 \to 4 \to t$ su cui aumentare il flusso di $\hat{\delta} = 1$: $f_{s2}: 5 \to 6$, $f_{23}: 4 \to 5$, $f_{34}: 3 \to 4$, $f_{4t}: 6 \to 7$, quindi $v := 8$.
 >
->>[!attention] AGGIUNTA
->>Nella slide 30 l'etichetta di $1$ è riportata come $[+s, 4]$, ma $u_{s1} - f_{s1} = 5 - 2 = 3$, come nelle altre slide della stessa iterazione: è un refuso.
-
->[!check] Iterazione 3: $v = 8$
->Ora $(s,2)$ è saturo, quindi da $s$ si etichetta solo $1$; il nodo $2$ si raggiunge da $1$ percorrendo **all'indietro** l'arco $(2,1)$, che ha flusso $f_{21} = 1 > 0$.
+>**Iterazione 3** ($v = 8$)
 >
->| $W$ | nodo estratto $i$ | nodi etichettati |
->|---|---|---|
->| $\{s\}$ | $s$ | $1: [+s, 3]$ |
->| $\{1\}$ | $1$ | $2: [-1, 1]$ |
->| $\{2\}$ | $2$ | $3: [+2, 1]$ |
->| $\{3\}$ | $3$ | $4: [+3, 1]$ |
->| $\{4\}$ | $4$ | $t: [+4, 1]$ |
+>Ora $(s,2)$ è saturo, quindi da $s$ si etichetta solo $1$. Il nodo $2$ si raggiunge da $1$ percorrendo **all'indietro** l'arco $(2,1)$, che ha flusso $f_{21} = 1 > 0$.
+>
+>| estratto | $s$ | $1$ | $2$ | $3$ | $4$ | $t$ | $W$ | $W^*$ |
+>|---|---|---|---|---|---|---|---|---|
+>| | $[0, +\infty]$ | | | | | | $\{s\}$ | $\{s\}$ |
+>| $s$ | | $[+s, 3]$ | | | | | $\{1\}$ | $\{s, 1\}$ |
+>| $1$ | | | $[-1, 1]$ | | | | $\{2\}$ | $\{s, 1, 2\}$ |
+>| $2$ | | | | $[+2, 1]$ | | | $\{3\}$ | $\{s, 1, 2, 3\}$ |
+>| $3$ | | | | | $[+3, 1]$ | | $\{4\}$ | $\{s, 1, 2, 3, 4\}$ |
+>| $4$ | | | | | | $[+4, 1]$ | $\{t\}$ | $V$ |
 >
 >![[Problemi di flusso-ff-it3.svg|center|450]]
->Cammino aumentante $s \to 1 \to 2 \to 3 \to 4 \to t$ con $(2,1) \in P^-$, $\hat{\delta} = 1$: $f_{s1}: 2 \to 3$, $f_{21}: 1 \to 0$, $f_{23}: 5 \to 6$, $f_{34}: 4 \to 5$, $f_{4t}: 7 \to 8$, quindi $v := 9$.
-
->[!check] Iterazione 4: $v = 9$
->| $W$ | nodo estratto $i$ | nodi etichettati |
->|---|---|---|
->| $\{s\}$ | $s$ | $1: [+s, 2]$ |
->| $\{1\}$ | $1$ | — ($(1,4)$ saturo, $(2,1)$ scarico) |
+>Sul cammino $s \to 1 \leftarrow 2 \to 3 \to 4 \to t$, con $(2,1) \in P^-$, il flusso aumenta di $\hat{\delta} = 1$ sugli archi in avanti e diminuisce sull'arco all'indietro: $f_{s1}: 2 \to 3$, $f_{21}: 1 \to 0$, $f_{23}: 5 \to 6$, $f_{34}: 4 \to 5$, $f_{4t}: 7 \to 8$, quindi $v := 9$.
 >
->$W = \emptyset$ senza aver etichettato $t$: **STOP**, $v^* = 9$, $W^* = \{s, 1\}$.
+>**Iterazione 4** ($v = 9$, ultima)
+>
+>| estratto | $s$ | $1$ | $2$ | $3$ | $4$ | $t$ | $W$ | $W^*$ |
+>|---|---|---|---|---|---|---|---|---|
+>| | $[0, +\infty]$ | | | | | | $\{s\}$ | $\{s\}$ |
+>| $s$ | | $[+s, 2]$ | | | | | $\{1\}$ | $\{s, 1\}$ |
+>| $1$ | | | | | | | $\emptyset$ | $\{s, 1\}$ |
+>
+>- Estraendo $1$ non si etichetta nulla: $(1,4)$ è saturo e $(2,1)$ è scarico.
+>
+>$W = \emptyset$ senza aver etichettato $t$, quindi l'algoritmo termina: il flusso trovato è ottimo, $v^* = 9$, con $W^* = \{s, 1\}$.
 >![[Problemi di flusso-ff-it4.svg|center|450]]
+>
+>>[!question] Osservazione
+>>$v^*$ è uguale alla capacità degli archi che vanno dalla partizione $W^*$ al resto della rete.

@@ -1637,11 +1637,491 @@ Nelle cache dei due host l'indirizzo IP dell'altro è ora associato al MAC dell'
 Equivalente TCP/IP: [[Modello TCP IP#Livello di trasporto (livello 3)|livello di trasporto]]
 Teoria del livello: [[Modello ISO OSI#Livello trasporto (livello 4)]]
 
+## UDP
+>[!protocollo] UDP
+>Protocollo di trasporto non orientato alla connessione
+
+[[Modello TCP IP#Livello di trasporto (livello 3)|Internet checksum]] (calcolo e verifica del campo checksum UDP)
+
+L'**UDP** (*User Datagram Protocol*, RFC 768) è il protocollo di trasporto **più semplice**: usa il servizio di comunicazione e le funzionalità di IP facendo colloquiare processi remoti, e deve solo garantire il **mapping tra processi applicativi e livello di trasporto**.
+
+### Funzioni
+UDP aggiunge due funzionalità a quelle di IP:
+- l'**indirizzamento** delle applicazioni, cioè il de/multiplexing delle informazioni tra le varie applicazioni tramite il concetto di porta ([[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]);
+- un **blando controllo d'errore sull'header** dei messaggi, cioè una checksum (opzionale) per verificare l'integrità dei dati. È “blando” perché non è obbligatorio e il controllo del messaggio è demandato al livello applicativo.
+
+### Servizio
+>[!important] Servizio offerto da UDP
+>UDP fornisce un servizio di tipo **datagram**, che **non garantisce la consegna** e non esercita nessun controllo sul flusso e riordinamento delle unità informative emesse dall'applicazione:
+>- **connectionless** (pacchetti fuori sequenza): non serve concordare una sessione con la destinazione, si inviano direttamente i pacchetti;
+>- **non affidabile** (pacchetti persi): si invia e basta, senza preoccuparsi dell'arrivo dei segmenti; con una logica *best effort* come quella di IPv4, la perdita di un pacchetto non può essere rilevata;
+>- **senza controllo di flusso** (saturazione del ricevitore): se i segmenti sono inviati troppo velocemente non c'è modo di sapere se il destinatario riesce a gestirli. Il destinatario lento può scartarli perché non riesce a bufferizzarli, ma il mittente non lo sa mai e non diminuisce il flusso: non si regola il flusso in base alle risorse del destinatario.
+>
+>Non prevede meccanismi di **recupero da errori** (ad es. ritrasmissioni in caso di errori o perdite): eventuali meccanismi di ritrasmissione, se necessari, sono gestiti direttamente dall'applicazione.
+
+### Applicazioni
+UDP è usato da quegli applicativi che non necessitano di un trasferimento affidabile e per i quali l'overhead dovuto alla fase di apertura di un servizio di trasporto orientato alla connessione non sarebbe giustificato. Tra questi: DNS (*Domain Name System*), NFS (*Network File System*), SNMP (*Simple Network Management Protocol*), RIP (*Routing Information Protocol*).
+
+Se le reti su cui passano i dati hanno tassi di errore molto bassi, l'UDP è una buona scelta: la comunicazione funziona bene e il processo applicativo non degrada, mentre gli eventuali controlli (ad es. sui ritardi) sono demandati ai protocolli di livello applicativo, che hanno un loro modo di garantire la qualità.
+
+UDP è usato anche dai servizi che **non possono tollerare il controllo di flusso** del TCP, come i servizi di trasporto di flussi *stream* (voce o video, traffico multimediale), dove UDP è più leggero seppur meno affidabile. In questo caso di solito alle funzionalità di UDP si aggiungono quelle del protocollo **RTP** (*Real Time Protocol*), che ha come compito principale quello di aggiungere all'header UDP la **numerazione dei pacchetti** e il **time-stamp**.
+
+### Pacchetto UDP
+UDP accetta dal livello superiore dati **senza vincoli sulla loro lunghezza**, eventualmente li frammenta e li invia in datagrammi IP distinti. Come ogni segmento di trasporto, viaggia come dati di un datagramma IP (incapsulamento in [[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]); il formato dell'header è in [[Modello TCP IP#Formato del segmento UDP|formato UDP]].
+
+### Controllo di errore
+
+La checksum copre **tutto il datagramma utente UDP** (header e dati) e anche il cosiddetto **pseudo-header**, che è considerato solo ai fini del calcolo della checksum ma **non viene trasmesso** a destinazione. Lo pseudo-header è costituito da alcuni campi dell'header IP: gli indirizzi IP sorgente e destinazione (32 bit ciascuno), il campo Protocol (8 bit) che identifica il protocollo UDP, più la lunghezza del datagramma utente UDP (16 bit) e 8 bit di padding per avere una lunghezza totale multipla di 16 bit. Il calcolo segue l'Internet checksum ([[Modello TCP IP#Livello di trasporto (livello 3)|Internet checksum]]).
+
+![[Protocolli-UDP-1.svg|center]]
+La figura mostra i 96 bit dello pseudo-header: le due righe di indirizzi IP e una riga con padding (zeri), Protocol e lunghezza UDP. Non fanno parte del datagramma: sono ricostruiti da sorgente e destinazione solo per calcolare la checksum.
+
+La checksum applicata allo pseudo-header permette di verificare che il datagramma sia giunto **alla destinazione corretta**: il solo controllo sull'header UDP non fornirebbe questa garanzia, perché non contiene l'informazione sul sistema di destinazione. Se uno di questi dati fosse sbagliato, non si arriverebbe mai al processo destinazione (si è sbagliata la macchina oppure le informazioni di controllo).
+
+La checksum UDP ripete un controllo già fatto al livello 2: è il prezzo dell'[[Modello ISO OSI|isolamento dei livelli]].
+
+### UDP e congestione
+![[Protocolli-UDP-2.svg|center]]
+La figura mostra il trasmettitore (TX) che invia a un ricevitore (RX) lungo l'asse del tempo; lo spessore delle frecce è la velocità di invio. Il TX parte **a piena velocità**; quando ha meno dati da inviare la velocità scende; quando i dati aumentano di nuovo la rete si congestiona e parte dei pacchetti viene **persa**. Dato che l'RX non manda alcun **feedback**, il sovraccarico del ricevitore non viene notificato e UDP **non riduce il carico** (il *packet rate*) neppure in congestione.
+
 ## TCP
 >[!protocollo] TCP
 >Protocollo di trasporto orientato alla connessione
 
-## UDP
->[!protocollo] UDP
->Protocollo di trasporto non orientato alla connessione
-[[Modello TCP IP#Livello di trasporto (livello 3)|Internet checksum]] (calcolo e verifica del campo checksum UDP)
+Il **TCP** (*Transmission Control Protocol*) è definito nell'RFC 793; l'RFC 1122 identifica dei bug, l'RFC 1323 contiene delle estensioni. È un protocollo **“con connessione”** che fornisce un servizio **affidabile end-to-end** tra coppie di processi su host remoti. Il TCP effettua funzioni di:
+- indirizzamento di uno specifico utente all'interno di un host (multiplazione e de-multiplazione delle informazioni);
+- trasferimento di un flusso informativo continuo e bi-direzionale (*byte stream*), ma non strutturato, tra host remoti (funzione di *segmentation & reassembly*);
+- gestione delle connessioni;
+- controllo e recupero di errore;
+- controllo di flusso;
+- controllo di congestione;
+- riordinamento delle unità informative.
+
+Rispetto all'UDP il TCP fa molte più cose, quindi ha bisogno di più **strutture dati** e più **informazioni di controllo** (header di almeno 20 byte contro gli 8 dell'UDP).
+%% Davide: "dividi gerarchicamente basandoti su queste funzioni": le sezioni seguono le funzioni (indirizzamento, connessione, trasferimento dati, flusso, errore, congestione). %%
+
+### Indirizzamento TCP
+
+**Multiplexing**: per permettere ai processi in un host di usare contemporaneamente le facilità di comunicazione del TCP, il TCP fornisce un insieme di indirizzi o porte in ogni host. L'indirizzo completo TCP/IP ([[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]) è l'insieme di indirizzo IP e numero di porta e viene spesso chiamato **socket** ([[Modello TCP IP#Indirizzamento SAP e porte|socket]]):
+$$
+\text{porta@IP\_Address} = \text{porta@Host\_Id.Net\_Id}
+$$
+Ad esempio `molinaro@telecom.deis.unical.it` oppure `molinaro@160.97.25.95`.
+
+La componente *porta* è nell'intestazione dell'unità dati TCP, mentre la componente *indirizzo IP* è nell'intestazione dell'unità dati IP: è l'incapsulamento del pacchetto visto in [[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]. Questo significa che **tutte le connessioni in atto tra due specifici host usano gli stessi indirizzi IP** di sorgente e di destinazione, e sono distinte solo a livello TCP. Ne segue che queste connessioni possono essere viste come **multiplate** su un unico “canale” IP di comunicazione (non su una connessione IP, dato che IP è *connectionless*).
+
+Una **connessione TCP** è identificata dalla **coppia di socket** (sorgente e destinazione) associata ai due processi (*end-point*) che hanno stabilito la connessione. Un numero di porta può essere usato per più connessioni, ma l'insieme dei socket di sorgente e destinazione identifica univocamente una connessione: ad esempio un server web può avere più connessioni contemporaneamente attive sulla porta 80 e le distingue sulla base dell'indirizzo IP e del numero di porta dei client.
+
+![[Protocolli-TCP-1.svg|center]]
+La figura mostra tre end-point, ciascuno scritto come (porta; indirizzo IP). L'end-point A è impegnato **nello stesso momento** in due connessioni TCP: la connessione 1 con B e la connessione 2 con C. B e C sono server sulla porta 21 (FTP), che a destinazione fa capo allo stesso processo applicativo; la coppia di B si trova sull'end-point B, e così per C. A è il client e usa una porta sorgente **sopra 1023**: non si usano porte ben conosciute come porte client, perché rivelerebbero informazioni sul servizio. Ogni connessione è identificata dalla coppia di end-point.
+
+**Assegnazione del numero di porta.** Può essere:
+- **statica**: l'identificativo è staticamente associato all'applicazione e si usano identificativi inferiori a 255. Oltre ai servizi della tabella delle well-known port ([[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]: FTP 21, TELNET 23, SMTP 25, DNS 53) ci sono ad es. Echo (7), Time (37), X400 Mail Service (103) e NNTP (119, *USENET News Transfer Protocol*);
+- **dinamica**: l'identificativo è assegnato direttamente dal **sistema operativo** al momento dell'apertura della connessione.
+
+Per rendere più semplice l'uso delle interfacce utente, alcuni processi applicativi effettuano l'indirizzamento automatico delle porte: se si vuole attivare una sessione telnet sarà l'applicativo a indirizzare automaticamente i dati alla porta 23.
+
+### Gestione della connessione
+
+Il TCP è orientato alla connessione: ci sono le fasi di **instaurazione** della connessione, **trasferimento dati** e **abbattimento** (rilascio) della connessione. Prima di iniziare il trasferimento di informazioni verso un utente remoto deve essere instaurata una connessione, tramite un meccanismo di sincronizzazione noto come **three-way handshake** (stretta di mano in 3 fasi).
+
+**Perché serve la sincronizzazione.** IP non è affidabile: i datagrammi possono essere persi, ritardati, duplicati o consegnati fuori sequenza, e il TCP ritrasmette i segmenti persi dopo un certo timeout. La sincronizzazione serve a risolvere le situazioni anomale che ne derivano:
+- un segmento appartenente a una “vecchia” connessione può arrivare a un host dopo che tra gli stessi processi è stata instaurata una nuova connessione;
+- un host “cade” e perde traccia delle connessioni ancora in atto.
+
+%% Correzione: la slide scrive 4 ms, ma 1/(2 Mbit/s / 8) = 4 us, ed è il valore coerente con 4.7 ore. %%
+>[!important] Numero di sequenza iniziale (ISN)
+>**Obiettivo**: evitare la presenza di segmenti duplicati ritardati (con lo stesso numero di sequenza), cioè assicurarsi che un pacchetto e tutti i suoi riscontri siano “morti” dopo un tempo $T$, il **MSL** (*Maximum Segment Lifetime*).
+>
+>**Soluzione**: ogni host usa un **clock** (non sincronizzato con gli altri) che incrementa un contatore binario a passi regolari, con una cadenza che dipende dalla velocità della rete (a 2 Mbit/s è di $4\,\mu$s, cioè $1/(2\text{M}/8)$).
+>- il valore del clock è usato per numerare i byte generati;
+>- il contatore deve avere un numero di bit maggiore o uguale a quello dei numeri di sequenza (32 bit);
+>- il clock deve continuare a funzionare anche quando l'host va in *crash*.
+>
+>**Requisiti**: ogni volta che si instaura una nuova connessione l'host trasmittente sceglie in modo **pseudo-casuale** un numero di sequenza iniziale (**ISN**) di 32 bit, pari al valore del suo contatore (tra 1 e $2^{32}=4.294.967.296$). Gli ottetti successivi sono numerati sequenzialmente a partire dall'ISN scelto durante il three-way handshake. Lo spazio dei numeri di sequenza deve essere abbastanza ampio perché, quando i numeri si ripetono, i vecchi datagrammi con lo stesso numero siano già scomparsi dalla rete.
+
+Dato che i segmenti restano in rete per non più del MSL, si vuole che il **MSL sia minore del tempo di ciclo del clock**. A 2 Mbit/s servono circa $4\,\mu\text{s}\cdot 2^{32}\approx 4{,}7$ ore per compiere un ciclo completo di valori di ISN; anche a 100 Mbit/s il ciclo dura circa 5,7 minuti, comunque molto più del MSL, che è dell'ordine delle decine di secondi (120 s). Si può quindi assumere che l'ISN sia unico. Bisogna inoltre evitare che i numeri di sequenza vengano assegnati a nuovi segmenti per un tempo $T$ dopo il loro potenziale uso come ISN: ogni segmento occupa uno o più numeri di sequenza nello spazio da 1 a $2^{32}$, e i numeri usati restano “occupati” per MSL secondi dopo un crash (*quiet time*), per essere sicuri che quei segmenti siano scomparsi dalla rete.
+
+**Three-way handshake: instaurazione.** Serve perché i numeri di sequenza non sono collegati a un clock globale della rete. Le due entità TCP si sincronizzano scambiandosi il proprio **ISN**, cioè il numero da cui saranno numerati tutti i byte trasmessi; ciascuna invia il proprio ISN e riceve una conferma dall'altra parte:
+1. A $\to$ B   SYN: il mio numero di sequenza è $X$;
+1. A $\leftarrow$ B   ACK: il tuo numero di sequenza è $X$;
+1. A $\leftarrow$ B   SYN: il mio numero di sequenza è $Y$;
+1. A $\to$ B   ACK: il tuo numero di sequenza è $Y$.
+
+I passi 2 e 3 sono combinati in un unico messaggio, perciò la procedura è detta **three-way** (o *three-message*) **handshake**.
+
+![[Protocolli-TCP-2.svg|center]]
+La figura mostra l'apertura della connessione nel tempo (verso il basso): in rosa le primitive tra TCP e livello applicativo (ULP, *Upper Layer Protocol*), in blu i tre segmenti dell'handshake, in verde i primi dati.
+- **1–2**: perché dal lato server ci sia un processo in ascolto su una porta, il TCP va attivato con la primitiva **PASSIVE_OPEN**, che predispone il server alla ricezione di richieste di connessione. Dal lato client, quando si vuole effettivamente aprire una connessione, si passa al TCP locale la primitiva **ACTIVE_OPEN**, che contiene il socket di destinazione.
+- **3**: il primo segmento del client è un **SYN** (bit SYN a 1); il campo ISN contiene il numero iniziale scelto dal TCP del client.
+- **4**: il server risponde con un **SYN-ACK** (bit SYN e ACK a 1): l'ISN contiene il numero iniziale scelto dal server (dal valore del suo contatore), mentre l'Ack Number riscontra il segmento precedente (ISN ricevuto più 1).
+- **5**: l'apertura si completa con un segmento vuoto con l'**ACK** finale del client, che riscontra il SYN-ACK del server (numero riscontrato pari al numero di sequenza del destinatario più 1).
+- **6, 8**: il client invia al livello applicativo la primitiva *Connection opened* e comincia a trasmettere dati. Il SN dei messaggi 5 e 8 è lo stesso perché l'invio degli ACK **non incrementa** il SN.
+- **7, 9**: il destinatario comincia a trasmettere solo dopo aver ricevuto il terzo segmento e aver inviato al proprio livello applicativo la primitiva *Connection opened*.
+
+**Maximum Segment Size.** Quando il TCP trasmittente invia il primo segmento (SYN) per instaurare una connessione, può inserire nel segmento l'**MSS**, cioè la massima dimensione del campo dati di utente che è in grado di trattare. Il TCP ricevente risponde comunicando la propria MSS; con questo scambio le due entità stabiliscono l'MSS comune, cioè **il minore tra i due** (è la negoziazione richiamata nella segmentazione, [[#Trasferimento dati TCP|trasferimento dati]]). La scelta dell'MSS dipende da due fattori:
+- la dimensione della **memoria** a disposizione delle entità TCP;
+- la **MTU** (*Maximum Transfer Unit*) della sottorete a cui è connesso l'end-system, resa nota a IP e TCP dal software che interfaccia TCP/IP alla sottorete (il *driver di rete*).
+
+L'MSS si calcola sottraendo all'MTU la dimensione degli header IP e TCP (in genere le opzioni non si usano e gli header sono di 20 byte ciascuno). Se il trasmittente non specifica l'MSS nel SYN si usa il valore di default di **536 byte**: sommato ai 40 byte di header IP e TCP dà un datagramma IP di **576 byte**, che tutti i sistemi di Internet devono necessariamente accettare e gestire. Oggi si tende a usare MSS molto più grandi per aumentare l'efficienza e la velocità del collegamento (con IPv6 si arriva a una MTU di 1280 byte).
+
+**Rilascio di una connessione.** Avviene con un meccanismo analogo, un three-way handshake modificato. Una connessione TCP è bidirezionale e può essere vista come **due flussi indipendenti**, uno per direzione: nel rilascio le due vie sono chiuse indipendentemente.
+- Quando un programma applicativo non ha più dati da trasmettere ordina al TCP di chiudere la connessione “in una direzione”. Il TCP finisce di trasmettere gli eventuali dati rimasti nel buffer, ne aspetta il riscontro e invia un **FIN** (bit FIN a 1) al TCP ricevente.
+- Il TCP ricevente risponde con un **ACK** e poi avvisa il suo livello applicativo che non ci sono più dati (questa fase può richiedere tempo, se c'è un'interazione umana).
+- Intanto i dati possono continuare a fluire nella direzione ancora aperta, e il TCP che ha chiesto la chiusura continua a inviare i riscontri, finché anche l'altra direzione non viene chiusa.
+
+Normalmente servono **4 segmenti** (2 FIN e 2 ACK), ma il primo ACK e il secondo FIN possono viaggiare nello stesso segmento, e allora ne bastano 3:
+
+|  | **Caso 1** | **Caso 2** |
+| --- | --- | --- |
+| 1) A $\to$ B | FIN (ho finito, non ho più dati) | FIN (ho finito, non ho più dati) |
+| 2) A $\leftarrow$ B | ACK (OK) | ACK (ho ancora dei dati da trasmettere) |
+| 3) A $\leftarrow$ B | FIN (ho finito anch'io) | FIN (ho finito anch'io) |
+| 4) A $\to$ B | ACK (OK) | ACK (OK) |
+
+![[Protocolli-TCP-3.svg|center]]
+La figura mostra la chiusura delle due direzioni: A chiude la sua con FIN (2) e riceve l'ACK (3); B avvisa la sua applicazione (4) e, quando anche questa non ha più dati (5), chiude l'altra direzione con il proprio FIN (6), riscontrato da A (7).
+
+Il rilascio è **più complesso** dell'instaurazione: informare un'applicazione che è arrivata una richiesta di chiudere una direzione e ottenere una risposta può richiedere un tempo considerevole (ad es. se c'è un'interazione umana). Il meccanismo non garantisce la corretta chiusura in ogni caso, e il TCP rimedia con dei **timeout** pari a 2 MSL: se il FIN non è seguito da un ACK, dopo un tempo sufficiente la connessione full-duplex viene chiusa. L'altra parte può non accorgersene subito, ma prima o poi si rende conto che nessuno risponde e chiude a sua volta.
+
+**Reset.** Se una connessione non può essere chiusa con la procedura normale per situazioni anomale, o se un'applicazione è forzata a chiudere immediatamente, il TCP prevede una procedura di **reset**: si invia un segmento con il bit **RST** a 1, e alla sua ricezione la connessione è terminata subito, senza scambio di altri messaggi; il TCP ne informa i programmi applicativi.
+
+### Trasferimento dati TCP
+
+![[Protocolli-TCP-4.svg|center]]
+La figura riprende lo schema dei livelli ([[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]) e mostra le due interfacce del TCP: verso l'applicazione l'interfaccia è a **stream** (flusso continuo di byte), verso il livello rete è a **blocchi** (i segmenti, consegnati a IP come unità distinte).
+
+**Segmentazione.** Il TCP accetta dal livello applicativo un flusso continuo di dati non strutturati (*byte stream*), li frammenta e li invia in unità dati distinte, detti **segmenti**. La lunghezza massima dei segmenti (**MSS**, *Maximum Segment Size*) viene negoziata durante la fase di apertura della connessione ed è comunque inferiore a 64 kbyte, dato che il segmento deve poter utilizzare il payload di un unico pacchetto IP, e dipende dall'**MTU** (*Maximum Transmission Unit*).
+
+Il flusso informativo che arriva dal livello applicativo viene quindi spezzettato in segmenti di dimensione massima pari all'MSS. Sorgente e destinazione conoscono l'MSS perché il TCP è orientato alla connessione: prima di trasmettere, la sorgente fa una richiesta verso la destinazione (*three-way handshake*) e in questa **negoziazione** le due parti si mettono d'accordo sull'MSS; solo dopo si può iniziare a spezzettare l'informazione. Dividendo la dimensione del file originale per l'MSS si ottiene il numero di segmenti in cui viene diviso. Il TCP fa così da intermediario tra il flusso di dati dell'applicazione e la suddivisione in pacchetti dei livelli inferiori.
+
+![[Protocolli-TCP-segmentazione-mss.svg|center]]
+La figura mostra a sinistra i dati da trasmettere che arrivano dall'applicazione come un flusso unico. Il TCP ne stacca porzioni di dimensione al massimo pari all'MSS e ognuna diventa un **segmento** che parte sulla linea verso la rete.
+
+**Buffer.** Il TCP utilizza dei **buffer software** per immagazzinare i byte di dati finché si costruisce il segmento. Tipicamente è il TCP a decidere quando un segmento va trasmesso, anche se l'applicazione ha dei mezzi (la funzione *push*) per forzare la trasmissione prima che il TCP intervenga in modo automatico. Anche dal lato ricevente il TCP raccoglie i byte in un buffer, che successivamente (quando il buffer si riempie o un flag URG viene ricevuto) trasmette al livello superiore sotto forma di un flusso continuo di byte; l'applicazione ricevente assorbe i byte dal buffer in base alla sua velocità di elaborazione.
+
+![[Protocolli-TCP-buffer-ack.svg|center]]
+La figura mostra la sorgente S e la destinazione D, con in mezzo la rete IP (*IP backbone*) vista come una **black box**. Il segmento TCP viene inviato nella rete e, dopo un certo tempo, la destinazione risponde con un **ACK**.
+- **Buffer di trasmissione**: per dare affidabilità la sorgente, non sapendo se il segmento arriverà a destinazione, deve **bufferizzarlo**. Quando invia un segmento non lo toglie dal buffer: lo toglie solo quando ne riceve il **riscontro** (i segmenti in coda sono numerati in ordine di invio, e la cella barrata, il segmento 1, è quello riscontrato e rimosso).
+- **Buffer di ricezione**: anche la destinazione ha un buffer. La sorgente non si blocca a ogni segmento (come nello stop-and-wait) ma ne manda più di uno con una certa velocità, senza sapere come si comporta il destinatario. Se il destinatario è lento a decapsulare, grazie al buffer continua a ricevere segmenti senza perderli.
+- **ACK**: ricevuto il segmento 10, la destinazione risponde con ACK 11, cioè il numero del prossimo byte atteso ([[Modello TCP IP#Formato del segmento TCP|formato TCP]]).
+- **URG**: un segmento urgente **scavalca la coda di ricezione** e viene consegnato subito al processo applicativo (dati urgenti, più avanti).
+
+Le code sono comunque di dimensione **limitata** (troncate), e il protocollo ha modo di segnalare al processo applicativo che si stanno inviando o ricevendo troppi segmenti.
+
+**Orientato al byte.** Il TCP è un protocollo orientato al byte e non al messaggio, quindi i **confini** tra i messaggi non devono essere mantenuti in ricezione: se il processo sorgente fa un'operazione di scrittura di 4 blocchi di 512 byte ciascuno su un flusso TCP, il processo ricevente può ricevere i dati in 4 blocchi di 512 byte, o in 2 blocchi di 1024 byte, o in 1 blocco da 2048 byte, o in altri modi. Ogni byte è numerato con un numero di sequenza di 32 bit. Anche se si parla di MSS, in realtà il protocollo di trasporto manda una certa **quantità di byte**: quando ritrasmette i dati ragiona in termini di byte da inviare, non di segmenti da MSS.
+
+**Push.** In generale il riempimento dei buffer di trasmissione e ricezione determina il trasferimento dei dati, ma il livello applicazione ha modo di intervenire per forzare l'invio di alcuni dati. L'applicazione sorgente può richiedere al TCP sorgente l'**invio immediato** dei dati verso il TCP destinazione: in questo caso usa il flag **PUSH**. Ad esempio, se un utente è collegato in telnet su un terminale remoto, dopo aver digitato una linea e premuto Carriage Return è necessario che la linea venga immediatamente inviata all'host remoto senza bufferizzarla in attesa della linea successiva.
+
+**Dati urgenti.** A volte è necessario inviare dei dati urgenti (*out of band*) senza aspettare che l'entità ricevente finisca di elaborare i dati precedentemente trasmessi (molti dati possono essere in viaggio, nei router sul path e nella coda di input dell'host remoto). Ad esempio, in una sessione Telnet un utente potrebbe inviare un segnale di interrupt (DEL o CTRL-C) che termini immediatamente l'applicazione remota, e il segnale deve poter essere inviato senza aspettare che l'host remoto elabori tutti i dati già inviati.
+
+I dati urgenti hanno **priorità** su tutti gli altri dati già inviati e vengono trasmessi al processo remoto immediatamente; quando i dati urgenti sono stati elaborati, il processo remoto riprende in esame i dati “normali”. Il meccanismo usato dal TCP consiste in tre passi:
+1. l'applicazione sorgente “setta” il bit URG del segmento per avvertire il TCP sender di smettere di accumulare i dati e inviare “immediatamente” tutto quello che ha bufferizzato verso il TCP destinazione;
+1. appena i dati urgenti sono ricevuti dal TCP remoto, l'applicazione ricevente viene **interrotta** (riceve un “signal” in terminologia UNIX) in modo che smetta qualsiasi operazione e legga i dati urgenti;
+1. la fine dei dati urgenti è marcata dall'applicazione sender, che inserisce nel campo **Urgent Pointer** il numero di sequenza dell'ultimo byte di dati urgenti.
+
+**Full-duplex e finestra scorrevole.** Le operazioni di segmentazione e riassemblamento possono avvenire **in parallelo**, cioè il TCP è un protocollo **full-duplex punto-punto**. Il trasferimento dati avviene secondo un meccanismo di **sliding window**: all'invio di un segmento il sender fa partire un timer; quando il segmento arriva a destinazione il receiver invia un segmento con il riscontro del segmento ricevuto; se il timer del sender scade prima della ricezione del riscontro, il sender ritrasmette il segmento. Il TCP utilizza un **unico formato** di trame ([[Modello TCP IP#Formato del segmento TCP|formato TCP]]) sia per la trasmissione di informazione d'utente sia per l'informazione di servizio (apertura e chiusura della connessione, messaggi per il controllo di errore e di flusso).
+
+%% NON ANCORA FATTO A LEZIONE: le slide 11 (UDP-TCP) fatte finora arrivano alla 48 (formato dell'unità dati TCP, in [[Modello TCP IP#Formato del segmento TCP|formato TCP]]). Da qui in poi è materiale dagli appunti di cla, da scommentare quando lo facciamo.
+
+**Finestre in trasmissione e in ricezione.** La strategia del TCP per il trasferimento dati usa **riscontri solo positivi** (PAR, *Positive Acknowledge with Retransmission*) ed è basata su **finestre** in trasmissione e in ricezione. Rispetto a meccanismi come lo Stop & Wait, che prevedono un riscontro per ogni unità dati, le finestre permettono di aumentare la portata del collegamento. Il TCP vede i dati come una sequenza di byte, quindi la finestra opera **a livello di byte** (e non di trama o pacchetto, come in X.25):
+- la **finestra in trasmissione** è il numero di byte che possono essere inviati senza ricevere un riscontro;
+- la **finestra in ricezione** è il numero di byte che possono essere accettati fuori sequenza.
+
+Nel TCP le due finestre hanno la **stessa dimensione**. Questa non è decisa dal mittente: è il destinatario a comunicarla nel campo *Window* (16 bit) “ogni volta” che emette un segmento, quindi varia dinamicamente nel tempo. Per questo si chiama **Advertised Window** (finestra “pubblicizzata” dal destinatario al mittente).
+
+All'inizio della connessione il mittente emette un numero di byte pari alla dimensione $W$ della finestra e poi si ferma in attesa di un riscontro. I riscontri sono solo positivi e possono essere **cumulativi**: il destinatario indica nell'Acknowledgement Number il *prossimo* byte che si aspetta, cioè conferma che *tutti* i byte precedenti sono arrivati correttamente, e comunica la nuova dimensione $W$. Ricevuto un riscontro con Ack Number $x$, il mittente sposta in avanti la finestra e può inviare, senza attendere, i byte da $x$ a $x+W$.
+
+>[!important] Variabili della finestra
+>- **SND.NXT**: il prossimo numero di sequenza che il sender userà;
+>- **SND.UNA**: il più vecchio numero di sequenza trasmesso e non ancora riscontrato (*unacknowledged*);
+>- **RCV.NXT**: il prossimo numero di sequenza che il receiver si aspetta di accettare.
+>
+>Quando il sender trasmette un segmento fa avanzare SND.NXT; quando il receiver accetta un segmento fa avanzare RCV.NXT e invia un riscontro; quando il sender riceve il riscontro fa avanzare SND.UNA. Le variabili avanzano della lunghezza dei dati nel segmento, e la loro differenza è una misura del ritardo della comunicazione. Se il flusso è momentaneamente fermo (*idle*) e tutto è stato riscontrato, le tre variabili sono uguali.
+
+Una volta stabilita la connessione, **tutti** i segmenti devono trasportare informazioni di riscontro.
+
+### Controllo di flusso
+
+Il controllo di flusso è una procedura attuata in modo coordinato tra sorgente e destinatario per **limitare il flusso dei dati** in funzione delle risorse disponibili **nei sistemi terminali**, prescindendo dal traffico in rete. Lo scopo è evitare che il mittente invii segmenti a un destinatario che “in quel momento” non può riceverli, per mancanza di risorse di elaborazione o di memoria. È indispensabile in Internet, dove comunicano calcolatori di dimensioni e capacità diverse: il più lento deve poter rallentare l'altro.
+
+È implementato con lo stesso meccanismo del controllo di errore, a **finestra scorrevole** (*sliding window*) di tipo **credit allocation**:
+- l'ampiezza della finestra è **variabile**;
+- il meccanismo è orientato al byte: la finestra è, istante per istante, il numero massimo di byte che si possono trasmettere verso il destinatario.
+
+Il destinatario scrive nel campo *Window* la larghezza $W$ (in byte) della finestra che il mittente dovrà usare da quel momento, finché non arriva un segmento con un valore diverso. Un riscontro con **Ack Number** $=x$ e **Window** $=W$ significa che:
+- sono riscontrati tutti gli ottetti ricevuti fino a quello numerato $x-1$;
+- il trasmittente può trasmettere, senza attendere altri riscontri, fino a ulteriori $W$ ottetti, cioè fino all'ottetto $x+W-1$.
+
+Di solito la finestra di ricezione (RW) è un multiplo dell'MSS, $n\cdot\text{MSS}$, per evitare una segmentazione poco efficiente. Ad esempio, con RW $=301$ byte e MSS $=100$ byte il trasmittente sarebbe indotto a formare anche segmenti da 1 byte, a cui aggiungere gli header TCP e IP (20 byte ciascuno) e quello di livello 2 (8 byte con PPP): per inviare 1 byte se ne inviano 49.
+
+La finestra comunicata dal ricevitore rappresenta quindi anche la quantità di dati che il destinatario è disposto a ricevere, in funzione della sua capacità di calcolo e della sua memoria. Il ricevitore può variarla **dinamicamente** e limitare il ritmo di trasmissione se non riesce a gestirlo; il trasmettitore però la modificherà solo dopo aver ricevuto dati corretti e in sequenza che abbiano “riempito” le finestre offerte prima.
+
+>[!check] Controllo di flusso: esempio 1
+>MSS di 100 byte e finestra RW $=3\cdot\text{MSS}=300$ byte; in un certo istante il ricevitore accetta i byte da 101 a 400.
+>![[Protocolli-TCP-5.svg|center]]
+>Il trasmettitore invia i byte da 101 a 200, che però non vengono passati subito all'applicazione (ad es. perché il TCP è uno dei tanti processi su cui cicla il sistema operativo): la RW effettiva si riduce a 200 byte. Il trasmettitore invia poi i byte da 201 a 300; a questo punto il TCP ricevente passa tutti i byte al livello superiore e svuota la finestra, che torna a 300 byte accettando i byte da 301 a 600 (Ack 301). Nella figura le celle tratteggiate sono i byte inviati e non ancora riscontrati (a sinistra) o ricevuti e non ancora consegnati (a destra).
+
+>[!check] Controllo di flusso: esempio 2
+>![[Protocolli-TCP-6.svg|center]]
+>La figura mostra il buffer di ricezione da 4 KB che si riempie: dopo due blocchi da 2 KB il ricevitore annuncia W $=0$ e il trasmettitore si blocca. Quando l'applicazione ricevente legge 2 KB, il ricevitore rimanda lo stesso ACK con W $=2048$, e il trasmettitore può riprendere a inviare fino a 2 KB.
+
+>[!check] Controllo di flusso: esempio 3
+>Finestra iniziale di 1400 byte (byte 1001–2400), segmenti da 200 byte. Ogni riga è un evento:
+>
+>| **Trasmettitore** | **Segmenti / riscontri** | **Ricevitore** |
+>| --- | --- | --- |
+>| finestra 1001–2400 | SN$=1001$, $1201$, $1401$ $\to$ | ricevuti 600 byte (1001–1600) |
+>|  | SN$=1601$, $1801$ $\to$ | disponibilità per altri 200 byte |
+>| finestra incrementata di 200 byte: 1601–2600 | $\leftarrow$ A$=1601$, W$=1000$ | ricevuti altri 400 byte |
+>|  | SN$=2001$, $2201$, $2401$ $\to$ |  |
+>| finestra esaurita (fino a 2600) |  | ricevuti altri 600 byte |
+>| finestra incrementata di 1400 byte: 2601–4000 | $\leftarrow$ A$=2601$, W$=1400$ | disponibilità per altri 1400 byte |
+>
+>La finestra del trasmettitore avanza solo quando arriva un riscontro (A) e si allarga o si restringe secondo la W annunciata: dopo il primo riscontro può inviare fino al byte $1601+1000-1=2600$, dopo il secondo fino al byte $2601+1400-1=4000$.
+
+**Puntatori della finestra.**
+![[Protocolli-TCP-7.svg|center]]
+La figura mostra lo spazio dei numeri di sequenza visto dai due lati. Dal lato emittente, tra ISN e SND.UNA ci sono gli ottetti già riscontrati, tra SND.UNA e SND.NXT quelli inviati e in attesa di riscontro, e da SND.NXT fino a SND.UNA$+$SND.WND quelli che si possono ancora trasmettere. Dal lato ricevente la struttura è la stessa, con RCV.NXT e la finestra RCV.WND.
+
+**Sindrome della silly window.** Nelle prime implementazioni del TCP si riscontrava un problema, la *silly window syndrome*, quando l'applicazione sorgente passa i dati al TCP a grossi blocchi mentre l'applicazione ricevente assorbe i byte lentamente (ad es. uno alla volta). Il ricevitore vede ogni volta 1 byte libero nel buffer e, con l'ACK e il campo Window, sollecita la trasmissione di un segmento con un solo byte: tanti segmenti da un byte sprecano risorse per l'elevatissimo overhead.
+![[Protocolli-TCP-8.svg|center]]
+La figura mostra il problema: dopo che il buffer da 4 K si è riempito, l'applicazione ricevente legge un byte alla volta, il ricevitore annuncia finestre da 1 o 2 byte e il trasmettitore risponde con segmenti da 1 byte, ognuno con tutto il suo header.
+
+Per superare il problema (Clark, 1982) si sono introdotti due meccanismi:
+- **lato ricevitore**: non si inviano *window update* per piccole variazioni della finestra; il ricevitore aspetta di avere a disposizione almeno 1 MSS o la metà della finestra di ricezione. In pratica il ricevitore “mente”, indicando il buffer pieno finché non si è svuotato per metà o per almeno 1 MSS;
+- **lato trasmettitore**: il sender evita di emettere segmenti troppo piccoli, cioè cerca di creare segmenti non più piccoli di $\frac{1}{2}$ MSS (se non è sollecitato con la primitiva di PUSH).
+
+**Throughput.** Il throughput $S$ (byte/s) di una connessione TCP dipende dalla dimensione $W$ della finestra (byte), dal ritardo di propagazione $D$ (s) tra sorgente e destinazione e dal bit rate $R$ (byte/s) della sorgente. Il throughput normalizzato, ignorando l'overhead del segmento, è
+$$
+S=\begin{cases} 1 & \text{se } W > RD \\[2pt] \dfrac{W}{RD} & \text{se } W < RD \end{cases}
+$$
+Il primo byte impiega $D$ per arrivare e il riscontro altri $D$ per tornare: in questi $2D$ la sorgente potrebbe trasmettere $2DR$ byte, ma è limitata da $W$ finché non riceve almeno un riscontro. Se $W>RD$ il riscontro arriva prima che la finestra si chiuda e si ha il throughput massimo; se $W<RD$ il sender si ferma dopo $W$ byte in attesa del riscontro, e il throughput normalizzato massimo è $W/RD$.
+
+![[Protocolli-TCP-9.svg|center]]
+La figura mostra $S$ al crescere del prodotto $R\cdot D$ (scala logaritmica): finché $RD$ è minore della finestra il throughput è massimo, poi cala come $W/RD$. La finestra massima è $2^{16}-1=65535$ byte. In una Ethernet da 1 Gbps lunga 100 m $RD<10^3$ bit, in un link satellitare a 1,544 Mbps $RD<10^6$: in entrambi i casi la finestra di default va bene. In un link SDH a 155 Mbps tra due punti distanti $RD<10^7$ e la finestra classica non basta: si usa un **fattore di scala** che allarga la finestra fino a $2^{20}-1\approx 10^6$ byte.
+
+**Dimensione della finestra.** La finestra da 64 KB può essere un problema per le linee con **alto prodotto banda-ritardo** (*High Bandwidth Delay Product*, $RD$), ad es. le connessioni satellitari: con alti ritardi e alte velocità la finestra si svuota velocemente, ma il sender non può inviare altro finché non riceve un riscontro. Soluzioni:
+- l'RFC 1323 propone la **Window scale option**, che permette di negoziare un fattore di scala $2^{S}$ per il campo Window: con lo shift massimo $S=14$ la finestra arriva a $65535\cdot 2^{14}\approx 2^{30}$ byte (circa 1 GB);
+- l'RFC 1106 propone di usare il **Selective Repeat** al posto del Go-Back-N, introducendo i NACK per chiedere la ritrasmissione di un segmento specifico.
+
+**Self-clocking.** Il controllo di flusso end-to-end adatta il ritmo di emissione della sorgente al **ritmo di arrivo degli ACK** dei segmenti precedenti. Questo ritmo è determinato dal **collo di bottiglia** (*bottleneck*) del percorso di andata e ritorno, che può essere la rete o il ricevitore. I bottleneck possono essere:
+- **logici**, causati dalla congestione nei buffer dei router;
+- **fisici**, causati dalla banda limitata dei collegamenti (più facili da gestire);
+- **dovuti al ricevitore**, per la sua limitata capacità di elaborazione.
+
+Il controllo di flusso ha quindi una funzione **auto-sincronizzante** (*self-clocking*): il sender usa gli ACK come “clock” per immettere nuovi segmenti in rete. Il tasso di generazione dei segmenti dipende dal tasso degli ACK, che dipende dal link più lento del percorso (bottleneck in rete) o dalla velocità del ricevitore (bottleneck al ricevitore).
+
+![[Protocolli-TCP-10.svg|center]]
+La figura mostra il caso del **bottleneck in rete**: lo spessore del tubo è proporzionale al data rate, con sorgente e destinazione su reti veloci collegate da un link lento. Ogni segmento è un rettangolo di area proporzionale al numero di bit, quindi sul link lento si allunga e si abbassa (la dimensione orizzontale è il tempo).
+- $P_b$ è la minima spaziatura tra i segmenti sul link più lento; all'arrivo la spaziatura resta la stessa anche se il data rate aumenta, perché il tempo di interarrivo non cambia: $P_r=P_b$.
+- Se la destinazione riscontra i segmenti appena arrivano, la spaziatura degli ACK è quella di arrivo dei segmenti: $A_r=P_r$.
+- Un time slot $P_b$ che contiene un segmento dati contiene a maggior ragione un ACK, quindi $A_b=A_r$: gli ACK tornano alla sorgente con il ritmo del bottleneck, e la sorgente invia nuovi segmenti a quel ritmo.
+
+Con il **bottleneck al ricevitore** (che assorbe lentamente, per limiti di elaborazione o perché sovraccarico di segmenti di altre connessioni) il link più lento della rete è relativamente veloce, mentre il “tubo” a destinazione è stretto: gli ACK sono generati alla velocità di assorbimento della destinazione, e i segmenti vengono generati alla velocità con cui la destinazione riesce a gestirli.
+
+### Controllo e recupero di errore
+
+La strategia del TCP per il recupero di errore è simile a quella di X.25 (LAPB): è di tipo **Go-Back-N** con riscontri solo positivi (PAR) ed è basata sulle finestre in trasmissione e in ricezione ([[#Controllo del flusso e ritrasmissione (tecniche ARQ)|tecniche ARQ]]). Ogni segmento contiene una **checksum** che il ricevitore usa per verificare l'integrità dei dati: se il segmento è corretto viene inviato un acknowledge, altrimenti viene semplicemente **scartato** e sarà ritrasmesso dopo un timeout.
+
+Il recupero da errore è basato su un **timeout**: la ritrasmissione di un segmento è innescata dalla mancata ricezione dell'ACK entro un tempo predefinito, l'**RTO** (*Retransmission TimeOut*). Il mittente, dopo aver inviato un segmento, aspetta l'RTO e, se non riceve un riscontro, assume che il segmento si sia perso. Due eventi provocano la ritrasmissione: il segmento si è **perso**, oppure arriva a destinazione **non corretto** (checksum errata).
+
+![[Protocolli-TCP-11.svg|center]]
+La figura mostra un esempio di recupero: il segmento 701 si perde, mentre 801 e 901 arrivano. B non può riscontrarli (gli ack sono cumulativi e manca 701), quindi in A scade il timeout e il 701 viene ritrasmesso. A quel punto B ha tutti i byte fino a 1000 e risponde con un unico riscontro, #ack 1001.
+
+**Il valore dell'RTO.** Il dimensionamento dell'RTO è critico per le prestazioni del TCP:
+- minore è il timeout, prima si reagisce a una perdita; ma se è **troppo piccolo**, i segmenti in ritardo per congestione sono considerati persi e ritrasmessi, il che aumenta la congestione e quindi le ritrasmissioni, finché la portata tende a zero;
+- se è **troppo grande**, la risposta a una perdita è troppo lenta, con perdita di efficienza e minore velocità di trasferimento.
+
+Il timeout è fissato con uno schema **adattativo**, in base al valore stimato del **RTT** (*Round Trip Time*), cioè il tempo tra l'invio di un segmento e la ricezione del suo ACK. L'RTT è la somma di tre contributi: il ritardo di trasferimento in un verso, quello nell'altro verso e il tempo di risposta del destinatario. In Internet il ritardo è molto variabile: una connessione può attraversare una LAN veloce o più sottoreti lente in continenti diversi, e il ritardo dipende dalla congestione momentanea. Fare il recupero di errore sottorete per sottorete darebbe stime più precise, ma richiederebbe la cooperazione tra sottoreti diverse (impossibile) e il controllo di errore in ogni sistema intermedio (da evitare).
+
+Il TCP aggiorna quindi l'RTO **dinamicamente** in base all'RTT misurato, scegliendo un valore maggiore o uguale al valore medio osservato. Una media semplice però può essere affetta da errori:
+- gli ACK possono non essere immediati (riscontri cumulativi, non riferiti a uno specifico datagramma);
+- dopo una ritrasmissione non si sa se l'ACK si riferisce alla trasmissione iniziale o alla ritrasmissione;
+- lo stato di congestione della rete può cambiare molto rapidamente.
+
+**Smoothed RTT.** Si usa una media pesata esponenziale, la **SRTT** (*Smoothed Round Trip Estimate*, RFC 793). Il mittente avvia un timer quando inizia a trasmettere un segmento; alla ricezione di un riscontro valido calcola l'RTT corrente e aggiorna la stima:
+$$
+SRTT(k+1) = \alpha\, SRTT(k) + (1-\alpha)\, RTT(k+1), \qquad 0\le\alpha\le 1 \ (\text{di solito } 0{,}8\le\alpha\le 0{,}9)
+$$
+Più $\alpha$ (*smoothing factor*) è vicino a 0, più peso ha l'ultima osservazione: valori piccoli danno un aggiornamento veloce, valori grandi rendono la stima insensibile a brevi variazioni del ritardo. Con $\alpha$ costante si considerano comunque tutte le osservazioni, ma con peso decrescente:
+$$
+SRTT(k+1) = (1-\alpha)RTT(k+1) + \alpha(1-\alpha)RTT(k) + \alpha^2(1-\alpha)RTT(k-1) + \dots + \alpha^k(1-\alpha)RTT(1) + \alpha^{k+1}RTT(0)
+$$
+Per $\alpha=0{,}8$: $SRTT(k+1)=0{,}2\,RTT(k+1)+0{,}16\,RTT(k)+0{,}128\,RTT(k-1)+\dots$
+
+L'RFC 793 fissa l'RTO proporzionale a SRTT:
+$$
+RTO(k+1)=\min\bigl[\,UBOUND,\ \max\bigl[\,LBOUND,\ \beta\cdot SRTT(k+1)\bigr]\bigr]
+$$
+dove LBOUND (tipicamente 1 s) e UBOUND (tipicamente 1 min) sono i limiti inferiore e superiore, e $\beta$ è il *delay variance factor*, da scegliere con $1{,}3<\beta<2{,}0$. Il limite inferiore dovrebbe essere misurato in frazioni di secondo (per le LAN veloci) e quello superiore dovrebbe essere 2 MSL, cioè 240 s.
+
+![[Protocolli-TCP-12.svg|center]]
+La figura mostra un esempio di **bottleneck**: una rete privata con una LAN a 10 Mbit/s è collegata a Internet da un link di accesso a 1,5 Mbit/s. Tutto il traffico verso i server passa da quel link, che è il collo di bottiglia: è lui a determinare i ritardi (e quindi l'RTT) delle connessioni.
+
+**Algoritmi di Karn e Jacobson.** Il calcolo dell'RTO dell'RFC 793 ha due problemi:
+- la misura accurata dell'RTT è difficile quando ci sono **ritrasmissioni**;
+- l'algoritmo per SRTT è inadeguato, perché assume erroneamente che la **varianza** dell'RTT sia piccola e costante.
+
+Li risolvono rispettivamente l'**algoritmo di Karn**, che nel calcolo di SRTT ignora i riscontri dei segmenti ritrasmessi, e l'**algoritmo di Jacobson**, che incorpora la misura della varianza dell'RTT. Quest'ultimo è importante soprattutto sui link a bassa velocità, dove la variazione delle dimensioni dei pacchetti causa un'ampia variazione dell'RTT: migliora l'utilizzazione di un link da 9,6 kbps dal 10% al 90%.
+
+**Stima della varianza dell'RTT.** Il metodo standard non è adatto quando la varianza del ritardo è elevata:
+- se il bit rate della connessione è basso, il ritardo di trasmissione può essere elevato rispetto a quello di propagazione, e la varianza dipende dalla dimensione dei datagrammi IP (dai dati e non dalla rete);
+- variazioni repentine di traffico e carico possono provocare brusche variazioni dell'RTT;
+- il ricevitore può inviare i riscontri in modo cumulativo o dopo un certo tempo di elaborazione.
+
+Nella forma dell'RFC 793 scritta con il peso sull'ultimo campione, il timeout è il doppio della stima:
+$$
+SRTT[k+1]=(1-\alpha)\,SRTT[k]+\alpha\, RTT[k+1] \ \ (\text{tipicamente } \alpha=1/8=0{,}125), \qquad RTO=\beta\, SRTT=2\,SRTT
+$$
+(qui $\alpha$ ha il ruolo opposto rispetto alla formula precedente). Un $\beta=2$ costante non risponde ai cambiamenti della varianza: in realtà SRTT oscilla in modo casuale attorno al valor medio con una deviazione standard SDEV(RTT), e si hanno due problemi.
+- **Sovrastima dell'RTO**: in una rete non congestionata l'RTT resta quasi costante a lungo; se all'improvviso un pacchetto si perde, dopo RTT secondi l'ACK non è arrivato ed è quasi certo che il pacchetto sia stato scartato, ma bisogna comunque aspettare ancora prima di ritrasmetterlo.
+- **Sottostima dell'RTO**: dalla teoria delle code, se il carico di rete aumenta l'RTT medio aumenta e la sua varianza cresce ancora di più (entrambi inversamente proporzionali a $1-\rho$). Un RTO pari al doppio dell'RTT misurato può risultare troppo piccolo, anche minore dell'RTT reale: i pacchetti in ritardo per congestione (che arriveranno) vengono ritrasmessi, aumentando la congestione. Secondo Jacobson succede con carichi superiori al 30%.
+
+Jacobson propose quindi un $\beta$ grossolanamente proporzionale alla deviazione standard della distribuzione del tempo di arrivo degli ACK.
+
+**Algoritmo di Jacobson.** La misura convenzionale della variazione è la varianza, $\sigma^2=\frac{1}{n}\sum|RTT-SRTT|^2$, ma stimare la deviazione standard è troppo complesso (quadrati e radici quadrate). Jacobson suggerì di usare la **deviazione media** MDEV dei campioni (l'errore di predizione medio):
+$$
+MDEV(X)=E\bigl[\,|X-E[X]|\,\bigr], \qquad MDEV(RTT)=\frac{1}{n}\sum|RTT-SRTT|
+$$
+Se gli errori di predizione hanno distribuzione normale, $SDEV=\sqrt{\pi/2}\cdot MDEV\approx 1{,}25\cdot MDEV$: MDEV è quindi una buona approssimazione della deviazione standard ed è molto più facile da calcolare. L'RTO diventa
+$$
+RTO(k+1)=SRTT(k+1)+u\cdot MDEV(RTT), \qquad u=4
+$$
+Se per lungo tempo c'è poca differenza tra i campioni di RTT e la stima ($MDEV\to 0$), SRTT è una buona stima, e se un riscontro impiega più di SRTT ad arrivare è giusto ritrasmettere. Se invece l'RTT ha un'alta varianza, la stima è poco affidabile ed è opportuno un **margine di sicurezza** proporzionale all'incertezza.
+
+>[!important] Calcolo dinamico dell'RTO (Jacobson)
+>1. Stima dell'RTT: $SRTT(k+1)=(1-\alpha)SRTT(k)+\alpha RTT(k+1)=SRTT(k)+\alpha\bigl(RTT(k+1)-SRTT(k)\bigr)$, con $\alpha$ tipicamente $0{,}1$–$0{,}2$.
+>1. Errore di predizione: $SERR(k+1)=RTT(k+1)-SRTT(k)$, quindi $SRTT(k+1)=SRTT(k)+\alpha\, SERR(k+1)$: la nuova predizione è la vecchia più una frazione dell'errore.
+>1. Deviazione media, stimata con la stessa media esponenziale e indicata con SDEV: $SDEV(k+1)=(1-h)SDEV(k)+h\,|SERR(k+1)|$.
+>1. Timeout: $RTO(k+1)=SRTT(k+1)+u\cdot SDEV(k+1)$.
+>
+>Valori: $\alpha=0{,}125$ (1/8), $h=0{,}25$ (1/4), $u=4$. All'inizio Jacobson propose $u=2$, poi passò a $u=4$ perché la moltiplicazione per 4 si fa con un solo shift e perché minimizza timeout e ritrasmissioni inutili: meno dell'1% dei pacchetti arriva con più di 4 deviazioni standard di ritardo.
+
+Con l'algoritmo di Jacobson gli RTO calcolati sono piuttosto **conservativi** rispetto agli RTT misurati finché i campioni variano, poi convergono verso l'RTT quando i campioni si stabilizzano (la stima SDEV si riduce).
+
+**L'algoritmo standard.** Il sender TCP mantiene due variabili di stato, SRTT e RTTVAR (*round-trip time variation*); si assume una granularità del clock di $G$ secondi. Le regole sono:
+1. finché non si è misurato un RTT, il sender dovrebbe porre RTO $=3$ s (RFC 1122), applicando comunque il backoff sulle ritrasmissioni ripetute;
+1. alla prima misura $R$ dell'RTT l'host deve porre $SRTT\leftarrow R$, $RTTVAR\leftarrow R/2$, $RTO\leftarrow SRTT+\max(G,\ K\cdot RTTVAR)$, con $K=4$;
+1. a ogni misura successiva $R'$ deve porre
+$$
+RTTVAR\leftarrow(1-\beta)\,RTTVAR+\beta\,|SRTT-R'|, \qquad SRTT\leftarrow(1-\alpha)\,SRTT+\alpha R'
+$$
+(RTTVAR si aggiorna con il valore di SRTT *prima* del suo aggiornamento), con $\alpha=1/8$ e $\beta=1/4$, e poi $RTO\leftarrow SRTT+\max(G,\ K\cdot RTTVAR)$;
+1. se l'RTO calcolato è minore di 1 s, dovrebbe essere arrotondato a 1 s: un minimo più grande mantiene il TCP conservativo ed evita ritrasmissioni spurie;
+1. si può fissare un valore massimo per l'RTO, purché sia almeno 60 s.
+
+**Backoff esponenziale.** Restano due questioni: quale RTO usare per un segmento **ritrasmesso** (si usa il backoff esponenziale) e quali campioni di RTT dare in ingresso all'algoritmo di Jacobson (lo decide l'algoritmo di Karn). Quando scade il timeout il sender ritrasmette il segmento; secondo l'RFC 793 originale usa sempre lo stesso RTO per tutte le ritrasmissioni successive. Non è consigliabile se il timeout è dovuto alla congestione, perché la aggraverebbe: conviene variare l'RTO delle sorgenti coinvolte, per evitare ritrasmissioni contemporanee, e **aumentarlo** a ogni ritrasmissione dello stesso segmento (*backoff*). Con il backoff esponenziale, a ogni ritrasmissione l'RTO precedente si moltiplica per $q$ finché il segmento non va a buon fine:
+$$
+RTO_{i+1}=q\cdot RTO_i, \qquad q=2 \ (\text{binary exponential backoff})
+$$
+Normalmente l'RTO si raddoppia fino a un fattore moltiplicativo di 64, raggiunto alla settima trasmissione; oltre, la connessione viene reinizializzata (reset). L'RTO torna al valore precedente solo dopo il riscontro di un segmento trasmesso una sola volta.
+
+**Algoritmo di Karn.** Serve a scegliere quali campioni di RTT usare per la stima di SRTT. In caso di ritrasmissione il TCP non sa se il riscontro si riferisce alla prima trasmissione o alla ritrasmissione, e un errore di attribuzione può causare un timeout troppo elevato (perdita di efficienza e ritardi inutili) o troppo breve (ritrasmissioni eccessive e nuovi errori di misura). Secondo Karn:
+- nel calcolo di SRTT e SDEV **non devono** entrare i campioni relativi a segmenti ritrasmessi: il TCP aggiorna le stime solo con i segmenti trasmessi una sola volta. L'unica eccezione è l'opzione *timestamp*, che rimuove l'ambiguità;
+- l'RTO dei segmenti ritrasmessi si calcola con il **backoff esponenziale**, finché non arriva il riscontro di un segmento non ritrasmesso; a quel punto si riattiva l'algoritmo di Jacobson.
+
+Correzioni (commento originale): Correzioni: la slide scrive "evitare (congestion control) o risolvere (congestion avoidance)", invertito; "Source Quence" -> Source Quench; la somma dello slow start parte da k=0.
+
+### Controllo di congestione
+
+Il controllo di congestione ha lo scopo di **evitare** (*congestion avoidance*) o **risolvere** (*congestion control*) le situazioni di sovraccarico nella inter-rete, limitando il traffico offerto alla rete. Le difficoltà sono diverse:
+- IP non ha alcun meccanismo per rilevare e controllare la congestione;
+- il TCP è un protocollo end-to-end e può rilevare e controllare la congestione solo in modo **indiretto**;
+- la conoscenza dello stato della rete da parte delle entità TCP è imperfetta, a causa dei ritardi variabili;
+- le entità TCP non cooperano tra loro, anzi **competono** per le risorse.
+
+![[Protocolli-TCP-13.svg|center]]
+La figura mostra le due vie con cui la sorgente può sapere della congestione: un **feedback diretto dalla rete** (un router avvisa la sorgente) oppure un **feedback via receiver**, cioè dedotto da come risponde la destinazione. Il TCP, che è end-to-end, può usare solo il secondo.
+
+Il meccanismo *sliding window* del controllo di flusso funziona da estremo a estremo: serve a evitare che un trasmettitore veloce sovraccarichi un ricevitore lento, ma non tiene conto della congestione di rete, e il collo di bottiglia può essere la rete e non il ricevitore. Tuttavia, in modo implicito e con alcune limitazioni, può proteggere sia il destinatario sia la rete:
+- in caso di congestione, per una data finestra arrivano al mittente meno riscontri e quindi si emettono meno segmenti;
+- le misure di RTT per il timeout, se fatte correttamente, evitano ritrasmissioni inutili che aumenterebbero la congestione;
+- il ricevitore può usare la stima dell'RTT come misura della congestione per decidere la finestra da comunicare;
+- il backoff delle ritrasmissioni coopera a ridurre la congestione.
+
+Calibrando bene i parametri, quindi, si fa non solo controllo di flusso ma anche controllo di congestione. Le prime implementazioni usavano anche ICMP, che può rallentare il mittente con messaggi di *Source Quench* quando il destinatario deve rifiutare datagrammi per mancanza di memoria; con rapide variazioni di traffico questo meccanismo si rivelò insufficiente nelle reti ad alta velocità (LAN), e dalla seconda metà degli anni '80 si propose un controllo di congestione basato **solo sui timeout**, senza ICMP.
+
+Nota: la sorgente non può capire se il ritmo degli ACK riflette lo stato della rete (congestione) o della destinazione (flusso), [[#Controllo di flusso|controllo di flusso]]. Il controllo di flusso non distingue il tipo di bottleneck e non può scegliere la contromisura più adatta: il TCP usa allora la stima dell'RTT come misura di congestione, e lo **scadere del timeout** è considerato un **sintomo di congestione**.
+
+Sono stati definiti dei meccanismi aggiuntivi, presenti nelle varie versioni del TCP:
+
+| **Meccanismo** | **TCP Berkeley** | **TCP Tahoe** | **TCP Reno** |
+| --- | --- | --- | --- |
+| Stima della varianza dell'RTT | ✓ | ✓ | ✓ |
+| Backoff esponenziale dell'RTO | ✓ | ✓ | ✓ |
+| Algoritmo di Karn | ✓ | ✓ | ✓ |
+| Slow Start | ✓ | ✓ | ✓ |
+| Congestion Avoidance | ✓ | ✓ | ✓ |
+| Fast Retransmit |  | ✓ | ✓ |
+| Fast Recovery |  |  | ✓ |
+
+I primi tre sono in [[#Controllo e recupero di errore|controllo di errore TCP]]; gli altri agiscono sulla dimensione della finestra del sender.
+
+**Slow Start.** Proposto da Jacobson, evita la congestione nella fase di **avvio** della connessione espandendo gradualmente la finestra del sender: regola l'emissione dei segmenti all'inizio per raggiungere il ritmo a regime senza causare congestione. Si definisce una **congestion window** (*cwnd*, misurata in segmenti) che aumenta progressivamente; la finestra effettivamente usata dal sender (*allowed window*) è
+$$
+awnd=\min\,[\,RW,\ cwnd\,]
+$$
+dove $RW$ sono i crediti (in segmenti) concessi nell'ultimo ACK ($=RCV.WND/MSS$). Al primo segmento (all'avvio della connessione o alla ripartenza dopo un timeout) $cwnd=1$ (si può partire anche da 2); per ogni segmento riscontrato cwnd aumenta di 1 fino a un massimo $M_{wnd}$: $cwnd=\min[\,M_{wnd},\ cwnd+1\,]$.
+
+![[Protocolli-TCP-14.svg|center]]
+La figura mostra la crescita della finestra: all'arrivo del primo ACK il TCP apre cwnd a 2 e invia 2 segmenti; quando questi sono riscontrati la finestra avanza di 1 segmento per ogni ACK, quindi può inviare 4 segmenti, poi 8, e così via. La cwnd **raddoppia a ogni RTT**: la crescita è esponenziale.
+
+Lo slow start impiega $RTT\cdot\log_2(MaxWin)$ a raggiungere la finestra massima $MaxWin$; se la rete è congestionata gli ACK impiegano più tempo ad arrivare e lo slow start diventa più lento.
+
+>[!question] Byte trasmessi in slow start
+>Al tempo 0 si trasmette 1 segmento di lunghezza MSS, al tempo RTT 2 segmenti, al tempo 2RTT 4 segmenti; al tempo $k\cdot RTT$ si spediscono $2^k$ segmenti, cioè $2^k\cdot MSS$ byte. In un tempo $N\cdot RTT$, se resta $CW<RW$ (con $CW=MSS\cdot 2^k$), il totale dei byte trasmessi è
+>$$
+>\sum_{k=0}^{N} 2^k\cdot MSS = MSS\cdot\frac{1-2^{N+1}}{1-2} = MSS\,(2^{N+1}-1) \ \text{byte}
+>$$
+>Se $RW=m\cdot MSS$ e la rete non si congestiona, lo slow start finisce quando $CW>RW$:
+>$$
+>2^n\cdot MSS > m\cdot MSS \;\Rightarrow\; 2^n>m \;\Rightarrow\; n>\log_2 m
+>$$
+>dove $n$ è il numero di RTT dopo il quale i byte trasmessi per RTT restano costanti (CW ha raggiunto il valore di regime). Detto $n_{inf}=\lfloor\log_2 m\rfloor$ l'intero immediatamente inferiore a $\log_2 m$, in slow start si trasmettono $MSS\,(2^{n_{inf}+1}-1)$ byte; per $n>n_{inf}$ si trasmettono $m\cdot MSS$ byte per RTT, quindi in $h\cdot RTT$ ne passano $h\cdot m\cdot MSS$. In $L\cdot RTT$ secondi, con $RW=m\cdot MSS$, il TCP trasmette
+>$$
+>\begin{cases}
+>MSS\,(2^{L+1}-1) & \text{se } L\le n_{inf}\\[2pt]
+>MSS\,(2^{\lfloor\log_2 m\rfloor+1}-1)+(L-n_{inf})\, m\cdot MSS & \text{se } L>n_{inf}
+>\end{cases}
+>$$
+>Se il timeout non scatta mai e il ricevitore dà sempre la massima RW, il tempo per trasmettere un file di $B$ byte è $L\cdot RTT$ con $L$ intero:
+>- se $B\le MSS\,(2^{n_{inf}+1}-1)$ (il file passa tutto in slow start): $B=MSS\,(2^{L+1}-1) \Rightarrow L=\left\lceil\log_2\!\left(1+\frac{B}{MSS}\right)-1\right\rceil$;
+>- altrimenti la trasmissione avviene in parte in slow start e in parte a regime, dove restano $B-MSS\,(2^{\lfloor\log_2 m\rfloor+1}-1)=(L-n_{inf})\,m\cdot MSS$ byte:
+>$$
+>L=\lfloor\log_2 m\rfloor+\left\lceil\frac{B-MSS\,(2^{\lfloor\log_2 m\rfloor+1}-1)}{m\cdot MSS}\right\rceil
+>$$
+>
+
+**Congestion Avoidance.** Regola l'ampiezza della finestra in caso di congestione **durante** la connessione. È innescata da un timeout (ritrasmissione) e controlla il flusso della sorgente per permettere alla congestione di esaurirsi ed evitare di sovraccaricare la rete. Usare lo slow start in caso di congestione sarebbe troppo aggressivo, perché la crescita della finestra è esponenziale. Allo scadere di un timeout:
+- si dimezza la finestra: $cwnd=cwnd/2$;
+- a ogni ACK cwnd cresce **linearmente**: $cwnd \mathrel{+}= 1/cwnd$;
+- si invia $\min(RW,\ cwnd)$.
+
+>[!important] Slow Start $+$ Congestion Avoidance (allo scadere di un timeout)
+>1. Si fissa una soglia per il passaggio da slow start a congestion avoidance pari alla metà della congestion window corrente: $ssthresh=cwnd/2$ (in effetti $ssthresh=\min(cwnd/2,\ RW)$).
+>1. Si pone $cwnd=1$ e si esegue lo slow start finché $cwnd<ssthresh$: cwnd cresce di 1 per ogni ACK ricevuto (**apertura esponenziale**).
+>1. Quando $cwnd\ge ssthresh$ parte la congestion avoidance: cwnd cresce di 1 per ogni round trip delay, cioè $cwnd \mathrel{+}= 1/cwnd$ per ACK (**apertura lineare**).
+>
+
+![[Protocolli-TCP-15.svg|center]]
+La figura mostra cwnd nel tempo: all'inizio cresce in modo esponenziale (slow start) fino al timeout; allora la soglia diventa metà del valore raggiunto, cwnd riparte da 1 e cresce di nuovo in modo esponenziale fino alla soglia, poi solo linearmente (congestion avoidance).
+
+>[!check] Congestion Avoidance: esempio
+>Si parte come nell'esempio di slow start (MSS $=100$ byte, cwnd da 1 a 8). Il sender invia i segmenti da SN $=701$ a SN $=1501$ e, a ogni ACK (AN $=801$, $901$, …, $1501$), cwnd cresce fino a 16. L'ACK con AN $=1601$ però **non arriva**: scatta il timeout.
+>
+>Dopo il timeout $ssthresh=16/2=8$: il TCP usa lo slow start fino a raggiungere la soglia (cwnd $=8$), poi cwnd cresce linearmente con l'RTT (9, 10, …). Servono **11 RTT** per tornare alla dimensione di cwnd che con il solo slow start si raggiunge in 4 RTT: la crescita è molto più prudente.
+
+**Fast Retransmit.** Migliora le prestazioni quando si perde un **singolo segmento**: velocizza la ritrasmissione del segmento perso ed evita di ritrasmettere i segmenti successivi già ricevuti con successo. Si basa su queste assunzioni (Jacobson, 1990):
+- il ricevitore che riceve un segmento fuori sequenza emette subito un ACK per l'ultimo segmento ricevuto in ordine, e continua a ripeterlo per ogni segmento successivo finché non riceve quello mancante;
+- il TCP ricevente genera quindi un ACK cumulativo per tutti i segmenti ricevuti in ordine nel frattempo.
+
+Un **ACK duplicato** può voler dire che il segmento successivo a quello riscontrato è stato ritardato e arriverà fuori sequenza, oppure che si è perso. Per distinguere i due casi Jacobson suggerì che **tre ACK duplicati** per lo stesso segmento sono sintomo di perdita del segmento successivo: in questo caso conviene ritrasmetterlo senza aspettare il timeout. La ritrasmissione parte non appena si ricevono quattro ACK (uno normale e 3 duplicati) del segmento precedente, anche se il timeout non è scaduto.
+
+**Fast Recovery.** Quando il TCP usa il fast retransmit assume che il segmento sia perso anche se il timeout non è scaduto, quindi deve combattere la congestione con un meccanismo simile a slow start e congestion avoidance. L'arrivo di ACK multipli però assicura che i segmenti vengono ricevuti abbastanza regolarmente, e la procedura normale sarebbe troppo conservativa. La tecnica di Fast Recovery (Jacobson), associata al fast retransmit, **evita la fase iniziale di slow start**: si ritrasmette il segmento perso, si dimezza cwnd e si procede aumentandola linearmente a ogni ACK.
+1. Ricevuti tre ACK duplicati si pone $ssthresh=cwnd/2$ e si ritrasmette il segmento perso.
+1. Per tener conto dei segmenti già ricevuti (nella cache del ricevitore, con numeri di sequenza successivi a quello ritrasmesso) si pone $cwnd=ssthresh+3$.
+1. Per ogni ulteriore ACK duplicato dello stesso segmento cwnd cresce di 1 e, se possibile, si trasmette un segmento (si tiene conto degli altri ACK duplicati in viaggio).
+1. Quando arriva un ACK nuovo (riscontro cumulativo del segmento perso e di altri) si pone $cwnd=ssthresh$ e si entra in congestion avoidance.
+
+%%

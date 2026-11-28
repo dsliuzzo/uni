@@ -6,6 +6,11 @@ Il comitato di standardizzazione ISO (International standard organization) ha de
 
 Un sistema che genera l'informazione o un host destinazione devono avere funzionalità collocate su ciascun livello.
 È come se i due sistemi sono in grado di interpretare lo stesso livello gerarchico dello stack, senza interessarsi del funzionamento degli altri livelli.
+
+>[!question] Isolamento dei livelli e ridondanza dei controlli
+>C'è **ridondanza** tra il livello 2 e il livello 4 (entrambi hanno una checksum): i protocolli dei vari livelli devono essere **indipendenti**. Il livello 3 prescinde dalla tecnologia fisica: ripete dei controlli perché non sa su cosa verrà mappato, magari su un livello sottostante che non fa la checksum, quindi c'è bisogno di rifarla.
+>- **Punto di forza** (*isolamento dei livelli*): se si inventa un nuovo protocollo e si cambia la politica di utilizzo di un livello, la decisione non impatta sugli altri livelli e non serve riconfigurare tutta la pila protocollare. Per questo negli anni si sono aggiornate alcune parti senza dover aggiornare tutta la pila.
+>- **Prezzo**: la ridondanza di alcune informazioni e controlli (ad es. la checksum), che tendenzialmente fa perdere tempo.
 # Livello fisico (livello 1)
 Fornisce i mezzi meccanici, fisici, funzionali e procedurali per attivare, mantenere e disattivare le connessioni fisiche.
 Ha il compito di effettuare la conversione da cifre binarie scambiate dalle entità di livello di collegamento.
