@@ -17,15 +17,15 @@ Il livello di accesso alla rete comprende sia il livello di:
 Protocolli che permettono di andare da un certo sistema (sorgente) della rete ad un altro (destinazione).
 Avendo una gestione gerarchica dei centri di smistamento non è necessario conoscere tutto l'indirizzo, ma solo a quale centro di smistamento è necessario inviare il dato
 
+## Servizi del livello
 Le sue principali funzioni sono:
 - **interfunzionamento delle reti**
   questo livello consente a varie reti componenti di funzionare insieme. Sostanzialmente, maschera le differenze hardware sottostanti impacchettando i dati in un formato universale.
 - **servizio senza connessione**
   il livello fornisce un servizio di strato senza connessione. I dati (datagrammi) vengono inviati nella rete senza stabilire preventivamente un canale dedicato.
 
-Protocolli: [[Protocolli#IPv4|IP]] (formato del datagramma, frammentazione), [[Protocolli#ARP e RARP]], [[Protocolli#IGP (protocolli di routing)|IGP]]
 
-## Indirizzamento
+### Indirizzamento
 Per far comunicare tra loro tutti i sistemi connessi a Internet serve un metodo **globalmente accettato** per identificare e indirizzare in modo univoco ogni sistema. È stato quindi definito un nuovo schema di indirizzamento, perché le sottoreti pre-esistenti avevano schemi propri, diversi tra loro e non univoci globalmente (indirizzi Ethernet, indirizzi X.25, numeri telefonici…).
 Un indirizzo IP è una stringa di 32 bit, che identifica la connessione di una interfaccia di un sistema (host o router) ad una rete e non uno specifico utente.
 Per garantire l'unicità c'è un'autorità centrale, **INTER-NIC**, controllata dalla **IANA**, che distribuisce gli indirizzi a blocchi ai provider. Se un host deve connettersi ad internet contatta il server DHCP del provider, che gli assegnerà l'indirizzo IP pubblico specifico.
@@ -35,7 +35,7 @@ Ogni indirizzo IP è caratterizzato da due parti:
   identifica una porzione di inter-rete, che può coincidere con una sotto-rete fisica, o comprendere più sotto-reti fisiche o essere un sottoinsieme di una sotto-rete fisica; nel seguito indicheremo la porzione individuata da Net-ID col nome di “rete logica”
 - **host-id**
   identifica il sistema (host o router) nella rete logica
-### Classi di indirizzi IP
+#### Classi di indirizzi IP
 >[!important] Maschere
 >La **maschera** mette a 1 i bit di rete (i più significativi) e a 0 quelli di host:
 >
@@ -81,7 +81,7 @@ Nella distribuzione degli indirizzi (schema **classful**) lo spazio è diviso co
 >| Numero di host | $256 \cdot 256 - 2 = 65\,534$ |
 
 Gli indirizzi IPv4 (32 bit) sono **limitati**, mentre i dispositivi connessi in rete sono sempre di più: con lo schema a classi gli indirizzi si sono esauriti in fretta. Per questo si è passati allo schema **classless**, con le soluzioni descritte di seguito ([[#Subnetting|subnetting]], [[#Subnetting|CIDR]], [[#Supernetting|supernetting]]), e a lungo termine a IPv6 (128 bit).
-### Subnetting
+#### Subnetting
 >[!important] Subnetting (RFC 950, 1985)
 >Divisione di una rete di classe A, B o C in sottoreti più piccole, aggiungendo un terzo livello gerarchico: **netid + subnetid + hostid** (netid + subnetid = *network prefix*).
 >- risolve la crescita delle tabelle di routing: le sottoreti **non sono visibili all'esterno**, i router di Internet hanno un'unica entry per tutte le sottoreti di una rete;
@@ -153,12 +153,12 @@ L'efficienza dipende anche da quanti indirizzi sono occupati nella rete: si tend
 
 >[!important] CIDR
 >Questa rappresentazione di classi flessibili è il **CIDR** (*Classless Inter-Domain Routing*).
-### Supernetting
+#### Supernetting
 Interviene quando una classe C è troppo piccola ma una B è troppo grande: si mettono insieme indirizzi di classe C **contigui** e si sposta la maschera verso sinistra.
 
 >[!check] Esempio
 >Unire **192.168.0.0/24** e **192.168.1.0/24**: la maschera passa da /24 a **/23** (la parte host passa da 8 a 9 bit, varia il 3° ottetto). Con 4 reti (192.168.0–3.0) prendo un altro bit → **/22**.
-### Indirizzi privati
+#### Indirizzi privati
 La IANA ha riservato tre blocchi per le reti IP **private** (non interconnesse a Internet):
 
 | Classe | Range | Notazione |
@@ -177,13 +177,13 @@ Gli indirizzi privati sono assegnati all'interno della rete dal router (che fa d
 >Traduce gli indirizzi **privati in pubblici**; è implementato da un dispositivo di livello 3. Così non si saturano gli indirizzi: c'è 1 indirizzo pubblico associato a tutti i dispositivi che comunicano con l'esterno, e su richiesta gli indirizzi vengono tradotti.
 
 Es. gli indirizzi di casa sono di solito di classe C, del tipo `192.168.1.x`.
-### Indirizzamento dinamico
+#### Indirizzamento dinamico
 Un dispositivo non connesso alla rete non tiene occupato il suo indirizzo: gli indirizzi vengono assegnati **dinamicamente** dal server **DHCP** gestito dall'operatore.
 - l'operatore dispone di un **pool** di indirizzi, che assegna ai dispositivi in **leasing** (cioè per un tempo limitato)
 - se per un certo periodo non vengono trasmessi dati, l'indirizzo torna nel pool ed è pronto per essere assegnato a un altro dispositivo
 
 In questo modo con **meno indirizzi** si servono **più utenti**, perché non sono tutti connessi nello stesso momento: si considera un **fattore di contemporaneità** del 10–15%.
-## Instradamento
+### Instradamento
 >[!important] Instradamento
 >L'**instradamento** è una funzione di **natura logica** che ha lo scopo di **guidare l'informazione** di utente verso la **destinazione** desiderata.
 
@@ -214,7 +214,7 @@ La sotto-rete consegna tale unità dati al **prossimo router** o alla destinazio
 ![[Protocolli-incapsulamento-IP.svg|center|680]]
 
 In ogni sotto-rete attraversata il datagramma ([[#Indirizzamento|Net_id]] + `Data`) resta lo stesso, mentre cambiano le intestazioni (PCI) aggiunte dalla tecnologia della sotto-rete: PCI di livello 2 e 3 in X.25, PCI non nota nella sotto-rete B, LLC e MAC nelle LAN collegate dal bridge.
-### Instradamento diretto e indiretto
+#### Instradamento diretto e indiretto
 
 >[!multi-column]
 >
@@ -277,7 +277,7 @@ L'instradamento indiretto è quindi una **successione di instradamenti diretti c
 ![[Protocolli-instradamento-indiretto-esempio.svg|center|700]]
 Gli indirizzi di **livello 3 non cambiano mai** durante il tragitto di un datagramma, mentre quelli di **livello 2** individuano gli apparati interessati alla trasmissione del pacchetto all'interno di una particolare sottorete.
 Nell'ultima fase tra il router e il sistema finale c'è corrispondenza tra indirizzo fisico e logico, come nell'instradamento diretto: un instradamento indiretto si riduce ad un instradamento diretto per l'ultimo tratto.
-### Tabelle di instradamento
+#### Tabelle di instradamento
 >[!important] Tabella di instradamento (routing)
 >Il meccanismo operativo dell'instradamento IP si basa su una **tabella di instradamento** che ogni host/router mantiene per conoscere le possibili destinazioni e i modi per raggiungerle.
 >Contiene le coppie $(N, R)$:
@@ -310,7 +310,7 @@ Le tabelle contengono solo informazioni sulle reti logiche di destinazione ([[#I
 - mantenere **piccole** le tabelle di instradamento
 - consentire un instradamento **efficiente**
 
-#### Metriche del protocollo
+##### Metriche del protocollo
 Una tabella di routing può contenere anche una **metrica**, che definisce la **distanza dalla destinazione** espressa secondo varie unità di misura: distanza fisica, numero di sottoreti da attraversare o numero di salti (*hop*), costo del percorso in termini di affidabilità, tempo di attraversamento o integrità informativa, ecc.
 La metrica può essere usata (opzionalmente) nel decidere l'instradamento, per soddisfare i requisiti dell'utente espressi nel campo [[Protocolli#Formato dell'unità dati|Service Type]] del datagramma o per ottimizzare le decisioni degli algoritmi di routing.
 
@@ -344,7 +344,7 @@ Il router sceglie il percorso che **minimizza il costo** (*percorso a costo mini
 >| `40.0.0.0/8` | `30.0.0.7` | 1 |
 >
 >Le reti a cui G è collegato direttamente hanno metrica 0; per `10.0.0.0` e `40.0.0.0` bisogna passare per un altro router (F o H), quindi metrica 1.
-#### Router di default
+##### Router di default
 Se un router non trova un instradamento nella sua tabella, indirizza i datagrammi verso un **router di default** (generalmente una macchina più potente, destinata principalmente alle operazioni di instradamento).
 Il meccanismo del router di default è usato:
 - da **piccoli host**, che possono anche non avere una tabella propria e inviano al router di default tutti i datagrammi non diretti alla rete/sottorete logica a cui sono collegati
@@ -370,7 +370,7 @@ Il meccanismo del router di default è usato:
 >| `0.0.0.0 0.0.0.0` | `[1/0]` | via `192.106.248.24` |
 >
 >L'ultima riga è la **rotta di default**: con indirizzo e maschera `0.0.0.0` ("tutte le altre" destinazioni) i datagrammi vanno al router A (`.24`), che porta verso Internet.
-### Algoritmo di instradamento
+#### Algoritmo di instradamento
 L'algoritmo descrive cosa fa un nodo X quando riceve (o genera) un datagramma con indirizzo IP di destinazione $Y$. È teoricamente valido sia per **host** che per **router**, ma tra i due ci sono differenze: un host non contiene tutti i protocolli di un router e la sua tabella di routing è tipicamente **configurata dall'amministratore** di rete, non aggiornata dinamicamente come nei router.
 
 **Router X: datagramma ricevuto**
@@ -400,7 +400,7 @@ Si tende a evitare che un host rilanci datagrammi non diretti a sé stesso: se l
 6. Altrimenti verifica se in tabella c'è almeno `Net_id`; in tal caso instrada come indicato (se `Subnet_id` ha dimensione zero i passi 5 e 6 coincidono).
 7. Altrimenti, se è specificata una strada di default, invia il datagramma al default router.
 8. Altrimenti dichiara un errore di instradamento, notificandolo agli strati superiori di X, e scarta il datagramma.
-### Instradamento statico
+#### Instradamento statico
 Le tabelle di routing possono essere costruite in modo **statico** o **dinamico**.
 >[!important] Instradamento statico
 >Le tabelle sono **definite manualmente** dal gestore di rete e restano invariate fino al suo intervento successivo.
@@ -428,7 +428,7 @@ I due tipi di instradamento possono convivere. Ad oggi l'instradamento statico h
 >| 3 | D | G | - | G | - | H | - | - | B |
 >| 4 | - | D | A | - | - | - | D | G | A |
 >| 5 | F | G | H | F | H | - | H | - | A |
-### Instradamento dinamico
+#### Instradamento dinamico
 >[!important] Instradamento dinamico
 >Le tabelle sono **calcolate dinamicamente** in funzione della **topologia** della rete e dello **stato dei link**.
 >
@@ -460,7 +460,7 @@ I protocolli di routing sono usati dai router per determinare il percorso verso 
 
 ![[Protocolli-routing-update.svg|center|650]]
 Terminata la fase iniziale (warm up), il router non si basa più solo sulla sua **percezione diretta** (le reti a cui è collegato): sono i vicini a fargli conoscere il resto della rete. Quando riceve una nuova informazione di instradamento (es. «posso raggiungere una nuova rete»), la **propaga ai propri vicini**, che sapranno così di poter inoltrare a lui i pacchetti destinati a quella rete.
-#### Sistemi autonomi
+##### Sistemi autonomi
 L'organizzazione di Internet è **gerarchica** (per scalabilità) e **disomogenea**: i sistemi autonomi permettono di gestire questa struttura. Internet può essere vista come un insieme di sistemi autonomi distinti interconnessi, di pari livello o a livelli diversi, e negli anni sono nati protocolli di instradamento pensati per lavorare su questa suddivisione.
 
 >[!important] Sistema autonomo (AS)
@@ -504,7 +504,7 @@ Gli AS sono identificati da un **AS number**, univoco a livello mondiale. Un AS 
 >![[Protocolli-AS-domini-IGP-EGP.svg|center|780]]
 >I protocolli dell'esempio sono protocolli **standardizzati**: tra gli IGP ci sono quelli *distance vector* (RIP, RIPv2, IGRP, E-IGRP) e quelli *link state* (OSPF), tra gli EGP c'è BGP.
 
-#### Grafi
+##### Grafi
 Per la teoria dei grafi vedi gli appunti di ASD: [[Strutture dati#Grafi|grafi]] e [[Algoritmi#Prim - minimo albero ricoprente|albero ricoprente]].
 
 Rispetto agli appunti di ASD, nelle slide ci sono queste precisazioni:
@@ -564,6 +564,21 @@ Quindi:
 
 Uno **spanning tree** ([[Algoritmi#^albero-ricoprente|albero ricoprente]]) di $G$ è un sottografo che è un albero e include tutti i nodi di $G$: si ottiene rimuovendo archi in modo da eliminare i cicli, creando così una **topologia logica** che ignora alcuni archi. Lo spanning tree di un grafo **non è unico**.
 
+## PDU e header
+
+La PDU del livello di rete è il **datagramma** (pacchetto): l'header contiene gli indirizzi IP di sorgente e destinazione usati per l'instradamento. Il formato dipende dalla versione del protocollo:
+- Formato del datagramma IPv4: [[Protocolli#Formato dell'unità dati|datagramma IPv4]]
+- Formato dell'header IPv6 (header fisso ed extension header): [[Protocolli#Formato dell'header|header IPv6]]
+
+## Protocolli
+Protocollo: [[Protocolli#IPv4|IPv4]]
+
+Protocollo: [[Protocolli#IPv6|IPv6]]
+
+Protocolli di routing: [[Protocolli#IGP (protocolli di routing)|IGP]]
+
+Traduzione degli indirizzi: [[Protocolli#ARP e RARP|ARP e RARP]]
+
 # Livello di trasporto (livello 3)
 [[Modello ISO OSI#Livello trasporto (livello 4)]]
 Trasferimento dati host-host.
@@ -604,15 +619,6 @@ Il tipo di servizio fornito all'applicazione dipende anche dal livello rete sott
 - **TCP** (*Transmission Control Protocol*), orientato alla connessione e affidabile (RFC 793);
 - **UDP** (*User Datagram Protocol*), senza connessione e non affidabile (RFC 768).
 
-%% AGGIUNTA: spiegazione di RFC e IETF, non nelle slide (conoscenza generale; richiesta dall'utente in un commento sulla slide 25). Nessuna fonte in archivio/. %%
->[!attention] AGGIUNTA — RFC e IETF
->Un **RFC** (*Request For Comments*) è un documento di standardizzazione che descrive come sono definiti e implementati i protocolli di Internet; ogni RFC ha un numero (RFC 793 per il TCP, RFC 768 per l'UDP). La redazione degli RFC e la standardizzazione dei protocolli connessi a Internet è svolta dall'**IETF** (*Internet Engineering Task Force*, `www.ietf.org`), l'ente che si occupa della standardizzazione di qualunque protocollo associabile a Internet.
->
->Il percorso di standardizzazione è: si presenta all'IETF un documento (*draft*) che spiega il protocollo; il draft viene valutato e portato in discussione (grandi aziende e gruppi universitari) e, se va bene, diventa un RFC. Gli RFC di uso comune diventano **STD** (standard):
->$$
->\text{draft} \;\to\; \text{RFC} \;\to\; \text{STD}
->$$
-
 ### Indirizzamento: SAP e porte
 
 Il primo compito del livello di trasporto è **indirizzare i SAP** (*Service Access Point*) su cui sono attestati i diversi processi applicativi in esecuzione su un host (ad es. HTTP, FTP, SMTP). Il livello di trasporto distingue, all'interno di uno stesso host, il **processo applicativo** destinatario (o sorgente) dei dati o i diversi utenti che usano lo stesso host.
@@ -623,7 +629,7 @@ $\therefore$ far corrispondere il SAP al servizio giusto è **compito** del live
 
 La figura mostra due sistemi: tra applicazioni e trasporto ci sono i **SAP di livello 4** (i punti): ogni applicazione si attesta su un suo SAP, che è l'indirizzo di trasporto. Le due entità di trasporto dialogano con il **protocollo di trasporto** (tratteggiato), mentre i livelli rete usano il **protocollo di rete**, con indirizzi di livello rete (il punto).
 $\therefore$ più applicazioni condividono un unico accesso alla rete, e il trasporto le distingue grazie ai SAP.
-![[Modello TCP IP-trasporto-1.svg|center]]
+![[Modello TCP IP-trasporto-1.svg|center|724]]
 
 **Porte.** L'indirizzo IP identifica l'**host** e non gli utenti o i processi attestati all'host: l'indirizzo usato dai protocolli di trasporto è il **numero di porta**.
 Infatti, ogni elaboratore contiene un insieme di punti logici di accesso/destinazione detti **porte**: ogni porta è individuata da un intero positivo ed è il sistema operativo a mettere in corrispondenza ogni porta con il relativo processo.
@@ -635,7 +641,7 @@ L'**indirizzo completo TCP/IP** è costituito dall'insieme di indirizzo IP e num
 - **IP** si occupa del trasferimento dei dati fra host collegati alle reti interconnesse: l'header IP identifica gli host sorgente e destinazione;
 - **UDP (TCP)** si occupa dello smistamento dei dati fra sorgenti o destinazioni multiple all'interno dello stesso host tramite il numero di porta.
 
-![[Modello TCP IP-trasporto-2.svg|center]]
+![[Modello TCP IP-trasporto-2.svg|center|689]]
 Il segmento di trasporto viaggia come **dati** di un datagramma IP. Quindi la componente *porta* sta nell'header di trasporto, mentre la componente *indirizzo IP* sta nell'intestazione IP.
 
 >[!important] Porta destinazione (server port)
@@ -644,16 +650,16 @@ Il segmento di trasporto viaggia come **dati** di un datagramma IP. Quindi la co
 >[!important] Porta sorgente (client port)
 >Permette allo stesso client di attivare **diverse connessioni o sessioni** dello stesso servizio (apertura di diverse finestre del browser verso lo stesso sito Web). È scelta dall'applicativo client e ha valore **solo locale**. È importante perché, per rispondere, il server ha bisogno di conoscere anche la porta (SAP) del client.
 
-%% AGGIUNTA: 0--255 servizi storici e 256--1023 servizi nati dopo (es. HTTPS) sono commenti dell'utente %%
-%% e di Davide; la slide riporta "da 0 a 1023 (?256)": TODO verificare col prof la soglia. %%
-%% TODO: Davide scrive che per le porte 1024--65535 "una parte è gestita dal sistema operativo e un'altra dall'utente (da verificare)". %%
 **Assegnazione dei numeri di porta.** I numeri di porta devono essere **disciplinati**: i servizi devono essere conosciuti universalmente. Possono essere assegnati in due modi:
-- **assegnazione universale**: assegnati dall'**IANA** (*Internet Assigned Numbers Authority*) in maniera globale e univoca a determinati processi applicativi (*well-known ports*);
-- **assegnazione dinamica**: assegnati dal processo applicativo sorgente dopo una fase di negoziazione con il processo applicativo destinazione, e validi per una determinata sessione.
+- **assegnazione universale**: assegnati dall'**IANA** (*Internet Assigned Numbers Authority*) in maniera globale e univoca a determinati processi applicativi (*well-known ports*); Oltre alle well-known della tabella ci sono porte storiche sotto 255, come Echo (7), Time (37), X400 Mail Service (103) e NNTP (119).
+- **assegnazione dinamica**: assegnati al momento dell'apertura della sessione e validi per quella sola sessione. Per la porta sorgente del client li assegna in genere il **sistema operativo**; il processo sorgente può anche negoziarla con il processo destinazione.
 
-La porta è individuata da un numero naturale di **16 bit**; lo spazio di numerazione è diviso in due gruppi:
-- **da 0 a 1023**: spazio riservato alle porte privilegiate o **well-known port**, per indirizzare un certo servizio. Le porte da 0 a 255 sono i servizi storici; da 256 a 1023 sono comunque molto note e riguardano protocolli nati dopo (ad es. HTTPS);
-- **da 1024 a 65535**: lasciato libero per le **porte utenti**, scelte dall'applicativo client come porta sorgente.
+Per rendere più semplice l'uso delle interfacce utente, alcuni processi applicativi effettuano l'indirizzamento automatico delle porte: se si vuole attivare una sessione telnet, sarà l'applicativo a indirizzare automaticamente i dati alla porta 23.
+
+La porta è individuata da un numero naturale di **16 bit**; lo spazio di numerazione è diviso in tre gruppi:
+- **da 0 a 1023**: porte privilegiate o **well-known port** (*System Ports*), per indirizzare un certo servizio. In origine le porte riservate erano solo quelle **da 0 a 255** (i servizi storici); poi lo spazio è stato allargato fino a 1023, per i protocolli nati dopo (ad es. HTTPS). Sono dette privilegiate perché su molti sistemi aprirne una richiede i permessi di amministratore;
+- **da 1024 a 49151**: **porte registrate** (*User Ports*), assegnate dall'IANA ai servizi che ne fanno richiesta (ad es. 3306 per MySQL, 8080 per HTTP alternativo);
+- **da 49152 a 65535**: porte **dinamiche/private**, mai assegnate: le sceglie il **sistema operativo** come porte sorgente temporanee dei client.
 
 Le well-known port sono associate agli applicativi principali (si riferiscono alla **porta destinazione**):
 
@@ -678,14 +684,23 @@ Le well-known port sono associate agli applicativi principali (si riferiscono al
 >$$
 >Un flusso è identificato in modo univoco dalla **coppia di socket** (sorgente e destinazione).
 
+Il socket si scrive anche come `porta@IP_Address`, ad esempio `molinaro@160.97.25.95`.
+
 Per questo non è un problema se due dispositivi hanno la stessa porta sorgente: ciò che identifica il flusso è la coppia completa. Quando lo stesso processo deve rispondere, lo fa con le porte invertite (la porta sorgente diventa destinazione e viceversa).
 
-![[Modello TCP IP-trasporto-3.svg|center]]
+![[Modello TCP IP-trasporto-3.svg|center|536]]
 
 Il server web B riceve tre connessioni: tutte hanno **porta destinazione 80**, ma sono distinte dalla coppia (indirizzo IP e porta sorgente) del client: gli host C e A possono anche usare la stessa porta sorgente (26145) senza confusione, perché l'IP sorgente è diverso, e il server le assegna ognuna a un proprio processo (demultiplexing).
-![[Modello TCP IP-trasporto-4.svg|center]]
+![[Modello TCP IP-trasporto-4.svg|center|521]]
 
 Un client scambia dati con un server: nella risposta le porte **si invertono** (19157 e 46428).
+
+**Tutte le connessioni in atto tra due specifici host usano gli stessi indirizzi IP** di sorgente e di destinazione, e sono distinte solo a livello TCP. Ne segue che queste connessioni possono essere viste come **multiplate** su un unico “canale” IP di comunicazione (non su una connessione IP, dato che IP è *connectionless*).
+
+Una **connessione di trasporto** (es. TCP) è identificata dalla **coppia di socket** (sorgente e destinazione) associata ai due processi (*end-point*) che hanno stabilito la connessione. Un numero di porta può essere usato per più connessioni, ma l'insieme dei socket di sorgente e destinazione identifica univocamente una connessione: ad esempio un server web può avere più connessioni contemporaneamente attive sulla porta 80 e le distingue sulla base dell'indirizzo IP e del numero di porta dei client.
+
+![[Protocolli-TCP-1.svg|center]]
+La figura mostra tre end-point, ciascuno scritto come (porta; indirizzo IP). L'end-point A è impegnato **nello stesso momento** in due connessioni TCP: la connessione 1 con B e la connessione 2 con C. B e C sono server sulla porta 21 (FTP), che a destinazione fa capo allo stesso processo applicativo; la coppia di B si trova sull'end-point B, e così per C. A è il client e usa una porta sorgente **sopra 1023**: non si usano porte ben conosciute come porte client, perché rivelerebbero informazioni sul servizio. Ogni connessione è identificata dalla coppia di end-point.
 
 ### Multiplexing e demultiplexing
 
@@ -694,87 +709,14 @@ Un client scambia dati con un server: nella risposta le porte **si invertono** (
 
 Multiplexing e demultiplexing ci sono **a prescindere** dal fatto che il servizio sia affidabile o no.
 
-![[Modello TCP IP-trasporto-5.svg|center]]
+![[Modello TCP IP-trasporto-5.svg|center|711]]
 Ogni processo ($P_1$, $P_2$, $P_3$, $P_4$) comunica con il livello di trasporto attraverso un **socket**. Sull'host centrale ci sono due processi che condividono la stessa rete: il trasporto li **multiplexa** in uscita (dati di $P_1$ e $P_2$ in un unico flusso) e in ingresso li **demultiplexa**, consegnando ogni segmento al socket giusto.
 
 ## PDU e header
 
-### Formato del segmento UDP
-
-L'unità dati UDP (*datagramma utente*) ha **lunghezza variabile**, viene imbustata in IP e indirizzata con il campo *Protocol* pari a **17**. L'intestazione UDP è lunga **8 byte**, contro i 20 byte dell'intestazione TCP.
-
-![[Modello TCP IP-trasporto-6.svg|center]]
-L'header occupa due righe da 32 bit (8 byte) (sotto ci sono i dati dell'applicazione). Le due porte identificano i processi, *length* e *checksum* servono al controllo.
-
-#### Port number (16 bit ciascuno)
-Indirizzi delle porte **sorgente** e **destinazione**.
-
-#### Length (16 bit)
-Lunghezza in byte del datagramma UDP (**header $+$ dati**): il valore minimo è 8 byte, quando la parte dati è vuota. L'informazione è **ridondante**: l'header UDP ha lunghezza fissa di 8 byte, quindi la lunghezza della parte dati si potrebbe ricavare dal campo *Total length* dell'header IP sottraendo la lunghezza dell'header IP e gli 8 byte dell'header UDP.
-
-#### Checksum (16 bit)
-Campo **opzionale** per il controllo di errore: quando non si usa (in reti altamente affidabili) si riduce il carico di processamento di un datagramma. Ma siccome IP non fa controllo di errore sui dati, la checksum è l'**unico strumento** per verificare che i dati siano giunti a destinazione correttamente (calcolo in [[Protocolli#Controllo di errore|controllo di errore UDP]]).
-
-### Formato del segmento TCP
-
-L'header è lungo **20 byte** se il campo opzioni non viene utilizzato. Il campo dati può essere vuoto (segmenti di acknowledgment, di connessione, ecc.). Il TCP usa un **unico formato** sia per l'informazione d'utente sia per l'informazione di servizio (apertura e chiusura della connessione, controllo di errore e di flusso).
-
-![[Modello TCP IP-trasporto-7.svg|center]]
-Le prime cinque righe (20 byte) sono sempre presenti, *Options* e *Padding* compaiono solo se servono. Il campo *Control* racchiude i sei bit di controllo (URG, ACK, PSH, RST, SYN, FIN); i campi SN e RN (numeri di sequenza e di riscontro) e *Window* servono ad affidabilità e controllo di flusso.
-
-#### Source Port e Destination Port (16 bit ciascuno)
-Definiscono l'indirizzo logico del processo sorgente e del processo destinatario dei dati.
-
-#### Sequence Number – SN (32 bit)
-Numero di sequenza in trasmissione: contiene il numero di sequenza del **primo byte** di dati contenuti nel segmento, a partire dall'inizio della sessione. Se $SN=m$ e il segmento contiene $n$ byte, il prossimo SN sarà $m+n$. Il numero di sequenza è quindi associato al **byte iniziale**, non al segmento.
-
-#### Acknowledgement Number – RN (32 bit)
-Numero di sequenza in ricezione: nei segmenti in cui il bit ACK è 1 contiene il numero di sequenza del **prossimo byte** che il ricevitore si aspetta di ricevere. Il riscontro è **cumulativo**: l'ack di un SN $X$ indica che sono stati ricevuti tutti i byte fino a $X$ escluso $X$. Per convenzione l'ack contiene quindi il numero del byte **da ricevere**, non di quello ricevuto: se si è ricevuto fino al byte 10, l'ack contiene 11. In caso di connessioni interattive bidirezionali gli ack sono inviati in *piggybacking* (nei segmenti di risposta che contengono dati di utente). Il meccanismo ricorda quelli del livello 2: ack cumulativo come nel Go-Back-N e piggybacking ([[Protocolli#Controllo del flusso e ritrasmissione (tecniche ARQ)|tecniche ARQ]]). SN e RN sono usati per il controllo di errore e di flusso.
-
->[!question] Come SN e ack rendono affidabile il TCP
->Ad ogni byte di dati si assegna un numero di sequenza; in ogni segmento si inserisce l'SN del primo byte contenuto. I segmenti in direzione opposta portano anche un numero di acknowledgment, cioè l'SN del successivo byte atteso dal ricevitore. Quando il TCP trasmette un segmento dati ne conserva una copia in una **coda di ritrasmissione** e fa partire un **timer**; quando riceve l'ack per quei dati cancella il segmento dalla coda, mentre se l'ack non è ricevuto prima della scadenza del time-out il segmento viene **ritrasmesso**. Così il TCP mantiene la corretta sequenza dei segmenti in ricezione.
-> %% TODO: la slide aggiunge "prima di inviare una nuova sequenza di byte aspetta che la precedente venga riscontrata", che sembra in contrasto con la finestra scorrevole (sliding window): da verificare col prof. %%
-
-#### Offset (4 bit)
-Numero di **parole di 32 bit** contenute nell'intestazione TCP (da Source Port a Padding). L'intestazione non supera i 60 byte (15 parole) ed è multiplo di 32 bit.
-
-#### Reserved (6 bit)
-Riservato per usi futuri, contiene zeri.
-
-#### Control bit (6 bit)
-Il campo *Control* contiene i **flag**, cioè sei bit di controllo:
-- **URG**: vale 1 quando il campo Urgent Pointer contiene un valore significativo; indica dati urgenti, trasmessi al di fuori del controllo di flusso con un meccanismo di segnalazione end-to-end tra processi remoti;
-- **ACK**: vale 1 quando il campo Acknowledgement Number contiene un valore significativo;
-- **PSH**: vale 1 quando l'applicazione esige che i dati forniti vengano trasmessi e consegnati all'applicazione ricevente prescindendo dal riempimento dei buffer allocati fra applicazione e TCP e viceversa (di solito il riempimento del buffer scandisce la trasmissione e la consegna dei dati);
-- **RST**: vale 1 quando un malfunzionamento impone il reset della connessione;
-- **SYN**: indica l'inizio della connessione; vale 1 solo nel primo segmento inviato durante la fase di sincronizzazione fra le entità TCP (*3-way handshaking*, [[Protocolli#Gestione della connessione|gestione della connessione]]);
-- **FIN**: indica la fine della connessione; vale 1 quando la sorgente ha esaurito i dati da trasmettere.
-
->[!question] I flag in sintesi
->- **SYN** e **FIN**: avvio e chiusura della sessione di trasporto (l'avvio avviene con il *three-way handshake*);
->- **RST**: chiude e riattiva la sessione (reset);
->- **ACK**: vale 1 se il segmento porta un riscontro;
->- **PSH**: il segmento **scavalca la normale coda di invio** del mittente. È però una forzatura solo lato mittente e non permette di scavalcare tutto il processo;
->- **URG**: come PSH, ma agisce anche sulla **coda del destinatario**: il segmento ha precedenza su tutto il resto ed è il primo a essere gestito non appena arriva.
->
-
-#### Window (16 bit)
-Larghezza della finestra per il controllo di flusso: il TCP ricevente riporta al TCP trasmittente il valore di una “window”, che contiene il numero di byte che, a cominciare dal valore del campo Acknowledgement Number, il TCP ricevente è disposto a ricevere. Il controllo di flusso è orientato al byte ([[Protocolli#Controllo di flusso|controllo di flusso]]). Con l'**apertura e chiusura della finestra** si gestiscono sia il **controllo di flusso** sia il **controllo di congestione**: l'aumento e la diminuzione della window sono regolati da algoritmi che cambiano in base alla versione del TCP.
-
-#### Checksum (16 bit)
-Sequenza che permette al TCP ricevente di verificare la correttezza del segmento; protegge l'**intero segmento** più alcuni campi dell'header IP, cioè uno **pseudo-header di 96 bit**. È il complemento a 1 della somma in complemento a 1 di tutte le word da 16 bit nell'header e nel testo (come l'Internet checksum, [[#Livello di trasporto (livello 3)|Internet checksum]]); se un segmento contiene un numero dispari di byte, l'ultimo byte è riempito di zeri a destra (*padding*) per formare una word di 16 bit, e il pad non è trasmesso come parte del segmento.
-
-![[Modello TCP IP-trasporto-8.svg|center]]
-Lo pseudo-header ha 12 byte ed è considerato solo per il calcolo della checksum: contiene gli indirizzi IP sorgente e destinazione, il campo Protocol e la lunghezza del segmento. **TCP length** è la lunghezza dell'header TCP più la lunghezza dei dati in byte: non viene trasmessa esplicitamente ma calcolata, e non tiene conto dei 12 byte dello pseudo-header.
-
-#### Urgent Pointer (16 bit)
-Indica i dati urgenti all'interno del segmento: contiene il numero di sequenza dell'**ultimo byte** di dati che devono essere consegnati con urgenza al processo ricevente. Tipicamente sono messaggi di controllo che esulano dalla comunicazione in senso stretto; a tale traffico ci si riferisce di solito con il nome di *out-of-band*.
-
-#### Options (lunghezza variabile)
-Presenti solo raramente; la più importante è l'MSS. Le più note sono *End of Option List*, *No-operation* e *Maximum Segment Size* (MSS, di default 536 byte). L'**MSS** serve per comunicare al TCP trasmittente la dimensione massima del segmento accettabile in ricezione; il campo è inviato soltanto nella richiesta iniziale di connessione (cioè nei segmenti con bit SYN settato); se non si usa questa opzione è ammessa una qualsiasi dimensione del segmento.
-
-#### Padding (lunghezza variabile)
-Contiene sempre degli zeri: serve come riempitivo per far sì che l'intestazione abbia una lunghezza multipla di 32 bit.
+La PDU del livello di trasporto è il **segmento** (datagramma utente per UDP): l'header contiene le porte di sorgente e destinazione e le informazioni di controllo. Il formato dipende dal protocollo:
+- Formato del segmento UDP (porte, length, checksum e pseudo-header): [[Protocolli#Formato del segmento UDP|segmento UDP]]
+- Formato del segmento TCP (SN, RN, flag, window, opzioni…): [[Protocolli#Formato del segmento TCP|segmento TCP]]
 
 ## Protocolli
 Protocollo: [[Protocolli#TCP]]

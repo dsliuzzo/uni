@@ -1,6 +1,14 @@
 #appunti #telecomunicazioni 
 Raccolta dei protocolli studiati, organizzati per livello ISO/OSI. La teoria generale di ogni livello resta nei rispettivi file ([[Modello ISO OSI]], [[Modello TCP IP]]).
 
+>[!question] Approfondimento — RFC e IETF
+>Un **RFC** (*Request For Comments*) è un documento di standardizzazione che descrive come sono definiti e implementati i protocolli di Internet; ogni RFC ha un numero (RFC 793 per il TCP, RFC 768 per l'UDP). La redazione degli RFC e la standardizzazione dei protocolli connessi a Internet è svolta dall'**IETF** (*Internet Engineering Task Force*, `www.ietf.org`), l'ente che si occupa della standardizzazione di qualunque protocollo associabile a Internet.
+>
+>Il percorso di standardizzazione è: si presenta all'IETF un documento (*draft*) che spiega il protocollo; il draft viene valutato e portato in discussione (grandi aziende e gruppi universitari) e, se va bene, diventa un RFC. Gli RFC di uso comune diventano **STD** (standard):
+>$$
+>\text{draft} \;\to\; \text{RFC} \;\to\; \text{STD}
+>$$
+
 # Metriche di valutazione dei protocolli
 ## Ritardi
 Per la valutazione dei protocolli è necessario definire i ritardi:
@@ -1639,12 +1647,9 @@ Teoria del livello: [[Modello ISO OSI#Livello trasporto (livello 4)]]
 
 ## UDP
 >[!protocollo] UDP
->Protocollo di trasporto non orientato alla connessione
+>L'**UDP** (*User Datagram Protocol*, RFC 768) è il protocollo di trasporto **più semplice**: usa il servizio di comunicazione e le funzionalità di IP facendo colloquiare processi remoti, e deve solo garantire il **mapping tra processi applicativi e livello di trasporto** (non orientato alla connessione).
 
 [[Modello TCP IP#Livello di trasporto (livello 3)|Internet checksum]] (calcolo e verifica del campo checksum UDP)
-
-L'**UDP** (*User Datagram Protocol*, RFC 768) è il protocollo di trasporto **più semplice**: usa il servizio di comunicazione e le funzionalità di IP facendo colloquiare processi remoti, e deve solo garantire il **mapping tra processi applicativi e livello di trasporto**.
-
 ### Funzioni
 UDP aggiunge due funzionalità a quelle di IP:
 - l'**indirizzamento** delle applicazioni, cioè il de/multiplexing delle informazioni tra le varie applicazioni tramite il concetto di porta ([[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]);
@@ -1667,11 +1672,25 @@ Se le reti su cui passano i dati hanno tassi di errore molto bassi, l'UDP è una
 UDP è usato anche dai servizi che **non possono tollerare il controllo di flusso** del TCP, come i servizi di trasporto di flussi *stream* (voce o video, traffico multimediale), dove UDP è più leggero seppur meno affidabile. In questo caso di solito alle funzionalità di UDP si aggiungono quelle del protocollo **RTP** (*Real Time Protocol*), che ha come compito principale quello di aggiungere all'header UDP la **numerazione dei pacchetti** e il **time-stamp**.
 
 ### Pacchetto UDP
-UDP accetta dal livello superiore dati **senza vincoli sulla loro lunghezza**, eventualmente li frammenta e li invia in datagrammi IP distinti. Come ogni segmento di trasporto, viaggia come dati di un datagramma IP (incapsulamento in [[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]); il formato dell'header è in [[Modello TCP IP#Formato del segmento UDP|formato UDP]].
+UDP accetta dal livello superiore dati **senza vincoli sulla loro lunghezza**, eventualmente li frammenta e li invia in datagrammi IP distinti. Come ogni segmento di trasporto, viaggia come dati di un datagramma IP (incapsulamento in [[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]).
 
-### Controllo di errore
+### Formato del segmento UDP
 
-La checksum copre **tutto il datagramma utente UDP** (header e dati) e anche il cosiddetto **pseudo-header**, che è considerato solo ai fini del calcolo della checksum ma **non viene trasmesso** a destinazione. Lo pseudo-header è costituito da alcuni campi dell'header IP: gli indirizzi IP sorgente e destinazione (32 bit ciascuno), il campo Protocol (8 bit) che identifica il protocollo UDP, più la lunghezza del datagramma utente UDP (16 bit) e 8 bit di padding per avere una lunghezza totale multipla di 16 bit. Il calcolo segue l'Internet checksum ([[Modello TCP IP#Livello di trasporto (livello 3)|Internet checksum]]).
+L'unità dati UDP (*datagramma utente*) ha **lunghezza variabile**, viene imbustata in IP e indirizzata con il campo *Protocol* pari a **17**. L'intestazione UDP è lunga **8 byte**, contro i 20 byte dell'intestazione TCP.
+
+![[Modello TCP IP-trasporto-6.svg|center]]
+L'header occupa due righe da 32 bit (8 byte) (sotto ci sono i dati dell'applicazione). Le due porte identificano i processi, *length* e *checksum* servono al controllo.
+
+#### Port number (16 bit ciascuno)
+Indirizzi delle porte **sorgente** e **destinazione**.
+
+#### Length (16 bit)
+Lunghezza in byte del datagramma UDP (**header $+$ dati**): il valore minimo è 8 byte, quando la parte dati è vuota. L'informazione è **ridondante**: l'header UDP ha lunghezza fissa di 8 byte, quindi la lunghezza della parte dati si potrebbe ricavare dal campo *Total length* dell'header IP sottraendo la lunghezza dell'header IP e gli 8 byte dell'header UDP.
+
+#### Checksum (16 bit)
+Campo **opzionale** per il controllo di errore: quando non si usa (in reti altamente affidabili) si riduce il carico di processamento di un datagramma. Ma siccome IP non fa controllo di errore sui dati, la checksum è l'**unico strumento** per verificare che i dati siano giunti a destinazione correttamente.
+
+La checksum copre **tutto il datagramma utente UDP** (header e dati) e anche il cosiddetto **pseudo-header**, che è considerato solo ai fini del calcolo della checksum ma **non viene trasmesso** a destinazione. Lo pseudo-header è costituito da alcuni campi dell'header IP: gli indirizzi IP sorgente e destinazione (32 bit ciascuno), il campo Protocol (8 bit) che identifica il protocollo UDP, più la lunghezza del datagramma utente UDP (16 bit) e 8 bit di padding per avere una lunghezza totale multipla di 16 bit. Il calcolo segue l'[[Modello TCP IP#Livello di trasporto (livello 3)|Internet checksum]].
 
 ![[Protocolli-UDP-1.svg|center]]
 La figura mostra i 96 bit dello pseudo-header: le due righe di indirizzi IP e una riga con padding (zeri), Protocol e lunghezza UDP. Non fanno parte del datagramma: sono ricostruiti da sorgente e destinazione solo per calcolare la checksum.
@@ -1681,45 +1700,86 @@ La checksum applicata allo pseudo-header permette di verificare che il datagramm
 La checksum UDP ripete un controllo già fatto al livello 2: è il prezzo dell'[[Modello ISO OSI|isolamento dei livelli]].
 
 ### UDP e congestione
-![[Protocolli-UDP-2.svg|center]]
-La figura mostra il trasmettitore (TX) che invia a un ricevitore (RX) lungo l'asse del tempo; lo spessore delle frecce è la velocità di invio. Il TX parte **a piena velocità**; quando ha meno dati da inviare la velocità scende; quando i dati aumentano di nuovo la rete si congestiona e parte dei pacchetti viene **persa**. Dato che l'RX non manda alcun **feedback**, il sovraccarico del ricevitore non viene notificato e UDP **non riduce il carico** (il *packet rate*) neppure in congestione.
+>[!multi-column]
+>
+>>[!blank]
+>>La figura mostra il trasmettitore (TX) che invia a un ricevitore (RX) lungo l'asse del tempo; lo spessore delle frecce è la velocità di invio. Il TX parte **a piena velocità**; quando ha meno dati da inviare la velocità scende; quando i dati aumentano di nuovo la rete si congestiona e parte dei pacchetti viene **persa**. Dato che l'RX non manda alcun **feedback**, il sovraccarico del ricevitore non viene notificato e UDP **non riduce il carico** (il *packet rate*) neppure in congestione.
+>
+>>[!blank]
+>>![[Protocolli-UDP-2.svg|center|650]]
+
 
 ## TCP
 >[!protocollo] TCP
->Protocollo di trasporto orientato alla connessione
-
-Il **TCP** (*Transmission Control Protocol*) è definito nell'RFC 793; l'RFC 1122 identifica dei bug, l'RFC 1323 contiene delle estensioni. È un protocollo **“con connessione”** che fornisce un servizio **affidabile end-to-end** tra coppie di processi su host remoti. Il TCP effettua funzioni di:
-- indirizzamento di uno specifico utente all'interno di un host (multiplazione e de-multiplazione delle informazioni);
-- trasferimento di un flusso informativo continuo e bi-direzionale (*byte stream*), ma non strutturato, tra host remoti (funzione di *segmentation & reassembly*);
-- gestione delle connessioni;
-- controllo e recupero di errore;
-- controllo di flusso;
-- controllo di congestione;
-- riordinamento delle unità informative.
+>Il **TCP** (*Transmission Control Protocol*) è un protocollo **“con connessione”** che fornisce un servizio **affidabile end-to-end** tra coppie di processi su host remoti. Il TCP effettua funzioni di:
+>- indirizzamento di uno specifico utente all'interno di un host (multiplazione e de-multiplazione delle informazioni);
+>- trasferimento di un flusso informativo continuo e bi-direzionale (*byte stream*), ma non strutturato, tra host remoti (funzione di *segmentation & reassembly*);
+>- gestione delle connessioni;
+>- controllo e recupero di errore;
+>- controllo di flusso;
+>- controllo di congestione;
+>- riordinamento delle unità informative.
 
 Rispetto all'UDP il TCP fa molte più cose, quindi ha bisogno di più **strutture dati** e più **informazioni di controllo** (header di almeno 20 byte contro gli 8 dell'UDP).
-%% Davide: "dividi gerarchicamente basandoti su queste funzioni": le sezioni seguono le funzioni (indirizzamento, connessione, trasferimento dati, flusso, errore, congestione). %%
+
+### Formato del segmento TCP
+
+L'header è lungo **20 byte** se il campo opzioni non viene utilizzato. Il campo dati può essere vuoto (segmenti di acknowledgment, di connessione, ecc.). Il TCP usa un **unico formato** sia per l'informazione d'utente sia per l'informazione di servizio (apertura e chiusura della connessione, controllo di errore e di flusso).
+
+![[Modello TCP IP-trasporto-7.svg|center]]
+Le prime cinque righe (20 byte) sono sempre presenti, *Options* e *Padding* compaiono solo se servono. Il campo *Control* racchiude i sei bit di controllo (URG, ACK, PSH, RST, SYN, FIN); i campi SN e RN (numeri di sequenza e di riscontro) e *Window* servono ad affidabilità e controllo di flusso.
+
+#### Source Port e Destination Port (16 bit ciascuno)
+Definiscono l'indirizzo logico del processo sorgente e del processo destinatario dei dati.
+
+#### Sequence Number – SN (32 bit)
+Numero di sequenza in trasmissione: contiene il numero di sequenza del **primo byte** di dati contenuti nel segmento, a partire dall'inizio della sessione. Se $SN=m$ e il segmento contiene $n$ byte, il prossimo SN sarà $m+n$. Il numero di sequenza è quindi associato al **byte iniziale**, non al segmento.
+
+#### Acknowledgement Number – RN (32 bit)
+Numero di sequenza in ricezione: nei segmenti in cui il bit ACK è 1 contiene il numero di sequenza del **prossimo byte** che il ricevitore si aspetta di ricevere. Il riscontro è **cumulativo**: l'ack di un SN $X$ indica che sono stati ricevuti tutti i byte fino a $X$ escluso $X$. Per convenzione l'ack contiene quindi il numero del byte **da ricevere**, non di quello ricevuto: se si è ricevuto fino al byte 10, l'ack contiene 11. In caso di connessioni interattive bidirezionali gli ack sono inviati in *piggybacking* (nei segmenti di risposta che contengono dati di utente). Il meccanismo ricorda quelli del livello 2: ack cumulativo come nel Go-Back-N e piggybacking ([[#Controllo del flusso e ritrasmissione (tecniche ARQ)|tecniche ARQ]]). SN e RN sono usati per il controllo di errore e di flusso.
+
+>[!question] Come SN e ack rendono affidabile il TCP
+>Ad ogni byte di dati si assegna un numero di sequenza; in ogni segmento si inserisce l'SN del primo byte contenuto. I segmenti in direzione opposta portano anche un numero di acknowledgment, cioè l'SN del successivo byte atteso dal ricevitore. Quando il TCP trasmette un segmento dati ne conserva una copia in una **coda di ritrasmissione** e fa partire un **timer**; quando riceve l'ack per quei dati cancella il segmento dalla coda, mentre se l'ack non è ricevuto prima della scadenza del time-out il segmento viene **ritrasmesso**. Così il TCP mantiene la corretta sequenza dei segmenti in ricezione.
+> %% TODO: la slide aggiunge "prima di inviare una nuova sequenza di byte aspetta che la precedente venga riscontrata", che sembra in contrasto con la finestra scorrevole (sliding window): da verificare col prof. %%
+
+#### Offset (4 bit)
+Numero di **parole di 32 bit** contenute nell'intestazione TCP (da Source Port a Padding). L'intestazione non supera i 60 byte (15 parole) ed è multiplo di 32 bit.
+
+#### Reserved (6 bit)
+Riservato per usi futuri, contiene zeri.
+
+#### Control bit (6 bit)
+Il campo *Control* contiene i **flag**, cioè sei bit di controllo:
+- **URG**: vale 1 quando il campo Urgent Pointer contiene un valore significativo; indica dati urgenti, trasmessi al di fuori del controllo di flusso con un meccanismo di segnalazione end-to-end tra processi remoti. A differenza di PSH agisce anche sulla **coda del destinatario**: il segmento ha precedenza su tutto il resto ed è il primo a essere gestito non appena arriva;
+- **ACK**: vale 1 quando il campo Acknowledgement Number contiene un valore significativo, cioè quando il segmento porta un riscontro;
+- **PSH**: vale 1 quando l'applicazione esige che i dati forniti vengano trasmessi e consegnati all'applicazione ricevente prescindendo dal riempimento dei buffer allocati fra applicazione e TCP e viceversa (di solito il riempimento del buffer scandisce la trasmissione e la consegna dei dati). Il segmento **scavalca la normale coda di invio** del mittente, ma è una forzatura solo lato mittente e non permette di scavalcare tutto il processo;
+- **RST**: vale 1 quando un malfunzionamento impone il reset della connessione (la chiude e la riattiva);
+- **SYN**: indica l'inizio della connessione; vale 1 solo nel primo segmento inviato durante la fase di sincronizzazione fra le entità TCP (*3-way handshaking*, [[#Gestione della connessione|gestione della connessione]]);
+- **FIN**: indica la fine della connessione; vale 1 quando la sorgente ha esaurito i dati da trasmettere.
+
+#### Window (16 bit)
+Larghezza della finestra per il controllo di flusso: il TCP ricevente riporta al TCP trasmittente il valore di una “window”, che contiene il numero di byte che, a cominciare dal valore del campo Acknowledgement Number, il TCP ricevente è disposto a ricevere. Il controllo di flusso è orientato al byte ([[#Controllo di flusso|controllo di flusso]]). Con l'**apertura e chiusura della finestra** si gestiscono sia il **controllo di flusso** sia il **controllo di congestione**: l'aumento e la diminuzione della window sono regolati da algoritmi che cambiano in base alla versione del TCP.
+
+#### Checksum (16 bit)
+Sequenza che permette al TCP ricevente di verificare la correttezza del segmento; protegge l'**intero segmento** più alcuni campi dell'header IP, cioè uno **pseudo-header di 96 bit**. È il complemento a 1 della somma in complemento a 1 di tutte le word da 16 bit nell'header e nel testo (come l'Internet checksum, [[Modello TCP IP#Livello di trasporto (livello 3)|Internet checksum]]); se un segmento contiene un numero dispari di byte, l'ultimo byte è riempito di zeri a destra (*padding*) per formare una word di 16 bit, e il pad non è trasmesso come parte del segmento.
+
+![[Modello TCP IP-trasporto-8.svg|center]]
+Lo pseudo-header ha 12 byte ed è considerato solo per il calcolo della checksum: contiene gli indirizzi IP sorgente e destinazione, il campo Protocol e la lunghezza del segmento. **TCP length** è la lunghezza dell'header TCP più la lunghezza dei dati in byte: non viene trasmessa esplicitamente ma calcolata, e non tiene conto dei 12 byte dello pseudo-header.
+
+#### Urgent Pointer (16 bit)
+Indica i dati urgenti all'interno del segmento: contiene il numero di sequenza dell'**ultimo byte** di dati che devono essere consegnati con urgenza al processo ricevente. Tipicamente sono messaggi di controllo che esulano dalla comunicazione in senso stretto; a tale traffico ci si riferisce di solito con il nome di *out-of-band*.
+
+#### Options (lunghezza variabile)
+Presenti solo raramente; la più importante è l'MSS. Le più note sono *End of Option List*, *No-operation* e *Maximum Segment Size* (MSS, di default 536 byte). L'**MSS** serve per comunicare al TCP trasmittente la dimensione massima del segmento accettabile in ricezione; il campo è inviato soltanto nella richiesta iniziale di connessione (cioè nei segmenti con bit SYN settato); se non si usa questa opzione è ammessa una qualsiasi dimensione del segmento.
+
+#### Padding (lunghezza variabile)
+Contiene sempre degli zeri: serve come riempitivo per far sì che l'intestazione abbia una lunghezza multipla di 32 bit.
 
 ### Indirizzamento TCP
+Porte, socket e assegnazione dei numeri di porta sono comuni a UDP e TCP: [[Modello TCP IP#Indirizzamento: SAP e porte|indirizzamento]].
 
-**Multiplexing**: per permettere ai processi in un host di usare contemporaneamente le facilità di comunicazione del TCP, il TCP fornisce un insieme di indirizzi o porte in ogni host. L'indirizzo completo TCP/IP ([[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]) è l'insieme di indirizzo IP e numero di porta e viene spesso chiamato **socket** ([[Modello TCP IP#Indirizzamento SAP e porte|socket]]):
-$$
-\text{porta@IP\_Address} = \text{porta@Host\_Id.Net\_Id}
-$$
-Ad esempio `molinaro@telecom.deis.unical.it` oppure `molinaro@160.97.25.95`.
-
-La componente *porta* è nell'intestazione dell'unità dati TCP, mentre la componente *indirizzo IP* è nell'intestazione dell'unità dati IP: è l'incapsulamento del pacchetto visto in [[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]. Questo significa che **tutte le connessioni in atto tra due specifici host usano gli stessi indirizzi IP** di sorgente e di destinazione, e sono distinte solo a livello TCP. Ne segue che queste connessioni possono essere viste come **multiplate** su un unico “canale” IP di comunicazione (non su una connessione IP, dato che IP è *connectionless*).
-
-Una **connessione TCP** è identificata dalla **coppia di socket** (sorgente e destinazione) associata ai due processi (*end-point*) che hanno stabilito la connessione. Un numero di porta può essere usato per più connessioni, ma l'insieme dei socket di sorgente e destinazione identifica univocamente una connessione: ad esempio un server web può avere più connessioni contemporaneamente attive sulla porta 80 e le distingue sulla base dell'indirizzo IP e del numero di porta dei client.
-
-![[Protocolli-TCP-1.svg|center]]
-La figura mostra tre end-point, ciascuno scritto come (porta; indirizzo IP). L'end-point A è impegnato **nello stesso momento** in due connessioni TCP: la connessione 1 con B e la connessione 2 con C. B e C sono server sulla porta 21 (FTP), che a destinazione fa capo allo stesso processo applicativo; la coppia di B si trova sull'end-point B, e così per C. A è il client e usa una porta sorgente **sopra 1023**: non si usano porte ben conosciute come porte client, perché rivelerebbero informazioni sul servizio. Ogni connessione è identificata dalla coppia di end-point.
-
-**Assegnazione del numero di porta.** Può essere:
-- **statica**: l'identificativo è staticamente associato all'applicazione e si usano identificativi inferiori a 255. Oltre ai servizi della tabella delle well-known port ([[Modello TCP IP#Indirizzamento SAP e porte|indirizzamento]]: FTP 21, TELNET 23, SMTP 25, DNS 53) ci sono ad es. Echo (7), Time (37), X400 Mail Service (103) e NNTP (119, *USENET News Transfer Protocol*);
-- **dinamica**: l'identificativo è assegnato direttamente dal **sistema operativo** al momento dell'apertura della connessione.
-
-Per rendere più semplice l'uso delle interfacce utente, alcuni processi applicativi effettuano l'indirizzamento automatico delle porte: se si vuole attivare una sessione telnet sarà l'applicativo a indirizzare automaticamente i dati alla porta 23.
+%%
+NON NELLE SLIDE: le slide dicono solo che TCP fa "gestione delle connessioni" e descrivono i flag SYN, FIN e RST. Three-way handshake, ISN, rilascio, reset e calcolo dell'MSS (536/576) non ci sono: sono materiale di cla da scommentare quando lo facciamo.
 
 ### Gestione della connessione
 
@@ -1729,7 +1789,6 @@ Il TCP è orientato alla connessione: ci sono le fasi di **instaurazione** della
 - un segmento appartenente a una “vecchia” connessione può arrivare a un host dopo che tra gli stessi processi è stata instaurata una nuova connessione;
 - un host “cade” e perde traccia delle connessioni ancora in atto.
 
-%% Correzione: la slide scrive 4 ms, ma 1/(2 Mbit/s / 8) = 4 us, ed è il valore coerente con 4.7 ore. %%
 >[!important] Numero di sequenza iniziale (ISN)
 >**Obiettivo**: evitare la presenza di segmenti duplicati ritardati (con lo stesso numero di sequenza), cioè assicurarsi che un pacchetto e tutti i suoi riscontri siano “morti” dopo un tempo $T$, il **MSL** (*Maximum Segment Lifetime*).
 >
@@ -1786,6 +1845,7 @@ Il rilascio è **più complesso** dell'instaurazione: informare un'applicazione 
 
 **Reset.** Se una connessione non può essere chiusa con la procedura normale per situazioni anomale, o se un'applicazione è forzata a chiudere immediatamente, il TCP prevede una procedura di **reset**: si invia un segmento con il bit **RST** a 1, e alla sua ricezione la connessione è terminata subito, senza scambio di altri messaggi; il TCP ne informa i programmi applicativi.
 
+
 ### Trasferimento dati TCP
 
 ![[Protocolli-TCP-4.svg|center]]
@@ -1804,7 +1864,7 @@ La figura mostra a sinistra i dati da trasmettere che arrivano dall'applicazione
 La figura mostra la sorgente S e la destinazione D, con in mezzo la rete IP (*IP backbone*) vista come una **black box**. Il segmento TCP viene inviato nella rete e, dopo un certo tempo, la destinazione risponde con un **ACK**.
 - **Buffer di trasmissione**: per dare affidabilità la sorgente, non sapendo se il segmento arriverà a destinazione, deve **bufferizzarlo**. Quando invia un segmento non lo toglie dal buffer: lo toglie solo quando ne riceve il **riscontro** (i segmenti in coda sono numerati in ordine di invio, e la cella barrata, il segmento 1, è quello riscontrato e rimosso).
 - **Buffer di ricezione**: anche la destinazione ha un buffer. La sorgente non si blocca a ogni segmento (come nello stop-and-wait) ma ne manda più di uno con una certa velocità, senza sapere come si comporta il destinatario. Se il destinatario è lento a decapsulare, grazie al buffer continua a ricevere segmenti senza perderli.
-- **ACK**: ricevuto il segmento 10, la destinazione risponde con ACK 11, cioè il numero del prossimo byte atteso ([[Modello TCP IP#Formato del segmento TCP|formato TCP]]).
+- **ACK**: ricevuto il segmento 10, la destinazione risponde con ACK 11, cioè il numero del prossimo byte atteso ([[#Formato del segmento TCP|formato TCP]]).
 - **URG**: un segmento urgente **scavalca la coda di ricezione** e viene consegnato subito al processo applicativo (dati urgenti, più avanti).
 
 Le code sono comunque di dimensione **limitata** (troncate), e il protocollo ha modo di segnalare al processo applicativo che si stanno inviando o ricevendo troppi segmenti.
@@ -1820,9 +1880,7 @@ I dati urgenti hanno **priorità** su tutti gli altri dati già inviati e vengon
 1. appena i dati urgenti sono ricevuti dal TCP remoto, l'applicazione ricevente viene **interrotta** (riceve un “signal” in terminologia UNIX) in modo che smetta qualsiasi operazione e legga i dati urgenti;
 1. la fine dei dati urgenti è marcata dall'applicazione sender, che inserisce nel campo **Urgent Pointer** il numero di sequenza dell'ultimo byte di dati urgenti.
 
-**Full-duplex e finestra scorrevole.** Le operazioni di segmentazione e riassemblamento possono avvenire **in parallelo**, cioè il TCP è un protocollo **full-duplex punto-punto**. Il trasferimento dati avviene secondo un meccanismo di **sliding window**: all'invio di un segmento il sender fa partire un timer; quando il segmento arriva a destinazione il receiver invia un segmento con il riscontro del segmento ricevuto; se il timer del sender scade prima della ricezione del riscontro, il sender ritrasmette il segmento. Il TCP utilizza un **unico formato** di trame ([[Modello TCP IP#Formato del segmento TCP|formato TCP]]) sia per la trasmissione di informazione d'utente sia per l'informazione di servizio (apertura e chiusura della connessione, messaggi per il controllo di errore e di flusso).
-
-%% NON ANCORA FATTO A LEZIONE: le slide 11 (UDP-TCP) fatte finora arrivano alla 48 (formato dell'unità dati TCP, in [[Modello TCP IP#Formato del segmento TCP|formato TCP]]). Da qui in poi è materiale dagli appunti di cla, da scommentare quando lo facciamo.
+**Full-duplex e finestra scorrevole.** Le operazioni di segmentazione e riassemblamento possono avvenire **in parallelo**, cioè il TCP è un protocollo **full-duplex punto-punto**. Il trasferimento dati avviene secondo un meccanismo di **sliding window**: all'invio di un segmento il sender fa partire un timer; quando il segmento arriva a destinazione il receiver invia un segmento con il riscontro del segmento ricevuto; se il timer del sender scade prima della ricezione del riscontro, il sender ritrasmette il segmento. Il TCP utilizza un **unico formato** di trame ([[#Formato del segmento TCP|formato TCP]]) sia per la trasmissione di informazione d'utente sia per l'informazione di servizio (apertura e chiusura della connessione, messaggi per il controllo di errore e di flusso).
 
 **Finestre in trasmissione e in ricezione.** La strategia del TCP per il trasferimento dati usa **riscontri solo positivi** (PAR, *Positive Acknowledge with Retransmission*) ed è basata su **finestre** in trasmissione e in ricezione. Rispetto a meccanismi come lo Stop & Wait, che prevedono un riscontro per ogni unità dati, le finestre permettono di aumentare la portata del collegamento. Il TCP vede i dati come una sequenza di byte, quindi la finestra opera **a livello di byte** (e non di trama o pacchetto, come in X.25):
 - la **finestra in trasmissione** è il numero di byte che possono essere inviati senza ricevere un riscontro;
