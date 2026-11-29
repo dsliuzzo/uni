@@ -5675,6 +5675,309 @@ Un oggetto `Query` si crea con:
 |`createNativeQuery(String sqlString, Class resultClass)`|SQL nativo, risultati convertiti in entity della classe indicata|
 |`createNativeQuery(String sqlString, String resultSetMapping)`|SQL nativo con un mapping dei risultati definito a parte|
 
+%% Fonte: archivio/Sviluppo Web/Savaglio_2025/Query.pdf (Query: da JDBC a Jakarta e Spring Data), pp. 6-23. JDBC, Statement/PreparedStatement e la tabella createQuery erano già negli appunti: qui solo le parti nuove. %%
+
+### L'interfaccia `Query`
+
+L'interfaccia `Query` di JPA serve a creare ed eseguire query JPQL e query SQL native. Un oggetto `Query` è una **richiesta** inviata al DB per recuperare dati oppure modificarli (inserimento, aggiornamento, cancellazione). Si ottiene dall'`EntityManager`:
+
+```java
+public interface EntityManager {
+	public Query createQuery(String ejbqlString);
+	public Query createNamedQuery(String name);
+	public Query createNativeQuery(String sqlString);
+	public Query createNativeQuery(String sqlString, Class resultClass);
+	public Query createNativeQuery(String sqlString, String resultSetMapping);
+}
+```
+
+|Metodo|Linguaggio|Caratteristiche|Risultato|
+|---|---|---|---|
+|`createQuery(String)`|JPQL|query scritta direttamente nel codice Java|entity, valori o DTO|
+|`createNamedQuery(String)`|JPQL|query predefinita e identificata da un nome (`@NamedQuery`)|entity, valori o DTO|
+|`createNativeQuery(String)`|SQL nativo|query SQL eseguita direttamente sul DB|risultati grezzi (`Object[]` o valori singoli)|
+|`createNativeQuery(String, Class)`|SQL nativo|si indica la classe entity in cui mappare i risultati|oggetti entity|
+|`createNativeQuery(String, String)`|SQL nativo|mappatura personalizzata (`@SqlResultSetMapping`)|entity, DTO o risultati scalari mappati|
+
+```java
+public interface Query {
+	public List getResultList();
+	public Object getSingleResult();
+	public int executeUpdate();
+	public Query setMaxResults(int maxResult);
+	public Query setFirstResult(int startPosition);
+	public Query setHint(String hintName, Object value);
+	public Query setParameter(String name, Object value);
+	public Query setParameter(String name, Date value, TemporalType temporalType);
+	public Query setParameter(String name, Calendar value, TemporalType temporalType);
+	public Query setParameter(int position, Object value);
+	public Query setParameter(int position, Date value, TemporalType temporalType);
+	public Query setParameter(int position, Calendar value, TemporalType temporalType);
+	public Query setFlushMode(FlushModeType flushMode);
+}
+```
+
+|Metodo|Cosa fa|Quando si usa|
+|---|---|---|
+|`getResultList()`|esegue la query e restituisce una lista di risultati|più record|
+|`getSingleResult()`|esegue la query e restituisce un solo risultato; `NoResultException` se non c'è, `NonUniqueResultException` se sono più di uno|un solo record|
+|`executeUpdate()`|esegue un `UPDATE` o `DELETE` e restituisce il numero di righe coinvolte|[[#Bulk update e delete]]|
+|`setMaxResults(int)`|limita il numero massimo di risultati|paginazione|
+|`setFirstResult(int)`|posizione del primo risultato|paginazione (salta dei record)|
+|`setHint(String, Object)`|suggerimento per il provider|ottimizzare cache, fetching, esecuzione ([[#Query hint]])|
+|`setParameter(String, Object)`|imposta un parametro con nome|segnaposto `:param`|
+|`setParameter(String, Date/Calendar, TemporalType)`|parametro data con tipo temporale (`DATE`, `TIME`, `TIMESTAMP`)|gestire correttamente le date|
+|`setParameter(int, Object)`|imposta un parametro posizionale|segnaposto `?1`, `?2`|
+|`setParameter(int, Date/Calendar, TemporalType)`|parametro posizionale di tipo data|gestire correttamente le date|
+|`setFlushMode(FlushModeType)`|flush mode della query (`AUTO` o `COMMIT`)|quando sincronizzare le modifiche con il DB ([[#Flush e FlushModeType]])|
+
+```java
+try {
+	Query query = entityManager.createQuery(
+		"from Customer c where c.firstName='Bill' and c.lastName='Burke'");
+	Customer cust = (Customer) query.getSingleResult();
+}
+catch (NoResultException notFound) { }
+catch (NonUniqueResultException nonUnique) { }
+
+// Alternativa
+java.util.List bills = query.getResultList();
+```
+
+> [!important] `getResultList()` non lancia eccezioni
+> Se la query non trova niente restituisce una **lista vuota**, non `null`.
+
+### Parametri e paginazione
+
+Il valore dei parametri è **tipizzato** e passato **separatamente** dalla query, invece di essere concatenato alla stringa: niente rischio di SQL injection (vedi [[#SQL injection]]).
+
+```java
+public List findByName(String first, String last) {
+	Query query = entityManager.createQuery(
+		"from Customer c where c.firstName=:first and c.lastName=:last");
+	query.setParameter("first", first);
+	query.setParameter("last", last);
+	return query.getResultList();
+}
+```
+
+Paginazione: si recupera solo un **sottoinsieme** (una pagina) dei clienti, con due parametri che dicono quanti risultati restituire e da quale posizione partire.
+
+```java
+public List getCustomers(int max, int index) {
+	Query query = entityManager.createQuery("from Customer c");
+	return query.setMaxResults(max).setFirstResult(index).getResultList();
+}
+```
+
+> [!tip] In Spring Data la stessa cosa si fa con `Pageable` (vedi [[Esercitazione#Paginazione]]).
+
+### Proiezioni e DTO: `SELECT new`
+
+JPQL può indicare un **costruttore** nella clausola `SELECT`, per creare oggetti Java semplici (non entity) che contengono i risultati della query. È particolarmente utile per creare **DTO** (*Data Transfer Object*), senza dover restituire per forza delle entity JPA.
+
+```java
+public class Name {
+	private String first;
+	private String last;
+
+	public Name(String first, String last) {
+		this.first = first; this.last = last;
+	}
+	public String getFirst() { return this.first; }
+	public String getLast() { return this.last; }
+}
+```
+
+```sql
+SELECT new com.titan.domain.Name(c.firstName, c.lastName)
+FROM Customer c
+```
+
+> [!important] DTO (Data Transfer Object)
+> Un DTO è un oggetto che serve solo a **trasportare dati** tra due strati (es. tra il server e il client): contiene solo i campi che servono a chi lo riceve, non è un'entity e non è gestito dal persistence context. Va scritto il nome **completo** della classe (con il package).
+
+Si possono anche recuperare **solo alcuni attributi** di un'entity, invece dell'oggetto intero:
+
+```java
+Query query = manager.createQuery("SELECT c.firstName, c.lastName FROM Customer AS c");
+List results = query.getResultList();
+Iterator it = results.iterator();
+while (it.hasNext()) {
+	Object[] result = (Object[]) it.next();
+	String first = (String) result[0];
+	String last = (String) result[1];
+}
+```
+
+> [!note] Cosa si ottiene
+> Se nella `SELECT` si indica l'**intera entity** si ottengono oggetti entity; se si indicano **singoli attributi** si ottengono i valori, organizzati in base a quanti se ne selezionano (con più attributi, un `Object[]` per riga).
+
+> [!tip] Collegamenti
+> - Un altro modo di non esporre le entity è il [[#Value Object Pattern]] (con i `record`).
+
+### Navigare le relazioni e JOIN
+
+Con l'operatore `.` si può navigare sulle relazioni **single-valued** (un solo oggetto dall'altra parte):
+
+```sql
+SELECT c.creditCard FROM Customer AS c
+SELECT c.address.city FROM Customer AS c
+```
+
+Non si può navigare su una relazione basata su una **collezione**. Questa query è illegale (se `reservations` non è single-valued):
+
+```sql
+SELECT c.reservations.cruise FROM Customer AS c
+```
+
+come è illegale in Java `customer.getReservations().getCruise()`: `getReservations()` restituisce una collezione, non una prenotazione.
+
+> [!important] Regola generale
+> Si può navigare su campi semplici (`c.name`) o su relazioni single-valued (`c.address.city`). Sulle **collezioni** non si naviga direttamente: serve una **JOIN**.
+
+Molte relazioni tra entity sono basate su collezioni, ed è importante accedere ai bean di queste relazioni. Tutte le prenotazioni di tutti i clienti:
+
+```sql
+SELECT r
+FROM Customer AS c, IN( c.reservations ) r
+```
+
+Si può scrivere anche con la `JOIN`, e così si accede anche alle proprietà della prenotazione:
+
+```sql
+SELECT r.cruise
+FROM Customer c INNER JOIN c.reservations r
+```
+
+La parola `INNER` è facoltativa. Si può usare anche `LEFT JOIN`:
+
+|JOIN|Inclusi|Esclusi|
+|---|---|---|
+|`INNER JOIN`|solo i clienti con almeno una prenotazione|i clienti senza prenotazioni|
+|`LEFT JOIN`|tutti i clienti|nessuno: `r = null` se il cliente non ha prenotazioni|
+
+### JOIN FETCH
+
+La sintassi `JOIN FETCH` permette di **precaricare** le relazioni di un'entity restituita, anche se la relazione è `LAZY`.
+
+|Tipo|Descrizione|Comportamento predefinito|
+|---|---|---|
+|`EAGER`|carica subito l'entity correlata|automatico al caricamento|
+|`LAZY`|carica solo quando serve (proxy)|tipico per le collezioni (`OneToMany`, `ManyToMany`)|
+
+> [!note] `LAZY`/`EAGER` vs `JOIN FETCH`
+> `LAZY` ed `EAGER` definiscono il comportamento di caricamento **predefinito** di una relazione (vedi [[#Lazy loading entity detached e FetchType]]). `JOIN FETCH` invece permette di decidere, **per una specifica query**, di caricare in anticipo una relazione che normalmente è `LAZY`.
+
+%% AGGIUNTA: esempio di sintassi non presente nelle slide %%
+> [!example] Sintassi
+> La forma è `SELECT c FROM Customer c JOIN FETCH c.reservations WHERE c.id = :id`: restituisce i clienti con le prenotazioni già caricate, così si possono leggere anche dopo che l'entity è diventata detached. Si collega all'[[#Entity Graph]], che risolve lo stesso problema in modo dichiarativo.
+
+### WHERE, GROUP BY e HAVING
+
+La clausola `WHERE` è simile a quella di SQL: serve a **filtrare** i risultati. Operatori:
+- di navigazione: `.`;
+- aritmetici;
+- di confronto: `=`, `>`, `>=`, `<`, `<=`, `<>` (diverso da), `LIKE`, `BETWEEN`, `IN`, `IS NULL`, `IS EMPTY`, `MEMBER OF`;
+- logici: `NOT`, `AND`, `OR`.
+
+```java
+TypedQuery<Book> query = entityManager.createQuery(
+	"SELECT b FROM Book b WHERE b.author = :author", Book.class);
+query.setParameter("author", "Rossi");
+List<Book> books = query.getResultList();
+```
+
+`GROUP BY` e `HAVING` si comportano come in SQL: `WHERE` lavora sui **record**, `HAVING` sui **gruppi**.
+
+Uso combinato di `DISTINCT` e `COUNT`, per contare i codici postali diversi che corrispondono al modello:
+
+```sql
+SELECT COUNT(DISTINCT c.address.zip)
+FROM Customer AS c
+WHERE c.address.zip LIKE '554%'
+```
+
+> [!note] `COUNT(DISTINCT …)` conta i valori **diversi**; `DISTINCT COUNT(…)` conterebbe tutti i CAP, perché il `DISTINCT` si applicherebbe al risultato, che è un numero solo.
+
+Autori con più di due libri:
+
+```java
+public List<Object[]> findAuthorsWithMoreThanTwoBooks() {
+	String jpql = """
+		SELECT b.author, COUNT(b)
+		FROM Book b
+		GROUP BY b.author
+		HAVING COUNT(b) > 2
+		""";
+	return entityManager.createQuery(jpql, Object[].class).getResultList();
+}
+```
+
+### Subquery
+
+Simili a SQL:
+- si possono usare `ALL`, `ANY`, `SOME` nei confronti (anche con `NOT`);
+- `EXISTS` e `NOT EXISTS`.
+
+Un esempio è la named query `findFullyPaidCruises` in [[#Named Query]].
+
+### Bulk update e delete
+
+Java Persistence può eseguire `UPDATE` e `DELETE` **in blocco** (*bulk*) con un'unica operazione, senza dover prima caricare in memoria tutte le entity. Di norma vanno eseguiti **dentro una transazione**.
+
+```java
+Query query = entityManager.createQuery(
+	"UPDATE Customer c SET c.city = :newCity WHERE c.city = :oldCity");
+query.setParameter("newCity", "Roma");
+query.setParameter("oldCity", "Cosenza");
+int updated = query.executeUpdate();
+```
+
+```java
+Query query = entityManager.createQuery(
+	"DELETE FROM Customer c WHERE c.active = false");
+int deleted = query.executeUpdate();
+```
+
+- La sintassi è simile a SQL, ma le operazioni vengono eseguite **direttamente sul DB**, non sulle istanze nel persistence context: **saltano il normale ciclo di vita** delle entity JPA. Lo stato di nessuna entity viene modificato nel persistence context.
+- Di conseguenza, a seconda del provider, si possono creare **incoerenze** tra il DB e le entity già gestite dal persistence context corrente.
+- I provider sono tenuti solo a eseguire l'aggiornamento/cancellazione direttamente sul DB.
+
+> [!warning] Vedi anche [[#Lato JPA]]: dopo una bulk operation conviene `clear()` o `refresh()` sulle entity coinvolte. In Spring Data la stessa cosa si fa con `@Modifying` sopra la `@Query` ([[Esercitazione#Esempi]]).
+
+
+### Named Query
+
+Java Persistence permette di **predefinire** query JPQL o SQL native e di richiamarle **per nome** quando si crea la query.
+- Serve per lo stesso motivo per cui in Java si creano costanti `String`: per **riusarle** in situazioni diverse.
+- Definendole in un unico punto, si possono perfezionare o modificare facilmente nel tempo.
+- L'annotazione `@NamedQuery` (`javax.persistence`, oggi `jakarta.persistence`) predefinisce query JPQL.
+
+```java
+@NamedQueries({
+	@NamedQuery(
+		name = "getAverageReservation",
+		query = "SELECT AVG(r.amountPaid) FROM Cruise AS c JOIN c.reservations r WHERE c = :cruise"
+	),
+	@NamedQuery(
+		name = "findFullyPaidCruises",
+		query = "FROM Cruise cr WHERE 0 < ALL (SELECT res.amountPaid FROM cr.reservations res)"
+	)
+})
+@Entity
+public class Cruise { ... }
+```
+
+```java
+Query query = em.createNamedQuery("getAverageReservation");
+query.setParameter("cruise", cruise);
+```
+
+### Query hint
+
+Un **suggerimento di query** (*hint*) è un'istruzione facoltativa passata al provider JPA per modificare il **modo** in cui la query viene eseguita, senza cambiarne il risultato. Serve a ottimizzare le prestazioni, controllare la cache, gestire i lock o configurare comportamenti specifici del provider (`setHint`, oppure `@QueryHints` in Spring Data, vedi [[Esercitazione#Paginazione]]).
+
 ## Cache
 **Obiettivo**: ridurre le interrogazioni al database e migliorare le prestazioni. La cache JPA può evitare di rileggere ripetutamente entity già presenti nel contesto.
 ### Cache di primo livello
