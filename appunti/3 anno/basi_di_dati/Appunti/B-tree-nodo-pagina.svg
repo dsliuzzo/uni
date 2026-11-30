@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320">
+ <style> text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central} .t{font-size:14px} .ts{font-size:12px} .th{font-size:14px;font-weight:500} </style>
+<defs>
+ <marker id="arrowB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7aa2d6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g fill="none" stroke="#b8b8b8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+ <!-- pagina = nodo -->
+ <rect x="20" y="40" width="560" height="80" rx="6"/>
+ <line x1="44" y1="40" x2="44" y2="120"/>
+ <line x1="154" y1="40" x2="154" y2="120"/>
+ <line x1="178" y1="40" x2="178" y2="120"/>
+ <line x1="288" y1="40" x2="288" y2="120"/>
+ <line x1="312" y1="40" x2="312" y2="120"/>
+ <line x1="422" y1="40" x2="422" y2="120"/>
+ <line x1="446" y1="40" x2="446" y2="120"/>
+ <line x1="556" y1="40" x2="556" y2="120"/>
+ <line x1="44" y1="80" x2="154" y2="80"/>
+ <line x1="178" y1="80" x2="288" y2="80"/>
+ <line x1="312" y1="80" x2="422" y2="80"/>
+ <line x1="446" y1="80" x2="556" y2="80"/>
+ <!-- nodo figlio puntato da p0 -->
+ <rect x="20" y="200" width="360" height="60" rx="6"/>
+ <line x1="36" y1="200" x2="36" y2="260"/>
+ <line x1="106" y1="200" x2="106" y2="260"/>
+ <line x1="122" y1="200" x2="122" y2="260"/>
+ <line x1="192" y1="200" x2="192" y2="260"/>
+ <line x1="208" y1="200" x2="208" y2="260"/>
+ <line x1="278" y1="200" x2="278" y2="260"/>
+ <line x1="294" y1="200" x2="294" y2="260"/>
+ <line x1="364" y1="200" x2="364" y2="260"/>
+ <line x1="36" y1="230" x2="106" y2="230"/>
+ <line x1="122" y1="230" x2="192" y2="230"/>
+ <line x1="208" y1="230" x2="278" y2="230"/>
+ <line x1="294" y1="230" x2="364" y2="230"/>
+</g>
+<g fill="none" stroke="#7aa2d6" stroke-width="2" stroke-linecap="round">
+ <path d="M32 120 V194" marker-end="url(#arrowB)"/>
+ <path d="M166 120 V156" marker-end="url(#arrowB)"/>
+ <path d="M300 120 V156" marker-end="url(#arrowB)"/>
+ <path d="M434 120 V156" marker-end="url(#arrowB)"/>
+ <path d="M568 120 V156" marker-end="url(#arrowB)"/>
+ <path d="M28 260 V286" marker-end="url(#arrowB)"/>
+ <path d="M114 260 V286" marker-end="url(#arrowB)"/>
+ <path d="M200 260 V286" marker-end="url(#arrowB)"/>
+ <path d="M286 260 V286" marker-end="url(#arrowB)"/>
+ <path d="M372 260 V286" marker-end="url(#arrowB)"/>
+</g>
+<text class="th" x="300" y="20">pagina = nodo del B-tree</text>
+<text class="t" x="99" y="60">k1</text><text class="t" x="233" y="60">k2</text><text class="t" x="367" y="60">k3</text><text class="t" x="501" y="60">k4</text>
+<text class="ts" x="99" y="100">dati 1</text><text class="ts" x="233" y="100">dati 2</text><text class="ts" x="367" y="100">dati 3</text><text class="ts" x="501" y="100">dati 4</text>
+<text class="ts" x="48" y="160" style="fill:#7aa2d6">p0</text><text class="ts" x="166" y="172" style="fill:#7aa2d6">p1</text><text class="ts" x="300" y="172" style="fill:#7aa2d6">p2</text><text class="ts" x="434" y="172" style="fill:#7aa2d6">p3</text><text class="ts" x="568" y="172" style="fill:#7aa2d6">p4</text>
+<text class="t" x="71" y="215">j1</text><text class="t" x="157" y="215">j2</text><text class="t" x="243" y="215">j3</text><text class="t" x="329" y="215">j4</text>
+<text class="ts" x="71" y="245">dati</text><text class="ts" x="157" y="245">dati</text><text class="ts" x="243" y="245">dati</text><text class="ts" x="329" y="245">dati</text>
+<text class="th" x="490" y="220">nodo figlio (altra pagina)</text>
+<text class="ts" x="490" y="242">chiavi tutte &lt; k1</text>
+<text class="ts" x="200" y="304" style="fill:#7aa2d6">altri nodi del B-tree</text>
+</svg>
