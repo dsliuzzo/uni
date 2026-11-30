@@ -129,70 +129,47 @@ all'$i$-esimo trabocco si incrementa $H(k)$ di $i$: se trabocca anche la pagina 
 %% Libro consigliato: A. Albano - costruire sistemi per basi di dati %%
 
 
----
+### Trabocco e frammentazione
+Il **trabocco** è un problema perché fa cadere l'accesso ai dati in tempo **costante**.
 
-Il trabocco è un problema perché cade il fatto di avere accesso di complessità costante ai dati
-Motivi per cui avviene trabocco
-1. I dati di partenza su cui viene calcolato l'hash sono particolari: correlati
-2. Se non vale $M \geq \frac{N}{D_p}$ (dove $D_p$ è la capienza della pagina)
+>[!important] Perché avviene il trabocco
+>1. i dati di partenza su cui viene calcolato l'hash sono **particolari** (correlati), quindi non si distribuiscono in modo uniforme
+>2. non vale $M \geq \dfrac{N}{D_p}$, dove $N$ è il numero di tuple e $D_p$ la capienza di una pagina
 
-Aumentare il numero di pagine arbitrariamente causa solo frammentazione. Tipicamente sovradimensiono $M$ del $5\%$.
+Non si può però aumentare il numero di pagine arbitrariamente: si causa solo **frammentazione**. Tipicamente si sovradimensiona $M$ del $5\%$:
 $$
-M = \left\lceil \frac{N}{D_p} \right\rceil  \hspace{4ex} M = M^* \cdot 0,05
+M^* = \left\lceil \frac{N}{D_p} \right\rceil  \hspace{4ex} M = 1,05 \cdot M^*
 $$
-La frammentazione è un problema perché per scandire tutte le pagine per una ricerca basata su elementi non chiave per cui il db è ottimizzato (ci sono query che intrinsecamente hanno bisogno di scandire tutte le tuple), devo accedere a tutte le pagine, ma se la maggior parte sono vuote la ricerca viene rallentata.
 
-quindi dobbiamo evitare il trabocco, ma anche la frammentazione.
+>[!warning] Perché la frammentazione è un problema
+>Ci sono query che intrinsecamente devono scandire **tutte** le tuple, per esempio le ricerche basate su attributi diversi da quello su cui il DB è ottimizzato. In questi casi bisogna accedere a tutte le pagine: se la maggior parte sono (quasi) vuote, la ricerca viene rallentata.
 
----
+>[!important] Quindi
+>Bisogna evitare **sia il trabocco sia la frammentazione**.
 
 ## Hashing dinamico
-Nel momento in cui $N$ è molto diverso da quanto previsto le pagine non vanno bene --> avrò un sacco di trabocchi
-In risposta a fenomeni di contrazione o espansione del numero di tuple una volta si riallocava tutto.
-Sono stati inventati metodi per cui la riallocazione avviene in maniera automatica
-Man mano che il numero di tuple cambia lo spazio di allocazione viene ridiscusso --> hashing dinamico
+Se $N$ è molto diverso da quanto previsto, le pagine allocate non vanno più bene e si hanno un sacco di trabocchi.
+Una volta, in risposta a fenomeni di **contrazione** o **espansione** del numero di tuple, si riallocava tutto. Sono stati inventati metodi in cui la riallocazione avviene in modo **automatico**: man mano che il numero di tuple cambia, lo spazio di allocazione viene ridiscusso. È l'**hashing dinamico**.
 
 ### Hashing virtuale
-All'inizio alloco un certo numero di pagine, ma il numero di pagine cambia nel tempo
-Non si parla più di area primaria: le pagine non vengono più preallocate essendo dinamiche.
-In corrispondenza alle pagine creo un vettore di bit $B$ che mi dice se la pagina corrispondente è stata usata oppure no (inizialmente $B$ è tutto a $0$)
-Si inizia quindi a distribuire le tuple secondo
+All'inizio si alloca un certo numero di pagine, ma il numero di pagine cambia nel tempo. Non si parla più di area primaria: essendo dinamiche, le pagine non vengono più preallocate.
+
+In corrispondenza delle pagine si crea un **vettore di bit** $B$ che dice se la pagina corrispondente è stata usata oppure no (inizialmente $B$ è tutto a $0$). Si distribuiscono le tuple secondo
 $$
 t \to k \to H(k) = k \ \text{mod} \ M
 $$
-man mano che le tuple vengono inseriti i bit del vettore diventano 1 in corrispondenza del riempimento
-Nel momento in cui c'è un trabocco si raddoppia $M$ e di conseguenza anche il vettore di bit
-Redistribuisco solo le tuple della pagina che sta traboccando tramite la funzione di hash $H_{1}$
+e man mano che le tuple vengono inserite i bit corrispondenti alle pagine riempite diventano $1$.
+
+Quando c'è un **trabocco** si **raddoppia** $M$ (e di conseguenza il vettore di bit) e si redistribuiscono **solo le tuple della pagina traboccata**, con la funzione di hash
 $$
 H_{1}(k) = k \ \text{mod} \ 2 M
 $$
-All'$i$ esimo trabocco userò la funzione di hash
+All'$i$-esimo trabocco si usa la funzione
 $$
 H_i (k) = k \ \text{mod} \ 2^i M
 $$
-Per la ricerca parto dall'ultima funzione di hash utilizzata
-prima di accedere alla pagina verifico dal vettore di bit se la pagina è stata usata, se si accedo alla pagina.
-Se la tupla richiesta è presente in questa pagina la restituisco altrimenti posso concludere che la tupla non è presente nel db
-Se una tupla è stata inserita nella pagina con una funzione di hash precedente osserverò che il bit del vettore $B$ sarà pari a $0$: la pagina corrispondente non è mai stata usata come target di una redistribuzione. In questo caso non mi fermo, uso la funzione di hashing precedente.
 
-Il primo passo dell'inserimento è la ricerca: quindi anche nell'inserimento di una tupla per prima cosa effettuo la ricerca con l'ultima funzione, se il bit è 0 torno alla funzione precedente e così via. Mi fermo nel momento in cui trovo una pagina con bit 1 oppure ho finito le funzioni hash.
-Se trovo un bit a 1 provo a inserire la tupla nella pagina corrispondente, se trabocca la pagina redistribuisco le tuple della pagina traboccata.
-Se ho già raddoppiato non raddoppio lo spazio di memoria, ma uso semplicemente la funzione successiva per redistribuire.
-
->[!warning] Non si può utilizzare in pratica
->Ad ogni trabocco le pagine raddoppiano: crescono in modo esponenziale. E comunque abbiamo una grande frammentazione: ad ogni raddoppio si usano pochissime pagine.
->Non ci dobbiamo preoccupare dello spazio ma manco a fare così
-
-Nel caso peggiore accediamo una volta al disco
-Quando verifichiamo se la funzione di hash punta ad una pagina già allocata abbiamo il vettore di bit, non abbiamo bisogno di accedere alla memoria secondaria, quindi, anche se nel caso peggiore dobbiamo verificare tutte le funzioni di hash, accediamo solo una volta in memoria secondaria.
-Non ha casi peggiori con liste di concatenazione
-
-Efficienza temporale $\implies$ inefficienza spaziale
-
-**gne**
-
-quando c'è un trabocco tutte le tuple della pagina traboccata vengono redistribuite nella pagina stessa o in quella con indice multiplo di 2 (da spiegare meglio)
-proprietà dell'algebra modulare
+Per una proprietà dell'algebra modulare, le tuple della pagina traboccata $x$ finiscono **nella pagina stessa** oppure nella pagina $x + M$:
 $$
 \displaylines{
 x = k \ \text{mod} \ M \\
@@ -202,146 +179,219 @@ x + M
 \end{cases}
 }
 $$
-questa tecnica non va bene, ogni volta che c'è un trabocco raddoppio lo spazio e non vado ad usare tutte le pagine nuove, ma al più 1 delle nuove.
+
+**Ricerca**: si parte dall'ultima funzione di hash usata. Prima di accedere alla pagina si controlla nel vettore di bit se è stata usata:
+- se il bit è $1$ si accede alla pagina: se la tupla è lì la si restituisce, altrimenti si conclude che la tupla **non è presente** nel DB
+- se il bit è $0$ la pagina non è mai stata target di una redistribuzione: la tupla, se c'è, è stata inserita con una funzione di hash precedente. Non ci si ferma e si usa la funzione precedente.
+
+**Inserimento**: il primo passo è la ricerca. Si parte dall'ultima funzione e, se il bit è $0$, si torna alla precedente, e così via, fermandosi quando si trova una pagina con bit $1$ oppure quando sono finite le funzioni hash. Trovato il bit a $1$, si prova a inserire la tupla nella pagina corrispondente: se trabocca, si redistribuiscono le tuple della pagina traboccata. Se lo spazio è già stato raddoppiato non si raddoppia di nuovo, ma si usa semplicemente la funzione successiva per redistribuire.
+
+>[!check] Esempio
+>![[Organizzazione fisica-hashing-virtuale-1.svg|center|350]]
+>Con $H_0(k) = k \text{ mod } 3$ e 2 tuple per pagina. $B[i] = 1$ se la pagina $i$ è stata usata.
+>![[Organizzazione fisica-hashing-virtuale-2.svg|center|600]]
+>Arriva $t_{11}$: $11 \text{ mod } 3 = 2$, ma la pagina 2 ($t_5$, $t_8$) è piena: **trabocco**.
+>$M$ raddoppia (si aggiungono le pagine $3$–$5$) e si redistribuisce solo la pagina 2 con $H_1(k) = k \text{ mod } 6$:
+>$t_8$ resta in 2 ($8 \text{ mod } 6 = 2$), $t_5$ e $t_{11}$ vanno in $5 = 2 + M$, e $B[5]$ diventa $1$.
+>![[Organizzazione fisica-hashing-virtuale-3.svg|center|800]]
+>Prima: sono arrivate $t_{14}$ (pagina 2) e $t_{17}$ (pagina 5). La pagina 5 è traboccata, $M$ è raddoppiato a 12 e $t_{11}$ è finita in $11 \text{ mod } 12 = 11$.
+>
+>**Inserimento di $t_{20}$**:
+>- $H_2(20) = 20 \text{ mod } 12 = 8$, ma $B[8] = 0$: si usa la funzione precedente
+>- $H_1(20) = 20 \text{ mod } 6 = 2$: la pagina 2 ($t_{14}$, $t_8$) è piena, quindi trabocca
+>- le pagine $0$–$11$ esistono già: non si raddoppia, si redistribuisce la pagina 2 con $H_2(k) = k \text{ mod } 12$
+>- $t_{14}$ resta in 2, $t_8$ e $t_{20}$ vanno in 8, e $B[8]$ diventa $1$
+
+>[!question] Costo
+>Nel caso peggiore si accede **una sola volta** al disco: per verificare se una funzione di hash punta a una pagina già allocata basta il vettore di bit, che non sta in memoria secondaria. Quindi, anche se nel caso peggiore si provano tutte le funzioni di hash, si accede una sola volta alla memoria secondaria. Non ci sono casi peggiori con liste di concatenazione.
+
+>[!warning] Non si può usare in pratica
+>Ad ogni trabocco le pagine **raddoppiano**: crescono in modo esponenziale, e di quelle nuove se ne usa al più una. Si ha quindi una grande **frammentazione**.
+>Non ci dobbiamo preoccupare dello spazio, ma manco a fare così.
+>
+>Efficienza temporale $\implies$ inefficienza spaziale
+
 ### Hashing lineare (dinamico)
-Man mano che ci sono trabocchi lo spazio delle pagine cresce linearmente.
-Scelgo un valore $M$ e inizialmente uso la funzione di hash
+Man mano che ci sono trabocchi, lo spazio delle pagine cresce **linearmente**. Si sceglie un valore $M$ e inizialmente si usa la funzione di hash
 $$
 H'(k) = k \ \text{mod} \ M
 $$
-non uso il vettore di bit
-la tecnica si basa sul fatto che man mano che ci sono dei trabocchi farò delle redistribuzioni prendendo le pagine da sinistra verso destra
-viene tenuto un puntatore (indice di pagina) $p=0$ inizializzato a $0$
-$p$ è l'indice della pagina più a sinistra non ancora redistribuita, che sarà la prossima ad essere redistribuita
+senza vettore di bit.
 
-*es.* $M=3$ e in ogni pagina entrano 2 tuple: entrano 5 - 10 - 6 - 9 - 13 -16
-nel momento in cui proviamo a inserire 16 trabocca: aggiungiamo un altra pagina ($M=4$)
-questa pagina servirà ad ospitare le tuple che ottengo per redistribuire le tuple della pagina $p$ usando la nuova funzione di hash
+Ad ogni trabocco si redistribuisce una pagina, prendendole **da sinistra verso destra**. Si tiene un puntatore (indice di pagina) $p$, inizializzato a $0$: è l'indice della pagina più a sinistra non ancora redistribuita, cioè la prossima che verrà redistribuita.
+
+Ad ogni trabocco:
+- si aggiunge una nuova pagina in fondo, la $p+M$
+- si redistribuiscono le tuple della pagina $p$ con la nuova funzione di hash
 $$
 H''(k) = k \ \text{mod} \ 2 M
 $$
-le pagine redistribuite finiscono o nella pagina stessa ($p$) o nella nuova pagina ($p+M$)
-Momentaneamente nella pagina 1 che era traboccata uso una lista di trabocco (dove metto 16)
-contestualmente cambio $p$ che diventa 1 (pagina più a sinistra non ancora redistribuita)
+  e, per la proprietà del modulo vista sopra, finiscono o nella pagina stessa ($p$) o nella nuova pagina ($p+M$)
+- la tupla che ha causato il trabocco, se la pagina traboccata non è la $p$, va momentaneamente in una **lista di trabocco**
+- $p$ avanza di uno
 
-Per la ricerca, come nel virtuale, parto dalla funzione di hash più recente e, se non esiste la pagina restituita, utilizzo la funzione di hash precedente, fino a quando non ho trovato una pagina valida.
+Quando il numero di pagine reali arriva a $2M$, si riparte da $p=0$ e $M$ diventa $2M$.
 
-es. inserisco 7
+>[!question] Osservazione
+>Senza la proprietà del modulo non avremmo la sicurezza che la redistribuzione avvenga esclusivamente sulla pagina da redistribuire o sulla pagina aggiunta.
 
-Nel momento in cui il numero di pagine reali è pari a $2M$ si riparte da $p=0$ ed $M$ diventa pari a $2M$
+>[!check] Esempio
+>$M=3$, in ogni pagina entrano 2 tuple. Arrivano 5 - 10 - 6 - 9 - 13 - 16.
+>![[Organizzazione fisica-hashing-lineare-1.svg|center|500]]
+>Con $H'(k) = k \text{ mod } 3$ e 2 tuple per pagina: $t_{16}$ ha $16 \text{ mod } 3 = 1$, ma la pagina 1 è piena.
+>Inserendo 16 trabocca la pagina 1: si aggiunge un'altra pagina (ora le pagine sono 4, la nuova è la $p + M = 3$). Questa pagina ospita le tuple ottenute redistribuendo con $H''$ la pagina $p = 0$, non quella traboccata.
+>Momentaneamente nella pagina 1, che era traboccata, si usa una lista di trabocco (dove si mette 16). Contestualmente $p$ diventa $1$ (pagina più a sinistra non ancora redistribuita).
+>![[Organizzazione fisica-hashing-lineare-2.svg|center|600]]
+>Si aggiunge la pagina $3 = p + M$ e si redistribuisce la pagina $p = 0$ (**non** quella traboccata) con $H''(k) = k \text{ mod } 6$: $t_6$ resta in 0 ($6 \text{ mod } 6 = 0$), $t_9$ va in 3 ($9 \text{ mod } 6 = 3$).
+>$t_{16}$ resta nella lista di trabocco della pagina 1 finché $p$ non la raggiunge; $p$ avanza a $1$.
+>
+>es. inserisco 7
 
-Se non ci fosse la proprietà descritta sopra per il modulo non avevamo la sicurezza che la redistribuzione avvenga esclusivamente sulla pagina da redistribuire o la pagina aggiunta.
+>[!check] Esempio
+>Nel frattempo è stata inserita $t_8$ ($8 \text{ mod } 3 = 2$), nella pagina 2 con $t_5$.
+>Con $p=1$ si inserisce $t_7$: $H'(7) = 7 \text{ mod } 3 = 1$, ma la pagina 1 è piena ($t_{10}$, $t_{13}$ più il trabocco $t_{16}$): nuovo trabocco, si aggiunge la pagina 4 e si redistribuisce la pagina $p = 1$ con $H''(k) = k \text{ mod } 6$:
+>- $t_{10} \to 4$ e $t_{16} \to 4$: passano nella nuova pagina 4, e la lista di trabocco scompare
+>- $t_{13} \to 1$ e $t_7 \to 1$: restano nella pagina 1
+>
+>$p$ avanza a $2$.
+>![[Organizzazione fisica-hashing-lineare-3.svg|center|650]]
+>Prima era arrivata $t_8$ ($8 \text{ mod } 3 = 2$). La pagina 1 non è ancora stata redistribuita ($1 \geq p$), quindi $t_7$ ha $H'(7) = 1$: la pagina è piena e trabocca.
+>Si aggiunge la pagina $4 = p + M$ e si redistribuisce la pagina $p = 1$: $t_{10}$ e $t_{16}$ hanno $\text{mod } 6 = 4$, vanno in 4 e la lista di trabocco sparisce; $t_{13}$ e $t_7$ hanno $\text{mod } 6 = 1$ e restano in 1.
 
-Per la complessità nel caso peggiore c'è il problema della lista di trabocco: per il numero di accessi nel caso peggiore
-ma prima o poi verranno redistribuite: se ci sono, sono poche e corte
-Supponendo che non ci siano liste di trabocco dobbiamo accedere ad una sola pagina
-Cercando con $H''(k)$ se restituisce una pagina non allocata ($H''(k) < M + p$) devo cercare la tupla con $H'(k)$, ma l'accesso in memoria effettivo rimane pari a 1.
+**Ricerca**: come nel virtuale, si parte dalla funzione di hash più recente; se la pagina restituita non esiste, si usa la funzione precedente, finché non si trova una pagina valida.
+
+>[!question] Costo
+>Nel caso peggiore c'è il problema delle liste di trabocco, che aumentano il numero di accessi. Prima o poi però verranno redistribuite: se ci sono, sono poche e corte.
+>Supponendo che non ci siano liste di trabocco si accede a **una sola pagina**: se $H''(k)$ restituisce una pagina non allocata ($H''(k) \geq M + p$) si cerca la tupla con $H'(k)$, ma l'accesso effettivo in memoria resta uno.
 
 ### Hashing estendibile
-Non si usa il modulo
-Man mano che arrivano le tuple gli viene assegnata una chiave $k$ (si scelgono delle chiavi numeriche che hanno una lunghezza in bit elevata)
+Non si usa il modulo. Alle tuple, man mano che arrivano, viene assegnata una chiave $k$ (si scelgono chiavi numeriche con una lunghezza in bit elevata):
 $$
-t \to k \to 
+t \to k
 $$
-L'area dell'hashing è divisa in due porzioni: indice e dati.
-L'area indice è un vettore di indirizzi che mi dicono in quale pagina andare a cerca ciò che stiamo cercando
-l'area indice è associata ad un valore $p$ e rappresenta il numero di volte che ho fatto un raddoppio nell'area indice
-mentre ogni valore dell'area dati è associata a un valore $p'$ e rappresenta il numero di trabocchi che ha portato alla creazione di quella pagina
-Vengono inizializzati entrambi a $0$
-Le celle dell'area indice mi dicono dove andare a cercare/inserire le tuple che hanno come ultimi $p$ bit di $k$ 
+L'area dell'hashing è divisa in due porzioni:
+- **area indice**: un vettore di indirizzi che dicono in quale pagina andare a cercare. È associata a un valore $p$, il numero di volte che è stata **raddoppiata**. La cella $i$ dice dove cercare/inserire le tuple che hanno come **ultimi $p$ bit** di $k$ il valore $i$.
+- **area dati**: ogni pagina è associata a un valore $p'$, il numero di trabocchi che hanno portato alla sua creazione.
 
-Arriva la tupla $t_{0}, t_{3}$ che vanno in $p'=0$
-arriva $t_{1}$ che fa traboccare la pagina quindi viene aggiunta una nuova pagina
-Nel momento in cui ho due pagine: sono costretto a raddoppiare $p$ in modo che gli ultimi $p$ bit di $k$ permettono di puntare a due aree dati diverse
-Le nuove aree dati saranno caratterizzate da $p' = 1$
-La prima pagina contiene le tuple che hanno come ultimo bit di $k=0$
-La seconda pagina contiene le tuple che hanno come ultimo bit di $k=1$
-redistribuisco quindi le pagine in base a questa nuova codifica
-Supponiamo di inserire la tupla $t_{4}$ (`100` andrà a finire nella prima pagina di dati)
-aggiungo $t_{6}$ (`110` dovrebbe andare nella prima pagina di dati, ma trabocca)
-faccio lo splitting della pagina traboccata
-Mi bastano il numero di bit $p$ per puntare tutte le pagine? No, lo capisco da $p == p'$, in questo caso si raddoppia anche l'area indice
-dati gli ultimi $p=2$ bit di $k$ otteniamo
-`00`  -> dati 0 ($p' = 2$)
-`10` -> dati 1 ($p' = 2$)
-`01` -> dati 2 ($p' = 1$)
-`11` -> dati 2 ($p' = 1$)
+Entrambi vengono inizializzati a $0$.
 
-Se il $p'$ della pagina che ha causato il trabocco è $<p$ non è necessario effettuare $p++$, ma è sufficiente effettuare lo split: il numero di bit $p$ è sufficiente per puntare tutte le pagine.
+Quando una pagina trabocca se ne fa lo **split**. Bastano $p$ bit per puntare tutte le pagine? Si capisce confrontando $p$ e $p'$ della pagina traboccata:
+- se $p' = p$ bisogna incrementare $p$, cioè **raddoppiare l'area indice**
+- se $p' < p$ non serve incrementare $p$: basta fare lo split, perché i $p$ bit bastano già a puntare tutte le pagine
 
-Raddoppiando $p$ non stiamo raddoppiando pagine complete, ma un vettore di indirizzi
-Possiamo immaginarlo come un albero in cui ogni foglia punta ad una pagina.
-Non ho necessariamente un albero completo
-![[Organizzazione fisica-1796032002202.webp|152]]
+>[!check] Esempio
+>Arrivano $t_{0}$ e $t_{3}$, che vanno nella pagina con $p'=0$.
+>![[Organizzazione fisica-hashing-estendibile-1.svg|center|550]]
+>Le chiavi sono scritte in binario: $t_0 = 000$, $t_1 = 001$, $t_3 = 011$, $t_4 = 100$, $t_5 = 101$, $t_6 = 110$. Ogni pagina contiene al massimo 2 tuple.
+>Con $p = 0$ non si guarda nessun bit: l'unica cella punta all'unica pagina.
+>Arriva $t_{1}$, che fa traboccare la pagina: viene aggiunta una nuova pagina. Con due pagine bisogna incrementare $p$, in modo che l'ultimo bit di $k$ permetta di puntare a due pagine dati diverse, entrambe con $p' = 1$:
+>- la prima contiene le tuple con ultimo bit di $k$ pari a $0$
+>- la seconda contiene le tuple con ultimo bit di $k$ pari a $1$
+>
+>Si redistribuiscono quindi le tuple in base a questa nuova codifica.
+>Si inserisce $t_{4}$ (`100`): finisce nella prima pagina dati.
+>![[Organizzazione fisica-hashing-estendibile-2.svg|center|550]]
+>Con $p' = p = 0$ la pagina trabocca: l'indice raddoppia ($p = 1$) e le tuple si dividono sull'ultimo bit (sottolineato). $t_4 = 10\underline{0}$ ha ultimo bit $0$, quindi va nella prima pagina.
+>Si inserisce $t_{6}$ (`110`): dovrebbe andare nella prima pagina dati, ma trabocca. Si fa lo split della pagina traboccata; poiché $p = p'$, si raddoppia anche l'area indice ($p = 2$). Dati gli ultimi $p=2$ bit di $k$:
+>
+>| ultimi 2 bit | pagina dati | $p'$ |
+>| ------------ | ----------- | ---- |
+>| `00`         | 0           | 2    |
+>| `10`         | 1           | 2    |
+>| `01`         | 2           | 1    |
+>| `11`         | 2           | 1    |
+>
+>![[Organizzazione fisica-hashing-estendibile-3.svg|center|550]]
+>$t_6 = 11\underline{0}$ va nella cella $0$, ma la pagina è piena e $p' = p = 1$: l'indice raddoppia ($p = 2$) e si guardano gli ultimi 2 bit.
+>La pagina di $t_1$, $t_3$ non è toccata ($p' = 1$): le celle `01` e `11` puntano entrambe a lei.
 
-L'area indice si tiene in memoria centrale
+>[!attention] AGGIUNTA — dagli appunti LaTeX di Claudia (Hashing estendibile): caso $p' < p$
+>Si inserisce $t_5$ (`101`, ultimi bit `01`): la pagina 2 ($t_1$, $t_3$) è piena e trabocca. Ora $p' = 1 < p = 2$: alla pagina puntano già due celle, quindi **l'indice non raddoppia**, si fa solo lo split (le due pagine hanno $p' = 2$):
+>- `01` → $t_1$, $t_5$
+>- `11` → $t_3$
+>
+>![[Organizzazione fisica-hashing-estendibile-4.svg|center|550]]
+>$t_5 = 1\underline{01}$ va nella cella `01`, ma la pagina ($t_1$, $t_3$) è piena. Qui $p' = 1 < p = 2$: due celle puntano già alla pagina, quindi l'indice **non** raddoppia, si fa solo lo split. Le due pagine hanno ora $p' = 2$.
+>È il caso che si verifica quasi sempre.
+
+Raddoppiando l'area indice non si raddoppiano pagine complete, ma solo un **vettore di indirizzi**. Si può immaginare come un albero in cui ogni foglia punta a una pagina, non necessariamente completo.
+![[Organizzazione fisica-hashing-estendibile-albero.svg|center|350]]
+Ogni livello legge un bit in più della chiave, partendo dall'ultimo. Solo le foglie puntano a una pagina e la profondità della foglia è il $p'$ della pagina.
+
+L'area indice si tiene in **memoria centrale**.
+
+>[!attention] AGGIUNTA — collegamento con l'hashing consistente (approfondimento di Algoritmi e strutture dati)
+>L'hashing **a spirale** è molto vicino all'[[#Hashing lineare (dinamico)|hashing lineare]]: lo spazio cresce un bucket alla volta e si divide sempre il primo bucket a sinistra. La differenza è che le chiavi sono distribuite in modo da riempire di più i primi bucket, che sono proprio quelli che si dividono.
+>
+>L'hashing **consistente** (sistemi distribuiti) ricorda invece l'[[#Hashing estendibile|hashing estendibile]]: lo spazio delle chiavi è un cerchio diviso in spicchi, ognuno assegnato a un host. Aggiungendo un host non si ridistribuisce tutto: si divide uno spicchio e si sposta solo una parte delle sue chiavi, come lo split di una pagina.
+>
+>| | Estendibile | Consistente |
+>| --- | --- | --- |
+>| cosa causa la divisione | il **trabocco** di una pagina | l'**aggiunta** di un host |
+>| mappa chiavi → contenitori | area indice (ultimi $p$ bit) | intervalli di chiavi sul cerchio |
+>| obiettivo | un solo accesso al disco | spostare poche chiavi tra macchine |
 
 # B-tree
-## Problemi
-Le tecniche di hash viste fino ad ora ereditano il fatto che per accedere ad una tupla specifica dobbiamo accedere ad una pagina
-Problema: non riesco a usare queste tecniche per qualsiasi tipo di ricerca
-Se uso una tecnica di hashing per organizzare le tuple funziona dando indicazioni su dove mettere la tupla
-Non posso usare un hashing basato su più campi
-*es.* se faccio hashing sul cognome non posso ottimizzare la ricerca per la ricerca in base all'età
-fare hashing su entrambi i parametri non migliorerebbe la cosa: dovrei effettuare ricerche su entrambi i campi, non solo su uno
-Se ho una tabella e ho più criteri di ricerca non posso creare un hashing per ogni criterio di ricerca
-Non posso riprodurre la tabella per ogni criterio di ricerca (più per un fattore di tempo che di spazio)
-L'hashing ha due problemi: influenza dove vengono inserite le tuple
-- non la possiamo usare per fare ricerche multi criterio
-- tuple semanticamente vicine non lo sono fisicamente
+## Problemi dell'hashing
+Le tecniche di hashing viste finora ereditano il fatto che, per accedere a una tupla specifica, bisogna accedere a una pagina. Un'organizzazione con hashing **decide dove mettere la tupla**, e questo crea due problemi:
+- **non si può usare per ricerche multi criterio**
+- tuple **semanticamente vicine** non lo sono fisicamente
 
-Per fare questa cosa serve una tecnica in cui l'indicizzazione non dà un controllo su dove la tupla debba andare a finire
-Cerco un sistema che dato un insieme di pagine le cui tuple sono inserite in base a un qualunque principio
-Al di sopra delle pagine applico una struttura dati indice che dato in ingresso un criterio restituisce il numero di pagina
-![[Organizzazione fisica-1796032094381.webp|130]]
+Non si può usare un hashing basato su più campi.
+*es.* se si fa hashing sul cognome non si può ottimizzare la ricerca in base all'età. Fare hashing su entrambi i parametri non migliorerebbe la cosa: bisognerebbe fare ricerche su entrambi i campi, non su uno solo.
+Se una tabella ha più criteri di ricerca non si può creare un hashing per ogni criterio, e non si può nemmeno riprodurre la tabella per ogni criterio (più per un fattore di tempo che di spazio).
 
-Potremmo usare un ABR (*es.* ricerca per cognome)
-```
-      M
-    /   \
-   D     Q
- /   \
-A     F
-```
-Un indice semantico che contiene solo le chiavi di ricerca
+Serve una tecnica in cui l'indicizzazione **non dà un controllo** su dove la tupla debba andare a finire: dato un insieme di pagine le cui tuple sono inserite secondo un principio qualunque, al di sopra delle pagine si applica una **struttura dati indice** che, dato in ingresso un criterio, restituisce il numero di pagina.
+![[Organizzazione fisica-B-tree-indice-pagine.svg|center|500]]
 
-Le tuple saranno inserite nelle pagine in modo non correlato alla loro posizione
+## Indice ad albero
+Si potrebbe usare un ABR (*es.* ricerca per cognome): un **indice semantico** che contiene solo le chiavi di ricerca e, per ognuna, la pagina della tupla. Le tuple sono inserite nelle pagine in modo non correlato alla loro posizione nell'albero.
+![[Organizzazione fisica-B-tree-abr-indice.svg|center|500]]
 
-Posso creare un ulteriore albero se sono presenti ulteriori criteri di ricerca.
-Nel nuovo albero saranno puntate le stesse tuple, ma il criterio di ricerca è diverso.
+>[!attention] AGGIUNTA — dagli appunti LaTeX di Claudia (Dall'ABR al B-tree)
+>*Ricerca di `PIETRO`*: P > M, si va a destra; P < Q, si va a sinistra; si trova P e si segue il puntatore alla pagina.
 
-C'è un problema: l'albero (dimensione dei dati)
-oltre un certo limite l'albero è troppo grande
-Ogni nodo contiene chiave di ricerca e indirizzo al crescere delle tuple diventa un albero enorme
-non può essere mantenuto in memoria centrale e dobbiamo comunque mantenerlo in memoria secondaria per mantenerlo
-Il problema è anche quello di mantenerlo
-Una ricerca in un albero non bilanciato mi costa un accesso alle pagine che nel caso peggiore è pari al numero di elementi
-Bilanciandolo devo pagare l'accesso ad un sacco di pagine.
-Mi serve un AVL efficiente in memoria secondaria
+Se ci sono altri criteri di ricerca si può creare un ulteriore albero: punta alle stesse tuple, ma con un criterio di ricerca diverso.
+![[Organizzazione fisica-B-tree-due-indici.svg|center|700]]
+
+>[!warning] Il problema è la dimensione dell'albero
+>Ogni nodo contiene chiave di ricerca e indirizzo: al crescere delle tuple l'albero diventa enorme, non può stare in memoria centrale e va mantenuto in memoria secondaria. Il problema è anche **mantenerlo**:
+>- in un albero non bilanciato una ricerca costa, nel caso peggiore, un numero di accessi alle pagine pari al numero di elementi
+>- bilanciandolo si paga l'accesso a un sacco di pagine
+>
+>Serve un AVL efficiente in memoria secondaria.
 
 ## B-albero
-La soluzione è il **B-tree**
-sono alberi di ricerca $m$ari bilanciati (mantenere il bilanciamento non è un'operazione costosa) e sono compatti in modo da supportare le ricerche
-dentro ogni nodo ci sono delle chiavi e per ogni chiave c'è scritto dove si trova la tupla corrispondente alla chiave
-Una pagina per ogni nodo
-In questa pagina metto molte chiavi
-A sinistra e a destra di ogni cella ci sono dei puntatori ad altri nodi del B-tree
-Ogni pagina contiene la chiave
-Ogni nodo ha un numero di chiavi e un numero di figli
-Il numero massimo di figli si chiama **grado del B-tree** $m$
-Questo B-tree di esempio ha $m = 5$
-In ogni nodo le chiavi sono in ordine crescente
-Il puntatore a sinistra di ogni chiave punta ad un albero che contiene solo chiavi più piccole
-*es.* puntatore che si trova tra le chiavi 100 e 200 punterà ad un albero che contiene solo chiavi tra 100 e 200
-sotto ogni chiave c'è un puntatore all'area dati che mi dice dove si trova la tupla con quel valore
-Quando cerco una chiave parto dalla radice, la carico in memoria e verifico se è presente altrimenti come una ricerca in un ABR cerco nel puntatore che si trova compreso tra i due numeri che delimitano la mia ricerca di chiave (da spiegare meglio)
-Mi conviene che l'indice sia popolato nella maniera più compatta possibile per effettuare meno accessi alla memoria secondaria
-- Ogni nodo intermedio (tutti tranne radici e foglie) deve avere almeno $\left\lceil  \frac{m}{2}  \right\rceil$ figli
-- Ogni nodo foglia deve avere almeno $\left\lceil  \frac{m}{2}  \right\rceil-1$ chiavi
-- Per ogni nodo, $x$ figli $\implies x-1$ chiavi
-- I nodi sono internamente ordinati
-- L'albero deve essere bilanciato (per garantire ricerca con costo più basso possibile) - **Tutte le foglie sono allo stesso livello** - questa proprietà garantisce la ricerca con costo $\log_m n$. Avendo pagine da $4 \ kb$ e puntatori da $32 \ bit$ ci possono essere anche 200 chiavi in una sola pagina $\implies \log_{200} N$ con $N$ numero di tuple
-Quando creiamo questa struttura usiamo degli algoritmi di inserimento che garantiscono queste proprietà
-Mantengo la radice in memoria
-fino a $8 \cdot 10^6$ tuple devo fare solo un accesso in memoria per l'indicizzazione
-$m$ dipende dalla grandezza dei puntatori e dalla grandezza delle pagine
+La soluzione è il **B-tree**: un albero di ricerca **$m$-ario bilanciato** (mantenere il bilanciamento non è un'operazione costosa) e **compatto**, in modo da supportare le ricerche.
+
+- Ogni nodo è una **pagina**, e in ogni pagina si mettono molte chiavi.
+- Per ogni chiave c'è scritto dove si trova la tupla corrispondente (puntatore all'area dati).
+- A sinistra e a destra di ogni chiave ci sono dei puntatori ad altri nodi del B-tree.
+
+![[Organizzazione fisica-B-tree-nodo-pagina.svg|center|600]]
+
+Ogni nodo ha un certo numero di chiavi e di figli: il numero massimo di figli si chiama **grado del B-tree** $m$.
+- In ogni nodo le chiavi sono in **ordine crescente**.
+- Il puntatore a sinistra di una chiave punta a un sottoalbero che contiene solo chiavi più piccole. *es.* il puntatore tra le chiavi 100 e 200 punta a un sottoalbero che contiene solo chiavi tra 100 e 200.
+
+Questo B-tree di esempio ha $m = 5$:
+![[Organizzazione fisica-B-tree-esempio.svg|center|750]]
+
+>[!check] Esempio
+>*Ricerca di 104*: si legge la radice, $100 < 104 < 200$, si segue il puntatore centrale, si legge il nodo figlio e si trova 104; poi si segue il puntatore ai dati e si legge la pagina con $t_{104}$. In tutto **3 accessi a pagina**: 2 nell'indice e 1 nel file dati.
+
+**Ricerca**: si parte dalla radice, la si carica in memoria e si verifica se la chiave è presente; altrimenti, come in un ABR, si segue il puntatore compreso tra le due chiavi che delimitano quella cercata, e si ripete sul nodo figlio.
+
+Conviene che l'indice sia popolato nel modo più **compatto** possibile, per fare meno accessi alla memoria secondaria.
+
+>[!important] Proprietà del B-tree di grado $m$
+>- ogni nodo intermedio (tutti tranne radice e foglie) ha almeno $\left\lceil  \frac{m}{2}  \right\rceil$ figli
+>- ogni foglia ha almeno $\left\lceil  \frac{m}{2}  \right\rceil-1$ chiavi
+>- per ogni nodo, $x$ figli $\implies x-1$ chiavi
+>- i nodi sono internamente ordinati
+>- l'albero è **bilanciato**: **tutte le foglie sono allo stesso livello**. Questa proprietà garantisce la ricerca con costo $\log_m N$, con $N$ numero di tuple
+
+Gli algoritmi di inserimento usati per costruire la struttura garantiscono queste proprietà.
+
+$m$ dipende dalla grandezza dei puntatori e dalla grandezza delle pagine: con pagine da $4 \ \text{KB}$ e puntatori da $32 \ \text{bit}$ ci possono essere anche 200 chiavi in una sola pagina $\implies \log_{200} N$.
+Mantenendo la radice in memoria, fino a $8 \cdot 10^6$ tuple bisogna fare solo un accesso in memoria per l'indicizzazione.

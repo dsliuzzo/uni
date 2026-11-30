@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="246" viewBox="0 0 520 246">
+<style>text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central} .t{font-size:14px} .ts{font-size:12px} .th{font-size:14px;font-weight:500} .r{fill:#e07b6a} .s{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round} .sr{fill:none;stroke:#e07b6a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round} .a{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)} .ar{fill:none;stroke:#e07b6a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrowr)} .m{font-family:monospace;font-size:11px}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrowr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#e07b6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="s" x="50" y="110" width="64" height="56" rx="4"/>
+<text class="ts" x="82.0" y="98">0</text>
+<text class="t" x="66" y="125">t<tspan font-size="10" dy="4">0</tspan></text>
+<rect class="s" x="50" y="182" width="64" height="22" rx="3"/>
+<text class="ts" x="82.0" y="193">1</text>
+<rect class="s" x="122" y="110" width="64" height="56" rx="4"/>
+<text class="ts" x="154.0" y="98">1</text>
+<rect class="s" x="122" y="182" width="64" height="22" rx="3"/>
+<text class="ts" x="154.0" y="193">0</text>
+<rect class="s" x="194" y="110" width="64" height="56" rx="4"/>
+<text class="ts" x="226.0" y="98">2</text>
+<text class="t" x="210" y="125">t<tspan font-size="10" dy="4">8</tspan></text>
+<rect class="s" x="194" y="182" width="64" height="22" rx="3"/>
+<text class="ts" x="226.0" y="193">1</text>
+<rect class="s" x="290" y="110" width="64" height="56" rx="4"/>
+<text class="ts" x="322.0" y="98">3</text>
+<rect class="s" x="290" y="182" width="64" height="22" rx="3"/>
+<text class="ts" x="322.0" y="193">0</text>
+<rect class="s" x="362" y="110" width="64" height="56" rx="4"/>
+<text class="ts" x="394.0" y="98">4</text>
+<rect class="s" x="362" y="182" width="64" height="22" rx="3"/>
+<text class="ts" x="394.0" y="193">0</text>
+<rect class="s" x="434" y="110" width="64" height="56" rx="4"/>
+<text class="ts" x="466.0" y="98">5</text>
+<text class="t r" x="450" y="125">t<tspan font-size="10" dy="4">5</tspan></text>
+<text class="t r" x="480" y="149">t<tspan font-size="10" dy="4">11</tspan></text>
+<rect class="sr" x="434" y="182" width="64" height="22" rx="3"/>
+<text class="ts r" x="466.0" y="193">1</text>
+<text class="th" x="25" y="193">B</text>
+<path class="ar" d="M226 86 C226 20 466 20 466 84"/>
+<text class="ts r" x="346.0" y="28.5">5 mod 6 = 5,  11 mod 6 = 5</text>
+<path class="s" d="M290 214 V220 H498 V214" style="stroke-width:1.5"/>
+<text class="ts" x="394.0" y="234">pagine aggiunte</text>
+</svg>

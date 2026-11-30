@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="686" height="354" viewBox="0 0 686 354">
+<style>text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central} .t{font-size:14px} .ts{font-size:12px} .th{font-size:14px;font-weight:500} .r{fill:#e07b6a} .s{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round} .sr{fill:none;stroke:#e07b6a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round} .a{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)} .ar{fill:none;stroke:#e07b6a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrowr)} .m{font-family:monospace;font-size:11px}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrowr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#e07b6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="th" style="text-anchor:start" x="10" y="16">prima</text>
+<rect class="s" x="40" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="62.0" y="38">0</text>
+<text class="t" x="56" y="65">t<tspan font-size="10" dy="4">0</tspan></text>
+<rect class="s" x="40" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="62.0" y="129">1</text>
+<rect class="s" x="90" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="112.0" y="38">1</text>
+<rect class="s" x="90" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="112.0" y="129">0</text>
+<rect class="s" x="140" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="162.0" y="38">2</text>
+<text class="t" x="156" y="65">t<tspan font-size="10" dy="4">14</tspan></text>
+<text class="t" x="166" y="85">t<tspan font-size="10" dy="4">8</tspan></text>
+<rect class="s" x="140" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="162.0" y="129">1</text>
+<rect class="s" x="206" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="228.0" y="38">3</text>
+<rect class="s" x="206" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="228.0" y="129">0</text>
+<rect class="s" x="256" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="278.0" y="38">4</text>
+<rect class="s" x="256" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="278.0" y="129">0</text>
+<rect class="s" x="306" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="328.0" y="38">5</text>
+<text class="t" x="322" y="65">t<tspan font-size="10" dy="4">5</tspan></text>
+<text class="t" x="332" y="85">t<tspan font-size="10" dy="4">17</tspan></text>
+<rect class="s" x="306" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="328.0" y="129">1</text>
+<rect class="s" x="372" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="394.0" y="38">6</text>
+<rect class="s" x="372" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="394.0" y="129">0</text>
+<rect class="s" x="422" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="444.0" y="38">7</text>
+<rect class="s" x="422" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="444.0" y="129">0</text>
+<rect class="s" x="472" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="494.0" y="38">8</text>
+<rect class="s" x="472" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="494.0" y="129">0</text>
+<rect class="s" x="522" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="544.0" y="38">9</text>
+<rect class="s" x="522" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="544.0" y="129">0</text>
+<rect class="s" x="572" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="594.0" y="38">10</text>
+<rect class="s" x="572" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="594.0" y="129">0</text>
+<rect class="s" x="622" y="50" width="44" height="52" rx="4"/>
+<text class="ts" x="644.0" y="38">11</text>
+<text class="t" x="638" y="65">t<tspan font-size="10" dy="4">11</tspan></text>
+<rect class="s" x="622" y="118" width="44" height="22" rx="3"/>
+<text class="ts" x="644.0" y="129">1</text>
+<text class="th" x="20" y="129">B</text>
+<text class="th" style="text-anchor:start" x="10" y="170">dopo l'inserimento di t₂₀</text>
+<rect class="s" x="40" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="62.0" y="238">0</text>
+<text class="t" x="56" y="265">t<tspan font-size="10" dy="4">0</tspan></text>
+<rect class="s" x="40" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="62.0" y="329">1</text>
+<rect class="s" x="90" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="112.0" y="238">1</text>
+<rect class="s" x="90" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="112.0" y="329">0</text>
+<rect class="s" x="140" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="162.0" y="238">2</text>
+<text class="t" x="156" y="265">t<tspan font-size="10" dy="4">14</tspan></text>
+<rect class="s" x="140" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="162.0" y="329">1</text>
+<rect class="s" x="206" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="228.0" y="238">3</text>
+<rect class="s" x="206" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="228.0" y="329">0</text>
+<rect class="s" x="256" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="278.0" y="238">4</text>
+<rect class="s" x="256" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="278.0" y="329">0</text>
+<rect class="s" x="306" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="328.0" y="238">5</text>
+<text class="t" x="322" y="265">t<tspan font-size="10" dy="4">5</tspan></text>
+<text class="t" x="332" y="285">t<tspan font-size="10" dy="4">17</tspan></text>
+<rect class="s" x="306" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="328.0" y="329">1</text>
+<rect class="s" x="372" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="394.0" y="238">6</text>
+<rect class="s" x="372" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="394.0" y="329">0</text>
+<rect class="s" x="422" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="444.0" y="238">7</text>
+<rect class="s" x="422" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="444.0" y="329">0</text>
+<rect class="sr" x="472" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="494.0" y="238">8</text>
+<text class="t r" x="488" y="265">t<tspan font-size="10" dy="4">8</tspan></text>
+<text class="t r" x="498" y="285">t<tspan font-size="10" dy="4">20</tspan></text>
+<rect class="sr" x="472" y="318" width="44" height="22" rx="3"/>
+<text class="ts r" x="494.0" y="329">1</text>
+<rect class="s" x="522" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="544.0" y="238">9</text>
+<rect class="s" x="522" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="544.0" y="329">0</text>
+<rect class="s" x="572" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="594.0" y="238">10</text>
+<rect class="s" x="572" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="594.0" y="329">0</text>
+<rect class="s" x="622" y="250" width="44" height="52" rx="4"/>
+<text class="ts" x="644.0" y="238">11</text>
+<text class="t" x="638" y="265">t<tspan font-size="10" dy="4">11</tspan></text>
+<rect class="s" x="622" y="318" width="44" height="22" rx="3"/>
+<text class="ts" x="644.0" y="329">1</text>
+<path class="ar" d="M162 226 C162 170 494 170 494 224"/>
+<text class="ts r" x="328.0" y="176.0">8 mod 12 = 8,  20 mod 12 = 8</text>
+<text class="th" x="20" y="329">B</text>
+</svg>

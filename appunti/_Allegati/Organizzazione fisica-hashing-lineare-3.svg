@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="562" height="262" viewBox="0 0 562 262">
+<style>text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central} .t{font-size:14px} .ts{font-size:12px} .th{font-size:14px;font-weight:500} .r{fill:#e07b6a} .s{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round} .sr{fill:none;stroke:#e07b6a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round} .a{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)} .ar{fill:none;stroke:#e07b6a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrowr)} .m{font-family:monospace;font-size:11px}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrowr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#e07b6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="s" x="80" y="160" width="64" height="56" rx="4"/>
+<text class="ts" x="112.0" y="148">0</text>
+<text class="t" x="96" y="175">t<tspan font-size="10" dy="4">6</tspan></text>
+<rect class="s" x="152" y="160" width="64" height="56" rx="4"/>
+<text class="ts" x="184.0" y="148">1</text>
+<text class="t r" x="168" y="175">t<tspan font-size="10" dy="4">7</tspan></text>
+<text class="t" x="198" y="199">t<tspan font-size="10" dy="4">13</tspan></text>
+<rect class="s" x="224" y="160" width="64" height="56" rx="4"/>
+<text class="ts" x="256.0" y="148">2</text>
+<text class="t" x="240" y="175">t<tspan font-size="10" dy="4">5</tspan></text>
+<text class="t" x="270" y="199">t<tspan font-size="10" dy="4">8</tspan></text>
+<rect class="s" x="296" y="160" width="64" height="56" rx="4"/>
+<text class="ts" x="328.0" y="148">3</text>
+<text class="t" x="312" y="175">t<tspan font-size="10" dy="4">9</tspan></text>
+<rect class="sr" x="368" y="160" width="64" height="56" rx="4"/>
+<text class="ts" x="400.0" y="148">4</text>
+<text class="t r" x="384" y="175">t<tspan font-size="10" dy="4">10</tspan></text>
+<text class="t r" x="414" y="199">t<tspan font-size="10" dy="4">16</tspan></text>
+<path class="ar" d="M184 136 C184 34 400 34 400 134"/>
+<text class="ts r" x="292.0" y="51.5">10 mod 6 = 4,  16 mod 6 = 4</text>
+<text class="th" x="30" y="174">M = 3</text>
+<text class="th r" x="30" y="200">p = 2</text>
+<path class="ar" d="M236 240 V222"/>
+<text class="ts r" x="246" y="236">p</text>
+</svg>

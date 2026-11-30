@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="560" height="260" viewBox="0 0 560 260">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="260" viewBox="0 0 860 260">
  <style> text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central} .t{font-size:14px} .ts{font-size:12px} .th{font-size:14px;font-weight:500} </style>
 <defs>
- <marker id="arrowB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7aa2d6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+ <marker id="arrowB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7aa2d6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+ <marker id="arrowO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#d6a26c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </defs>
 <g fill="none" stroke="#b8b8b8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
- <!-- archi ABR -->
+ <!-- ABR sul nome -->
  <line x1="187" y1="53" x2="123" y2="97"/>
  <line x1="213" y1="53" x2="277" y2="97"/>
  <line x1="97" y1="123" x2="73" y2="167"/>
  <line x1="123" y1="123" x2="147" y2="167"/>
  <line x1="283" y1="127" x2="257" y2="163"/>
- <!-- nodi -->
  <circle cx="200" cy="40" r="18"/>
  <circle cx="110" cy="110" r="18"/>
  <circle cx="290" cy="110" r="18"/>
@@ -24,9 +24,16 @@
  <line x1="420" y1="110" x2="540" y2="110"/>
  <line x1="420" y1="140" x2="540" y2="140"/>
  <line x1="420" y1="170" x2="540" y2="170"/>
+ <!-- ABR sulla data di nascita -->
+ <line x1="703" y1="55" x2="657" y2="95"/>
+ <line x1="737" y1="55" x2="783" y2="95"/>
+ <line x1="791" y1="131" x2="769" y2="159"/>
+ <circle cx="720" cy="40" r="22"/>
+ <circle cx="640" cy="110" r="22"/>
+ <circle cx="800" cy="110" r="22"/>
+ <circle cx="760" cy="180" r="22"/>
 </g>
 <g fill="none" stroke="#7aa2d6" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round">
- <!-- puntatori nodo → pagina -->
  <path d="M218 40 H414" marker-end="url(#arrowB)"/>
  <path d="M308 110 L414 65" marker-end="url(#arrowB)"/>
  <path d="M128 104 Q290 60 414 95" marker-end="url(#arrowB)"/>
@@ -34,12 +41,24 @@
  <path d="M178 186 Q300 220 414 155" marker-end="url(#arrowB)"/>
  <path d="M66 197 Q240 260 414 185" marker-end="url(#arrowB)"/>
 </g>
+<g fill="none" stroke="#d6a26c" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M698 40 L546 65" marker-end="url(#arrowO)"/>
+ <path d="M618 110 L546 125" marker-end="url(#arrowO)"/>
+ <path d="M780 102 Q640 60 546 95" marker-end="url(#arrowO)"/>
+ <path d="M740 190 Q640 220 546 185" marker-end="url(#arrowO)"/>
+</g>
 <text class="t" x="200" y="40">M</text>
 <text class="t" x="110" y="110">D</text>
 <text class="t" x="290" y="110">Q</text>
 <text class="t" x="60" y="180">A</text>
 <text class="t" x="160" y="180">F</text>
 <text class="t" x="250" y="180">P</text>
+<text class="ts" x="720" y="40">4 mag</text>
+<text class="ts" x="640" y="110">1 gen</text>
+<text class="ts" x="800" y="110">6 dic</text>
+<text class="ts" x="760" y="180">30 giu</text>
 <text class="ts" x="480" y="125">PIETRO</text>
 <text class="ts" x="480" y="220">file dati</text>
+<text class="th" x="160" y="240" style="fill:#7aa2d6">indice sul nome</text>
+<text class="th" x="720" y="240" style="fill:#d6a26c">indice sulla data</text>
 </svg>

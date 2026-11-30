@@ -592,7 +592,7 @@ Il primo host conterrà le chiavi da $[0,k-1]$, il secondo $[k,2k-1]$ e così vi
 Se volessimo aggiungere un nuovo host ($k=k+1$) non aggiungeremo nuove chiavi, in quel caso dovremmo ricopiare tutti i dati e risuddividerli per il nuovo $k$.
 Invece suddividiamo un sottospazio e assegnamo al nuovo host parte delle chiavi di un vecchio host.
 Possiamo immaginarlo come uno spazio circolare suddiviso in sottospazi (spicchi). L'aggiunta di un nuovo host porta alla suddivisione dei sottospazi:
-![[Strutture dati-1775901027947.webp|center|400]]
+![[Strutture dati-1775901027947.webp|center|416]]
 
 # Code
 >[!multi-column]

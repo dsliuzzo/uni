@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="182" viewBox="0 0 440 182">
+<style>text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central} .t{font-size:14px} .ts{font-size:12px} .th{font-size:14px;font-weight:500} .r{fill:#e07b6a} .s{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round} .sr{fill:none;stroke:#e07b6a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round} .a{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)} .ar{fill:none;stroke:#e07b6a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrowr)} .m{font-family:monospace;font-size:11px}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrowr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#e07b6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="th" x="100.0" y="40">p = 1</text>
+<rect class="s" x="70" y="60" width="60" height="26"/>
+<text class="m" style="text-anchor:end" x="62" y="73.0">0</text>
+<rect class="s" x="70" y="86" width="60" height="26"/>
+<text class="m" style="text-anchor:end" x="62" y="99.0">1</text>
+<rect class="sr" x="250" y="30" width="100" height="52" rx="4"/>
+<text class="t r" x="268" y="45">t<tspan font-size="10" dy="4">0</tspan></text>
+<text class="m r" style="text-anchor:start" x="290" y="45">00<tspan font-weight="bold" text-decoration="underline">0</tspan></text>
+<text class="t r" x="268" y="67">t<tspan font-size="10" dy="4">4</tspan></text>
+<text class="m r" style="text-anchor:start" x="290" y="67">10<tspan font-weight="bold" text-decoration="underline">0</tspan></text>
+<text class="ts" x="390" y="56.0">p′ = 1</text>
+<rect class="sr" x="250" y="100" width="100" height="52" rx="4"/>
+<text class="t r" x="268" y="115">t<tspan font-size="10" dy="4">1</tspan></text>
+<text class="m r" style="text-anchor:start" x="290" y="115">00<tspan font-weight="bold" text-decoration="underline">1</tspan></text>
+<text class="t r" x="268" y="137">t<tspan font-size="10" dy="4">3</tspan></text>
+<text class="m r" style="text-anchor:start" x="290" y="137">01<tspan font-weight="bold" text-decoration="underline">1</tspan></text>
+<text class="ts" x="390" y="126.0">p′ = 1</text>
+<path class="a" d="M136 73.0 C200 73.0 180 56.0 244 56.0"/>
+<path class="a" d="M136 99.0 C200 99.0 180 126.0 244 126.0"/>
+<text class="ts" x="100.0" y="168">indice</text>
+<text class="ts" x="300.0" y="168">dati</text>
+</svg>
