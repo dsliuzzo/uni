@@ -1,0 +1,4 @@
+INFO: [VRFC 10-163] Analyzing VHDL file "/home/dsliuzzo/Documents/uni/code/elettronica/lezione_30_11/lezione_30_11.srcs/sources_1/new/AddSub.vhd" into library xil_defaultlib
+INFO: [VRFC 10-3107] analyzing entity 'AddSub'
+INFO: [VRFC 10-163] Analyzing VHDL file "/home/dsliuzzo/Documents/uni/code/elettronica/lezione_30_11/lezione_30_11.srcs/sim_1/new/TestAddSub.vhd" into library xil_defaultlib
+INFO: [VRFC 10-3107] analyzing entity 'TestAddSub'

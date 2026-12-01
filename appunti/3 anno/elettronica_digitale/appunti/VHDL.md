@@ -1447,3 +1447,37 @@ begin
 			not A when (C = '1') else (others => 'X'); -- in tutti gli altri casi A prende 'X'
 end myCirc;
 ```
+
+
+
+
+
+---
+
+
+Cosa succede dopo sintesi e implementazione
+sommatore/sottrattore
+A e B a n bit con il generic
+risultato a $n+1$ bit
+andremo a inserire sia su ingressi che su uscite dei registri
+circuito composto da circuiti sequenziali e combinatori
+
+| C   | Ris |
+| --- | --- |
+| 0   | A+B |
+| 1   | A-B |
+
+
+
+
+`Global reset` azzera tutti i registri forzandoli a 0 per $100\  ns$
+mettiamo insieme il segnale di clk con il Global reset mi mangio 10 cicli di clk
+10 e 100 sono facilmente gestibili quindi basterebbe mettere un contatore
+Per fare in maniera tale che indipendentemente dal valore di clk mi trovo in una condizione ben specifica aggiungo ai wait for 100 ns un'altra piccola attesa
+sono finiti i 100 ns ora aspetta che ci sia un fronte di discesa del segnale di clk
+
+``` vhdl
+wait for 100 ns;
+wait until falling_edge(clk);
+```
+mi vado a posizionare a poco prima del fronte di salita del clk per rispettare il tempo di setup

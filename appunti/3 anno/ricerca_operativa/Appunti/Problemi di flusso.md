@@ -1452,7 +1452,7 @@ Da cui segue
 >[!question] Osservazione
 >1. La definizione di cammino aumentante ha senso solo se riferita ad un dato grafo $G$ e ad una assegnata distribuzione ammissibile di flusso $f$ su $G$.
 >2. Per come è definito $\hat{\delta}$, dopo l'aggiornamento del flusso sugli archi di un cammino aumentante $P$ almeno uno degli archi di $P^+$ risulterà **saturo** o uno degli archi di $P^-$ risulterà **scarico**: perciò $P$ non potrà essere un cammino aumentante per $f'$.
->3. Il punto 4 dell'algoritmo definisce una condizione sufficiente di ottimalità, che verrà giustificato in seguito
+>3. Il punto 4 dell'algoritmo definisce una condizione sufficiente di ottimalità, che verrà giustificato in seguito (vedi [[#Sezioni s-t e teorema di Ford-Fulkerson|teorema di Ford-Fulkerson]], dove si ottiene la condizione necessaria e sufficiente)
 
 Nel momento in cui incremento di delta cappuccio il cammino non sarà più aumentante, ho almeno scaricato un arco o saturato un altro, quindi non posso più agire sullo stesso cammino.
 
@@ -1507,7 +1507,7 @@ $$
 >In entrambi i casi $\text{incr}(j)$ è il **collo di bottiglia** del cammino parziale da $s$ a $j$.
 Se $(i,j)$ è saturo o se $(j,i)$ è scarico, $j$ non può essere etichettato da $i$.
 Tutti i nodi etichettati da $i$ sono inseriti in $W^*$.
-La propagazione continua fino a che $t \in W^*$ oppure $W = \emptyset$.
+La propagazione continua fino a che $t \in W^*$ oppure $W = \emptyset$. ^condizione-arresto
 %%
 Se la propagazione di etichette è arrivata al nodo finale vuol dire che il cammino aumentante esiste e ha migliorato il flusso della rete.
 Se $W = \emptyset$ ho considerato tutti i possibili nodi e non sono riuscito ad etichettare il nodo terminale, avendo chiamato in causa tutti i nodi in W, questa impossibilità vuol dire che non esiste un cammino aumentante e l'algoritmo termina
@@ -1525,7 +1525,7 @@ Se $W = \emptyset$ ho considerato tutti i possibili nodi e non sono riuscito ad 
 >>[!info] Condizione necessaria di ottimalità (già dimostrata)
 >>Se esiste un cammino aumentante per $f$ su $G$, allora $f$ non è soluzione ottima per il problema del massimo flusso su $G$.
 >
->>[!info] Condizione sufficiente di ottimalità (da dimostrare)
+>>[!info] Condizione sufficiente di ottimalità (da dimostrare: [[#Sezioni s-t e teorema di Ford-Fulkerson|vedi teorema]])
 >>Se non esiste un cammino aumentante per $f$ su $G$, allora $f$ è soluzione ottima per il problema del massimo flusso su $G$.
 
 #### Pseudocodice
@@ -1649,3 +1649,163 @@ Rete con flusso ammissibile iniziale $v = 6$ (la stessa di [[#Cammini aumentanti
 >
 >>[!question] Osservazione
 >>$v^*$ è uguale alla capacità degli archi che vanno dalla partizione $W^*$ al resto della rete.
+>>Dall'insieme $W^*$ al resto del grafo non riusciamo ad andare in quanto abbiamo solo archi in avanti saturi e archi in dietro scarichi.
+
+
+## Sezioni s-t e teorema di Ford-Fulkerson
+
+>[!important] Sezione s-t
+>Consideriamo una rete di flusso $G = \langle V, E \rangle$ con sorgente $s$ e terminale $t$.
+>Si definisce **sezione s-t** (oppure **taglio che separa $s$ da $t$**, vedi la definizione di [[Algoritmi#^taglio-grafo|taglio del grafo]] data in Algoritmi) una partizione $(W, \overline{W})$ dell'insieme $V$ in due insiemi $W$ e $\overline{W}$ tali che:
+>$$
+>W \cup \overline{W} = V, \quad W \cap \overline{W} = \emptyset, \quad s \in W, \quad t \in \overline{W}
+>$$
+>Gli archi del grafo che hanno un estremo in $W$ e l'altro in $\overline{W}$:
+>$$
+>(i,j) \in E \text{ tali che } i \in W, j \in \overline{W} \text{ oppure } i \in \overline{W}, j \in W
+>$$
+>sono detti **archi del taglio** (se tali archi venissero rimossi il grafo risulterebbe sconnesso).
+>
+>Si definisce **capacità della sezione s-t** $(W, \overline{W})$ la capacità complessiva degli *archi in avanti del taglio*:
+>$$
+>C(W, \overline{W}) = \sum_{i \in W, j \in \overline{W}} u_{ij}
+>$$
+
+>[!info] Proposizione
+>Sia data una rete di flusso $G = \langle V, E \rangle$ con sorgente $s$ e terminale $t$. Per ogni flusso ammissibile $f$ di valore $v$, per ogni $(W, \overline{W})$ sezione $s-t$, si ha:
+>$$
+>v = \sum_{i \in W, j \in \overline{W}} f_{ij} - \sum_{i \in \overline{W}, j \in W} f_{ji}
+>$$
+>cioè il valore del flusso presente sul grafo può essere misurato come **flusso netto che attraversa il taglio**.
+
+%%
+Posizionando un taglio in un qualsiasi punto della rete, possiamo misurare il flusso che va da $s$ verso $t$ e sarà sempre lo stesso, qualsiasi sia la posizione del sezionamento: non è altro che la differenza tra la somma dei flussi in avanti e la somma dei flussi all'indietro.
+Il caso banale di questa affermazione è semplicemente la somma dei flussi che esce da $s$
+%%
+
+>[!check] Esempio
+>$W = \{s, 1\}$, $\overline{W} = \{2, 3, 4, t\}$. Le etichette sugli archi sono $f_{ij}, u_{ij}$; gli archi del taglio sono $(s,2)$, $(1,4)$ in avanti e $(2,1)$ all'indietro.
+>![[Problemi di flusso-sezione-st.svg|center|400]]
+>
+>Verifica numerica sul grafico delle slide: il flusso netto è $f_{s2} + f_{14} - f_{21} = 6 + 3 - 0 = 9 = v$ e la capacità del taglio è $C(W,\overline{W}) = u_{s2} + u_{14} = 6 + 3 = 9$.
+
+>[!info] Teorema di Ford e Fulkerson (max flow - min cut)
+>Sia $G$ una rete di flusso con sorgente $s$, terminale $t$ e capacità $u_{ij} > 0$ sugli archi $(i,j) \in E$.
+>1. Per ogni flusso ammissibile $f$ di valore $v$ e per ogni sezione $s-t$ $(W, \overline{W})$ si ha:
+>$$
+>v \leq C(W, \overline{W})
+>$$
+>2. Esiste una sezione $s-t$, $(W^*, \overline{W}^*)$, tale che:$$v^* = C(W^*, \overline{W}^*)$$
+>   non solo è il massimo flusso ma è anche il valore minimo di capacità di una sezione.
+>   Il problema del massimo flusso è legata alla ricerca di un minimo (taglio di capacità minima).
+>   Non richiede l'ipotesi di ottimo finito (necessaria per la dualità in generale), perché il problema del massimo flusso ammette sempre ottimo finito: esiste quindi sempre una sezione $s-t$ la cui capacità coincide con $v^*$.
+>3. Un flusso ammissibile $f$ e una sezione $s-t$ $(W, \overline{W})$ sono il flusso di valore massimo e la sezione di capacità minima **se e solo se** $$\begin{cases}f_{ij} = u_{ij} & \forall (i,j) \in E : i \in W, j \in \overline{W} \\ f_{ij} = 0 & \forall (i,j) \in E : i \in \overline{W}, j \in W \end{cases} $$
+>   Gli archi del taglio in avanti sono saturi e gli archi indietro sono scarichi.
+>   Questa è esattamente la condizione di arresto dell'[[Problemi di flusso#^condizione-arresto|algoritmo di Ford-Fulkerson]]: l'iterazione si ferma nel momento in cui non riesco più a propagare flusso, non riesco a propagare flusso nel momento in cui cercando di uscire dai nodi attualmente etichettati (appartengono a $W$) sono saturi se in avanti e scarichi se indietro.
+
+## Il duale del problema del massimo flusso
+
+>[!important] Problema di massimo flusso come problema di circolazione
+>$$
+>(MFP) \begin{cases}
+>\max & v \\
+>& Af + hv = 0 \\
+>& f \leq u \\
+>& f \geq 0
+>\end{cases}
+>$$
+>dove $h = (-1, 0_{m-2}^\top, 1)^\top$ è la colonna di incidenza dell'[[#Forma compatta (problema di circolazione)|arco fittizio]] $(t,s)$.
+
+**Variabili duali**
+- variabili **libere in segno** associate alle equazioni di continuità: $\lambda_i \quad \forall i \in V$
+- variabili **non negative** associate ai vincoli di capacità: $\gamma_{ij} \geq 0 \quad \forall (i,j) \in E$
+
+>[!important] Duale simmetrico del problema di massimo flusso
+>$$
+>D(MFP) \begin{cases}
+>\min & 0^\top \lambda + u^\top \gamma \\
+>& A^\top \lambda + \gamma \geq 0 \\
+>& h^\top \lambda = 1 \\
+>& \gamma \geq 0
+>\end{cases}
+>$$
+>in forma estesa:
+>$$
+>D(MFP) \begin{cases}
+>\min & \displaystyle\sum_{(i,j) \in E} u_{ij} \gamma_{ij} \\
+>& \lambda_i - \lambda_j + \gamma_{ij} \geq 0 & \forall (i,j) \in E \\
+>& \lambda_t - \lambda_s = 1 \\
+>& \gamma_{ij} \geq 0 & \forall (i,j) \in E
+>\end{cases}
+>$$
+
+Il duale di un problema di massimo flusso si può ricavare in forma estesa esattamente come per il [[Problemi di ottimizzazione#Problema duale|duale di un problema di programmazione lineare]].
+### Soluzioni ammissibili e sezioni s-t
+Ad ogni sezione $s-t$ del grafo $G$ è possibile associare una soluzione ammissibile del problema duale:
+$$
+\lambda_i = \begin{cases} 0 & \forall i \in W \\ 1 & \forall i \in \overline{W} \end{cases}
+\qquad
+\gamma_{ij} = \begin{cases} 1 & \forall (i,j) : i \in W, j \in \overline{W} \\ 0 & \text{altrimenti} \end{cases}
+$$
+![[Problemi di flusso-1796115206408.webp|center|441]]
+Infatti:
+$$
+\lambda_i - \lambda_j + \gamma_{ij} = \begin{cases}
+0 & \text{se } i \in W, j \in W \\
+0 & \text{se } i \in W, j \in \overline{W} \\
+1 & \text{se } i \in \overline{W}, j \in W \\
+0 & \text{se } i \in \overline{W}, j \in \overline{W}
+\end{cases}
+$$
+Il valore della funzione obiettivo risulta
+$$
+u^\top \gamma = \sum_{i \in W, j \in \overline{W}} u_{ij} = C(W, \overline{W})
+$$
+Quindi, data una qualsiasi sezione $s-t$, le variabili $\lambda$ e $\gamma$ così definite soddisfano tutti i vincoli del duale: $\lambda_i - \lambda_j + \gamma_{ij} \geq 0$ per ogni arco, $\gamma_{ij} \geq 0$ e $\lambda_t - \lambda_s = 1$ (perché $s \in W$ e $t \in \overline{W}$). Sono dunque una soluzione ammissibile del duale, il cui valore è la capacità della sezione.
+
+
+>[!question] Osservazione
+>Il problema $D(MFP)$ è il problema di determinare la sezione $s-t$ di capacità minima?
+>- $D(MFP)$ è un problema di PL che ammette infinite soluzioni ammissibili a valori reali, di cui quelle associate alle sezioni $s-t$ sono solo un piccolo sottoinsieme (a valori binari).
+>- Tuttavia, il Teorema di Ford-Fulkerson afferma che esiste una sezione $s-t$ la cui capacità eguaglia il valore massimo del flusso, ovvero che il problema $D(MFP)$ ha una soluzione ottima corrispondente ad una sezione $s-t$ del grafo.
+>
+>Quindi $D(MFP)$ è il problema della sezione di capacità minima, **Minimum Cut Problem (MCP)**, ed il Teorema di Ford e Fulkerson è un compendio della [[Problemi di ottimizzazione#Teoria della dualità|teoria della dualità]] per tale coppia di problemi duali:
+>- l'enunciato 1. è il teorema di [[Problemi di ottimizzazione#^dualita-debole|dualità debole]]
+>- l'enunciato 2. è il teorema di [[Problemi di ottimizzazione#^dualita-forte|dualità forte]]
+>- l'enunciato 3. è il teorema degli [[Problemi di ottimizzazione#^scarti-complementari|scarti complementari]]
+
+### Relazioni di complementarietà
+Le relazioni di complementarietà per la coppia di problemi duali MFP e MCP sono
+$$
+\begin{cases}
+f_{ij} \cdot (\lambda_i - \lambda_j + \gamma_{ij}) = 0 & \forall (i,j) \in E \\
+(u_{ij} - f_{ij}) \cdot \gamma_{ij} = 0 & \forall (i,j) \in E
+\end{cases}
+$$
+Dal primo gruppo di relazioni si ottiene:
+$$
+f_{ij} > 0 \ \Rightarrow \ \lambda_i - \lambda_j + \gamma_{ij} = 0
+\qquad
+\lambda_i - \lambda_j + \gamma_{ij} > 0 \ \Rightarrow \ f_{ij} = 0
+$$
+Dal secondo gruppo:
+$$
+f_{ij} < u_{ij} \ \Rightarrow \ \gamma_{ij} = 0
+\qquad
+\gamma_{ij} > 0 \ \Rightarrow \ f_{ij} = u_{ij}
+$$
+%%
+riprendi commenti da cla che non ce la faccio più
+%%
+%%
+Posso per dualità dire che se il primale ammette ottimo finito (e in questo caso lo ammette sicuramente) il duale ammette ottimo finito e i valori coincidono:
+$$
+v^* = u^\top \gamma^*
+$$
+$$
+u^\top \gamma = C(W, \overline{W})
+$$
+$$
+u^\top \gamma = C(W^*, \overline{W}^*) = v^*
+$$
+%%

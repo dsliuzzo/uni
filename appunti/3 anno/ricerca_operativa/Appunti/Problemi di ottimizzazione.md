@@ -3140,6 +3140,8 @@ $$
 >b^\top y \leq c^\top x
 >$$
 
+^dualita-debole
+
 La costruzione del duale si basa su questo teorema
 
 #dimostrazione
@@ -3245,6 +3247,8 @@ contraddicendo l'ipotesi che la funzione $c^\top x$ sia inferiormente illimitata
 >c^\top x^* = b^\top y^*
 >$$
 >Questo teorema lega strettamente $(P)$ e $(D)$, garantendo l'esistenza dell'ottimo finito di entrambi i problemi
+
+^dualita-forte
 
 Si può dimostrare anche viceversa (invertendo primale e duale, passando in forma standard $(D)$).
 

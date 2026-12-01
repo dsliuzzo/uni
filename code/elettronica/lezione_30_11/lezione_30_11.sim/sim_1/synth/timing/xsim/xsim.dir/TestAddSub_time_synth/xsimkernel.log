@@ -1,0 +1,7 @@
+Running: xsim.dir/TestAddSub_time_synth/xsimk -simmode gui -wdb TestAddSub_time_synth.wdb -simrunnum 0 -socket 57873
+Design successfully loaded
+Design Loading Memory Usage: 207292 KB (Peak: 208388 KB)
+Design Loading CPU Usage: 1380 ms
+Simulation completed
+Simulation Memory Usage: 288316 KB (Peak: 346560 KB)
+Simulation CPU Usage: 8750 ms

@@ -265,12 +265,11 @@ Quando il numero di pagine reali arriva a $2M$, si riparte da $p=0$ e $M$ divent
 >Supponendo che non ci siano liste di trabocco si accede a **una sola pagina**: se $H''(k)$ restituisce una pagina non allocata ($H''(k) \geq M + p$) si cerca la tupla con $H'(k)$, ma l'accesso effettivo in memoria resta uno.
 
 ### Hashing estendibile
-Non si usa il modulo. Alle tuple, man mano che arrivano, viene assegnata una chiave $k$ (si scelgono chiavi numeriche con una lunghezza in bit elevata):
-$$
-t \to k
-$$
+Non si usa il modulo. Alle tuple, man mano che arrivano, viene assegnata una chiave $k$ (si scelgono chiavi numeriche con una lunghezza in bit elevata).
+
 L'area dell'hashing è divisa in due porzioni:
-- **area indice**: un vettore di indirizzi che dicono in quale pagina andare a cercare. È associata a un valore $p$, il numero di volte che è stata **raddoppiata**. La cella $i$ dice dove cercare/inserire le tuple che hanno come **ultimi $p$ bit** di $k$ il valore $i$.
+- **area indice**: un vettore di indirizzi che dicono in quale pagina andare a cercare (si tiene in memoria centrale).
+  È associata a un valore $p$, il numero di volte che è stata **raddoppiata**. La cella $i$ dice dove cercare/inserire le tuple che hanno come **ultimi $p$ bit** di $k$ il valore $i$.
 - **area dati**: ogni pagina è associata a un valore $p'$, il numero di trabocchi che hanno portato alla sua creazione.
 
 Entrambi vengono inizializzati a $0$.
@@ -305,7 +304,7 @@ Quando una pagina trabocca se ne fa lo **split**. Bastano $p$ bit per puntare tu
 >$t_6 = 11\underline{0}$ va nella cella $0$, ma la pagina è piena e $p' = p = 1$: l'indice raddoppia ($p = 2$) e si guardano gli ultimi 2 bit.
 >La pagina di $t_1$, $t_3$ non è toccata ($p' = 1$): le celle `01` e `11` puntano entrambe a lei.
 
->[!attention] AGGIUNTA — dagli appunti LaTeX di Claudia (Hashing estendibile): caso $p' < p$
+>[!check] Esempio: caso $p' < p$
 >Si inserisce $t_5$ (`101`, ultimi bit `01`): la pagina 2 ($t_1$, $t_3$) è piena e trabocca. Ora $p' = 1 < p = 2$: alla pagina puntano già due celle, quindi **l'indice non raddoppia**, si fa solo lo split (le due pagine hanno $p' = 2$):
 >- `01` → $t_1$, $t_5$
 >- `11` → $t_3$
@@ -315,12 +314,13 @@ Quando una pagina trabocca se ne fa lo **split**. Bastano $p$ bit per puntare tu
 >È il caso che si verifica quasi sempre.
 
 Raddoppiando l'area indice non si raddoppiano pagine complete, ma solo un **vettore di indirizzi**. Si può immaginare come un albero in cui ogni foglia punta a una pagina, non necessariamente completo.
-![[Organizzazione fisica-hashing-estendibile-albero.svg|center|350]]
+![[Organizzazione fisica-hashing-estendibile-albero.svg|center|430]]
 Ogni livello legge un bit in più della chiave, partendo dall'ultimo. Solo le foglie puntano a una pagina e la profondità della foglia è il $p'$ della pagina.
 
-L'area indice si tiene in **memoria centrale**.
+>[!question] Come nella codifica di Huffman (Algoritmi e strutture dati)
+>Anche qui l'albero è un **codice prefisso**, come in [[Algoritmi#Algoritmo di Huffman|Huffman]]: le foglie sono le pagine e nessuna foglia è antenata di un'altra. La differenza è che Huffman minimizza la lunghezza media del codice, mentre l'estendibile divide una foglia solo quando la sua pagina trabocca.
 
->[!attention] AGGIUNTA — collegamento con l'hashing consistente (approfondimento di Algoritmi e strutture dati)
+>[!question] Collegamento con l'hashing consistente (approfondimento di Algoritmi e strutture dati)
 >L'hashing **a spirale** è molto vicino all'[[#Hashing lineare (dinamico)|hashing lineare]]: lo spazio cresce un bucket alla volta e si divide sempre il primo bucket a sinistra. La differenza è che le chiavi sono distribuite in modo da riempire di più i primi bucket, che sono proprio quelli che si dividono.
 >
 >L'hashing **consistente** (sistemi distribuiti) ricorda invece l'[[#Hashing estendibile|hashing estendibile]]: lo spazio delle chiavi è un cerchio diviso in spicchi, ognuno assegnato a un host. Aggiungendo un host non si ridistribuisce tutto: si divide uno spicchio e si sposta solo una parte delle sue chiavi, come lo split di una pagina.
@@ -332,7 +332,8 @@ L'area indice si tiene in **memoria centrale**.
 >| obiettivo | un solo accesso al disco | spostare poche chiavi tra macchine |
 
 # B-tree
-## Problemi dell'hashing
+## Perché serve un indice
+### Limiti dell'hashing
 Le tecniche di hashing viste finora ereditano il fatto che, per accedere a una tupla specifica, bisogna accedere a una pagina. Un'organizzazione con hashing **decide dove mettere la tupla**, e questo crea due problemi:
 - **non si può usare per ricerche multi criterio**
 - tuple **semanticamente vicine** non lo sono fisicamente
@@ -341,15 +342,15 @@ Non si può usare un hashing basato su più campi.
 *es.* se si fa hashing sul cognome non si può ottimizzare la ricerca in base all'età. Fare hashing su entrambi i parametri non migliorerebbe la cosa: bisognerebbe fare ricerche su entrambi i campi, non su uno solo.
 Se una tabella ha più criteri di ricerca non si può creare un hashing per ogni criterio, e non si può nemmeno riprodurre la tabella per ogni criterio (più per un fattore di tempo che di spazio).
 
+### Indici separati dai dati
 Serve una tecnica in cui l'indicizzazione **non dà un controllo** su dove la tupla debba andare a finire: dato un insieme di pagine le cui tuple sono inserite secondo un principio qualunque, al di sopra delle pagine si applica una **struttura dati indice** che, dato in ingresso un criterio, restituisce il numero di pagina.
 ![[Organizzazione fisica-B-tree-indice-pagine.svg|center|500]]
 
-## Indice ad albero
+### Indice ad albero
 Si potrebbe usare un ABR (*es.* ricerca per cognome): un **indice semantico** che contiene solo le chiavi di ricerca e, per ognuna, la pagina della tupla. Le tuple sono inserite nelle pagine in modo non correlato alla loro posizione nell'albero.
 ![[Organizzazione fisica-B-tree-abr-indice.svg|center|500]]
 
->[!attention] AGGIUNTA — dagli appunti LaTeX di Claudia (Dall'ABR al B-tree)
->*Ricerca di `PIETRO`*: P > M, si va a destra; P < Q, si va a sinistra; si trova P e si segue il puntatore alla pagina.
+*Ricerca di `PIETRO`*: P > M, si va a destra; P < Q, si va a sinistra; si trova P e si segue il puntatore alla pagina.
 
 Se ci sono altri criteri di ricerca si può creare un ulteriore albero: punta alle stesse tuple, ma con un criterio di ricerca diverso.
 ![[Organizzazione fisica-B-tree-due-indici.svg|center|700]]
@@ -361,7 +362,7 @@ Se ci sono altri criteri di ricerca si può creare un ulteriore albero: punta al
 >
 >Serve un AVL efficiente in memoria secondaria.
 
-## B-albero
+## Struttura del B-tree
 La soluzione è il **B-tree**: un albero di ricerca **$m$-ario bilanciato** (mantenere il bilanciamento non è un'operazione costosa) e **compatto**, in modo da supportare le ricerche.
 
 - Ogni nodo è una **pagina**, e in ogni pagina si mettono molte chiavi.

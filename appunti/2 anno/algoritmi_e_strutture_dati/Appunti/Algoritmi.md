@@ -227,7 +227,7 @@ N'=N
 $$
 
 Definiamo inoltre una nuova struttura, il **taglio del grafo** che rappresenta, ad ogni passo, la divisione tra i nodi già presenti nella soluzione corrente e i rimanenti.
-Per estendere la soluzione corrente tramite la `next` sceglierò l'arco che si trova sul taglio del grafo e che ha il costo minore.
+Per estendere la soluzione corrente tramite la `next` sceglierò l'arco che si trova sul taglio del grafo e che ha il costo minore. ^taglio-grafo
 
 >[!multi-column]
 >

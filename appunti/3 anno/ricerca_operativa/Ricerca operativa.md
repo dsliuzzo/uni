@@ -32,6 +32,7 @@ Un problema decisionale può essere affrontato in 5 fasi:
 5. Validazione del modello
 
 - [[Problemi di flusso]]
+- [[Programmazione lineare intera]]
 # Esame
 ## Scritto
 Durata: 2 ore
