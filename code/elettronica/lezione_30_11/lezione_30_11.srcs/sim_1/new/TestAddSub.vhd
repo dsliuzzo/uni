@@ -22,7 +22,7 @@ signal C: std_logic;
 signal A,B: std_logic_vector(n-1 downto 0);
 signal Ris: std_logic_vector(n downto 0);
 
-constant T: time := 10 ns;
+constant T: time := 5 ns;
 
 begin
 myCirc: AddSub port map(clk, C, A, B, Ris);

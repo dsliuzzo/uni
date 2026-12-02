@@ -1,0 +1,1043 @@
+(DELAYFILE 
+(SDFVERSION "3.0" )
+(DESIGN "AddSub")
+(DATE "Wed Dec  2 12:39:11 2026")
+(VENDOR "XILINX")
+(PROGRAM "Vivado")
+(VERSION "2026.1")
+(DIVIDER /)
+(TIMESCALE 1ps)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE A_IBUF\[0\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (687.0:818.1:818.1) (687.0:818.1:818.1))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE A_IBUF\[1\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (684.5:815.6:815.6) (684.5:815.6:815.6))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE A_IBUF\[2\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (706.0:837.3:837.3) (706.0:837.3:837.3))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE A_IBUF\[3\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (702.7:834.0:834.0) (702.7:834.0:834.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE A_IBUF\[4\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (734.9:866.5:866.5) (734.9:866.5:866.5))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE A_IBUF\[5\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (735.7:867.3:867.3) (735.7:867.3:867.3))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE A_IBUF\[6\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (727.7:859.2:859.2) (727.7:859.2:859.2))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE A_IBUF\[7\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (723.0:854.4:854.4) (723.0:854.4:854.4))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE B_IBUF\[0\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (741.7:873.3:873.3) (741.7:873.3:873.3))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE B_IBUF\[1\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (741.0:872.7:872.7) (741.0:872.7:872.7))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE B_IBUF\[2\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (669.6:800.5:800.5) (669.6:800.5:800.5))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE B_IBUF\[3\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (687.1:818.2:818.2) (687.1:818.2:818.2))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE B_IBUF\[4\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (679.8:810.8:810.8) (679.8:810.8:810.8))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE B_IBUF\[5\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (673.6:804.5:804.5) (673.6:804.5:804.5))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE B_IBUF\[6\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (691.8:823.0:823.0) (691.8:823.0:823.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE B_IBUF\[7\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (702.3:833.5:833.5) (702.3:833.5:833.5))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE C_IBUF_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (693.8:825.0:825.0) (693.8:825.0:825.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RA_reg\[0\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (195.0:243.0:243.0) (195.0:243.0:243.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-65.0:-53.0:-53.0) (176.0:176.0:176.0))
+      (SETUPHOLD (negedge D) (posedge C) (-65.0:-53.0:-53.0) (176.0:176.0:176.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (PERIOD (posedge C) (870.0:1000.0:1000.0))
+      (WIDTH (negedge C) (435.0:500.0:500.0))
+      (WIDTH (posedge C) (435.0:500.0:500.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RA_reg\[1\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (208.0:259.0:259.0) (208.0:259.0:259.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (posedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (negedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (posedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+      (SETUPHOLD (negedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RA_reg\[2\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (208.0:259.0:259.0) (208.0:259.0:259.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (posedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (negedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (posedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+      (SETUPHOLD (negedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RA_reg\[3\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (208.0:259.0:259.0) (208.0:259.0:259.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (posedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (negedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (posedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+      (SETUPHOLD (negedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RA_reg\[4\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RA_reg\[5\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RA_reg\[6\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RA_reg\[7\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RB_reg\[0\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (208.0:259.0:259.0) (208.0:259.0:259.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (posedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (negedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (posedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+      (SETUPHOLD (negedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RB_reg\[1\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RB_reg\[2\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (208.0:259.0:259.0) (208.0:259.0:259.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (posedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (negedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (posedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+      (SETUPHOLD (negedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RB_reg\[3\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (208.0:259.0:259.0) (208.0:259.0:259.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (posedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (negedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (posedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+      (SETUPHOLD (negedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RB_reg\[4\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (195.0:243.0:243.0) (195.0:243.0:243.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-65.0:-53.0:-53.0) (176.0:176.0:176.0))
+      (SETUPHOLD (negedge D) (posedge C) (-65.0:-53.0:-53.0) (176.0:176.0:176.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (PERIOD (posedge C) (870.0:1000.0:1000.0))
+      (WIDTH (negedge C) (435.0:500.0:500.0))
+      (WIDTH (posedge C) (435.0:500.0:500.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RB_reg\[5\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (195.0:243.0:243.0) (195.0:243.0:243.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-65.0:-53.0:-53.0) (176.0:176.0:176.0))
+      (SETUPHOLD (negedge D) (posedge C) (-65.0:-53.0:-53.0) (176.0:176.0:176.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (PERIOD (posedge C) (870.0:1000.0:1000.0))
+      (WIDTH (negedge C) (435.0:500.0:500.0))
+      (WIDTH (posedge C) (435.0:500.0:500.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RB_reg\[6\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (195.0:243.0:243.0) (195.0:243.0:243.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-65.0:-53.0:-53.0) (176.0:176.0:176.0))
+      (SETUPHOLD (negedge D) (posedge C) (-65.0:-53.0:-53.0) (176.0:176.0:176.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (PERIOD (posedge C) (870.0:1000.0:1000.0))
+      (WIDTH (negedge C) (435.0:500.0:500.0))
+      (WIDTH (posedge C) (435.0:500.0:500.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RB_reg\[7\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE RC_reg)
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (208.0:259.0:259.0) (208.0:259.0:259.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (posedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (negedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (posedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+      (SETUPHOLD (negedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+    )
+)
+(CELL 
+  (CELLTYPE "LUT2")
+  (INSTANCE Ris\[0\]_i_1)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT5")
+  (INSTANCE Ris\[1\]_i_1)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I4 O (91.0:113.0:113.0) (91.0:113.0:113.0))
+      (IOPATH I3 O (90.0:112.0:112.0) (90.0:112.0:112.0))
+      (IOPATH I2 O (82.0:102.0:102.0) (82.0:102.0:102.0))
+      (IOPATH I1 O (80.0:100.0:100.0) (80.0:100.0:100.0))
+      (IOPATH I0 O (80.0:100.0:100.0) (80.0:100.0:100.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT4")
+  (INSTANCE Ris\[2\]_i_1)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT6")
+  (INSTANCE Ris\[3\]_i_1)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I5 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I4 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT5")
+  (INSTANCE Ris\[3\]_i_2)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I4 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT4")
+  (INSTANCE Ris\[4\]_i_1)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT6")
+  (INSTANCE Ris\[5\]_i_1)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I5 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I4 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT6")
+  (INSTANCE Ris\[5\]_i_2)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I5 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I4 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT4")
+  (INSTANCE Ris\[6\]_i_1)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT6")
+  (INSTANCE Ris\[7\]_i_1)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I5 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I4 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT6")
+  (INSTANCE Ris\[8\]_i_1)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I5 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I4 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "LUT6")
+  (INSTANCE Ris\[8\]_i_2)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I5 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I4 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I3 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I2 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I1 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+      (IOPATH I0 O (78.0:97.0:97.0) (78.0:97.0:97.0))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "OBUF")
+  (INSTANCE Ris_OBUF\[0\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (2103.6:2263.7:2263.7) (2103.6:2263.7:2263.7))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "OBUF")
+  (INSTANCE Ris_OBUF\[1\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (2087.2:2247.1:2247.1) (2087.2:2247.1:2247.1))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "OBUF")
+  (INSTANCE Ris_OBUF\[2\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (2088.9:2248.8:2248.8) (2088.9:2248.8:2248.8))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "OBUF")
+  (INSTANCE Ris_OBUF\[3\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (2081.9:2241.7:2241.7) (2081.9:2241.7:2241.7))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "OBUF")
+  (INSTANCE Ris_OBUF\[4\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (2087.0:2246.9:2246.9) (2087.0:2246.9:2246.9))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "OBUF")
+  (INSTANCE Ris_OBUF\[5\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (2084.2:2244.1:2244.1) (2084.2:2244.1:2244.1))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "OBUF")
+  (INSTANCE Ris_OBUF\[6\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (2085.4:2245.3:2245.3) (2085.4:2245.3:2245.3))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "OBUF")
+  (INSTANCE Ris_OBUF\[7\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (2101.0:2261.1:2261.1) (2101.0:2261.1:2261.1))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "OBUF")
+  (INSTANCE Ris_OBUF\[8\]_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (2085.3:2245.2:2245.2) (2085.3:2245.2:2245.2))
+    )
+  )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE Ris_reg\[0\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE Ris_reg\[1\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE Ris_reg\[2\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (208.0:259.0:259.0) (208.0:259.0:259.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (posedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (negedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (posedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+      (SETUPHOLD (negedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE Ris_reg\[3\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (208.0:259.0:259.0) (208.0:259.0:259.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-10.0:-10.0:-10.0))
+      (SETUPHOLD (posedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (negedge D) (posedge C) (-54.0:-44.0:-44.0) (177.0:177.0:177.0))
+      (SETUPHOLD (posedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+      (SETUPHOLD (negedge R) (posedge C) (250.0:311.0:311.0) (-48.0:-48.0:-48.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE Ris_reg\[4\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE Ris_reg\[5\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE Ris_reg\[6\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE Ris_reg\[7\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "FDRE")
+  (INSTANCE Ris_reg\[8\])
+  (DELAY 
+    (ABSOLUTE 
+      (IOPATH C Q (220.0:275.0:275.0) (220.0:275.0:275.0))
+    )
+  )
+    (TIMINGCHECK
+      (SETUPHOLD (posedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (negedge CE) (posedge C) (63.0:78.0:78.0) (-9.0:-9.0:-9.0))
+      (SETUPHOLD (posedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (negedge D) (posedge C) (-67.0:-55.0:-55.0) (190.0:190.0:190.0))
+      (SETUPHOLD (posedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+      (SETUPHOLD (negedge R) (posedge C) (317.0:395.0:395.0) (-33.0:-33.0:-33.0))
+    )
+)
+(CELL 
+  (CELLTYPE "BUFG")
+  (INSTANCE clk_IBUF_BUFG_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (72.0:79.0:79.0) (72.0:79.0:79.0))
+    )
+  )
+    (TIMINGCHECK
+      (PERIOD (posedge I) (1592.4:1592.4:1592.4))
+      (PERIOD (negedge I) (1592.4:1592.4:1592.4))
+    )
+)
+(CELL 
+  (CELLTYPE "IBUF")
+  (INSTANCE clk_IBUF_inst)
+  (DELAY 
+    (PATHPULSE (50.0))
+    (ABSOLUTE 
+      (IOPATH I O (690.1:821.2:821.2) (690.1:821.2:821.2))
+    )
+  )
+)
+(CELL 
+    (CELLTYPE "AddSub")
+    (INSTANCE )
+    (DELAY
+      (ABSOLUTE
+      (INTERCONNECT A_IBUF\[0\]_inst/O RA_reg\[0\]/D (922.8:1095.8:1095.8) (922.8:1095.8:1095.8))
+      (INTERCONNECT A_IBUF\[1\]_inst/O RA_reg\[1\]/D (914.8:1092.8:1092.8) (914.8:1092.8:1092.8))
+      (INTERCONNECT A_IBUF\[2\]_inst/O RA_reg\[2\]/D (786.5:939.5:939.5) (786.5:939.5:939.5))
+      (INTERCONNECT A_IBUF\[3\]_inst/O RA_reg\[3\]/D (821.0:978.0:978.0) (821.0:978.0:978.0))
+      (INTERCONNECT A_IBUF\[4\]_inst/O RA_reg\[4\]/D (798.2:949.2:949.2) (798.2:949.2:949.2))
+      (INTERCONNECT A_IBUF\[5\]_inst/O RA_reg\[5\]/D (816.3:970.3:970.3) (816.3:970.3:970.3))
+      (INTERCONNECT A_IBUF\[6\]_inst/O RA_reg\[6\]/D (803.5:954.5:954.5) (803.5:954.5:954.5))
+      (INTERCONNECT A_IBUF\[7\]_inst/O RA_reg\[7\]/D (779.1:929.1:929.1) (779.1:929.1:929.1))
+      (INTERCONNECT B_IBUF\[0\]_inst/O RB_reg\[0\]/D (798.2:947.2:947.2) (798.2:947.2:947.2))
+      (INTERCONNECT B_IBUF\[1\]_inst/O RB_reg\[1\]/D (937.6:1087.6:1087.6) (937.6:1087.6:1087.6))
+      (INTERCONNECT B_IBUF\[2\]_inst/O RB_reg\[2\]/D (656.0:784.0:784.0) (656.0:784.0:784.0))
+      (INTERCONNECT B_IBUF\[3\]_inst/O RB_reg\[3\]/D (741.8:881.8:881.8) (741.8:881.8:881.8))
+      (INTERCONNECT B_IBUF\[4\]_inst/O RB_reg\[4\]/D (575.4:687.4:687.4) (575.4:687.4:687.4))
+      (INTERCONNECT B_IBUF\[5\]_inst/O RB_reg\[5\]/D (753.0:895.0:895.0) (753.0:895.0:895.0))
+      (INTERCONNECT B_IBUF\[6\]_inst/O RB_reg\[6\]/D (584.4:698.4:698.4) (584.4:698.4:698.4))
+      (INTERCONNECT B_IBUF\[7\]_inst/O RB_reg\[7\]/D (664.4:789.4:789.4) (664.4:789.4:789.4))
+      (INTERCONNECT C_IBUF_inst/O RC_reg/D (749.1:895.1:895.1) (749.1:895.1:895.1))
+      (INTERCONNECT RA_reg\[0\]/Q Ris\[0\]_i_1/I0 (467.2:570.2:570.2) (467.2:570.2:570.2))
+      (INTERCONNECT RA_reg\[0\]/Q Ris\[1\]_i_1/I0 (657.4:803.4:803.4) (657.4:803.4:803.4))
+      (INTERCONNECT RA_reg\[0\]/Q Ris\[3\]_i_2/I2 (657.4:803.4:803.4) (657.4:803.4:803.4))
+      (INTERCONNECT RA_reg\[1\]/Q Ris\[1\]_i_1/I2 (152.0:184.0:184.0) (152.0:184.0:184.0))
+      (INTERCONNECT RA_reg\[1\]/Q Ris\[3\]_i_2/I4 (152.0:184.0:184.0) (152.0:184.0:184.0))
+      (INTERCONNECT RA_reg\[2\]/Q Ris\[3\]_i_1/I0 (660.6:802.6:802.6) (660.6:802.6:802.6))
+      (INTERCONNECT RA_reg\[2\]/Q Ris\[2\]_i_1/I1 (660.6:802.6:802.6) (660.6:802.6:802.6))
+      (INTERCONNECT RA_reg\[2\]/Q Ris\[5\]_i_2/I3 (661.6:803.6:803.6) (661.6:803.6:803.6))
+      (INTERCONNECT RA_reg\[3\]/Q Ris\[3\]_i_1/I3 (376.6:459.6:459.6) (376.6:459.6:459.6))
+      (INTERCONNECT RA_reg\[3\]/Q Ris\[5\]_i_2/I5 (540.3:655.3:655.3) (540.3:655.3:655.3))
+      (INTERCONNECT RA_reg\[4\]/Q Ris\[5\]_i_1/I0 (394.0:479.0:479.0) (394.0:479.0:479.0))
+      (INTERCONNECT RA_reg\[4\]/Q Ris\[4\]_i_1/I1 (392.0:477.0:477.0) (392.0:477.0:477.0))
+      (INTERCONNECT RA_reg\[4\]/Q Ris\[8\]_i_2/I3 (499.0:610.0:610.0) (499.0:610.0:610.0))
+      (INTERCONNECT RA_reg\[5\]/Q Ris\[5\]_i_1/I3 (485.7:594.7:594.7) (485.7:594.7:594.7))
+      (INTERCONNECT RA_reg\[5\]/Q Ris\[8\]_i_2/I5 (177.7:210.7:210.7) (177.7:210.7:210.7))
+      (INTERCONNECT RA_reg\[6\]/Q Ris\[7\]_i_1/I0 (351.2:427.2:427.2) (351.2:427.2:427.2))
+      (INTERCONNECT RA_reg\[6\]/Q Ris\[8\]_i_1/I0 (606.4:738.4:738.4) (606.4:738.4:738.4))
+      (INTERCONNECT RA_reg\[6\]/Q Ris\[6\]_i_1/I1 (602.4:733.4:733.4) (602.4:733.4:733.4))
+      (INTERCONNECT RA_reg\[7\]/Q Ris\[7\]_i_1/I3 (498.3:609.3:609.3) (498.3:609.3:609.3))
+      (INTERCONNECT RA_reg\[7\]/Q Ris\[8\]_i_1/I3 (493.3:603.3:603.3) (493.3:603.3:603.3))
+      (INTERCONNECT RB_reg\[0\]/Q Ris\[0\]_i_1/I1 (492.3:602.3:602.3) (492.3:602.3:602.3))
+      (INTERCONNECT RB_reg\[0\]/Q Ris\[1\]_i_1/I1 (494.3:605.3:605.3) (494.3:605.3:605.3))
+      (INTERCONNECT RB_reg\[0\]/Q Ris\[3\]_i_2/I1 (494.3:605.3:605.3) (494.3:605.3:605.3))
+      (INTERCONNECT RB_reg\[1\]/Q Ris\[3\]_i_2/I3 (294.0:362.0:362.0) (294.0:362.0:362.0))
+      (INTERCONNECT RB_reg\[1\]/Q Ris\[1\]_i_1/I4 (294.0:362.0:362.0) (294.0:362.0:362.0))
+      (INTERCONNECT RB_reg\[2\]/Q Ris\[3\]_i_1/I1 (581.7:708.7:708.7) (581.7:708.7:708.7))
+      (INTERCONNECT RB_reg\[2\]/Q Ris\[5\]_i_2/I1 (330.7:395.7:395.7) (330.7:395.7:395.7))
+      (INTERCONNECT RB_reg\[2\]/Q Ris\[2\]_i_1/I3 (241.2:290.2:290.2) (241.2:290.2:290.2))
+      (INTERCONNECT RB_reg\[3\]/Q Ris\[5\]_i_2/I4 (485.7:593.7:593.7) (485.7:593.7:593.7))
+      (INTERCONNECT RB_reg\[3\]/Q Ris\[3\]_i_1/I5 (331.7:402.7:402.7) (331.7:402.7:402.7))
+      (INTERCONNECT RB_reg\[4\]/Q Ris\[5\]_i_1/I1 (358.2:432.2:432.2) (358.2:432.2:432.2))
+      (INTERCONNECT RB_reg\[4\]/Q Ris\[8\]_i_2/I1 (347.0:425.0:425.0) (347.0:425.0:425.0))
+      (INTERCONNECT RB_reg\[4\]/Q Ris\[4\]_i_1/I3 (598.2:731.2:731.2) (598.2:731.2:731.2))
+      (INTERCONNECT RB_reg\[5\]/Q Ris\[8\]_i_2/I4 (591.4:724.4:724.4) (591.4:724.4:724.4))
+      (INTERCONNECT RB_reg\[5\]/Q Ris\[5\]_i_1/I5 (496.8:610.8:610.8) (496.8:610.8:610.8))
+      (INTERCONNECT RB_reg\[6\]/Q Ris\[7\]_i_1/I1 (505.6:608.6:608.6) (505.6:608.6:608.6))
+      (INTERCONNECT RB_reg\[6\]/Q Ris\[8\]_i_1/I1 (476.0:580.0:580.0) (476.0:580.0:580.0))
+      (INTERCONNECT RB_reg\[6\]/Q Ris\[6\]_i_1/I3 (589.0:721.0:721.0) (589.0:721.0:721.0))
+      (INTERCONNECT RB_reg\[7\]/Q Ris\[7\]_i_1/I5 (471.8:573.8:573.8) (471.8:573.8:573.8))
+      (INTERCONNECT RB_reg\[7\]/Q Ris\[8\]_i_1/I5 (249.6:300.6:300.6) (249.6:300.6:300.6))
+      (INTERCONNECT RC_reg/Q Ris\[3\]_i_2/I0 (279.4:338.4:338.4) (279.4:338.4:338.4))
+      (INTERCONNECT RC_reg/Q Ris\[2\]_i_1/I2 (383.7:453.7:453.7) (383.7:453.7:453.7))
+      (INTERCONNECT RC_reg/Q Ris\[4\]_i_1/I2 (485.2:574.2:574.2) (485.2:574.2:574.2))
+      (INTERCONNECT RC_reg/Q Ris\[5\]_i_2/I2 (356.9:428.9:428.9) (356.9:428.9:428.9))
+      (INTERCONNECT RC_reg/Q Ris\[6\]_i_1/I2 (397.7:471.7:471.7) (397.7:471.7:471.7))
+      (INTERCONNECT RC_reg/Q Ris\[8\]_i_2/I2 (518.9:618.9:618.9) (518.9:618.9:618.9))
+      (INTERCONNECT RC_reg/Q Ris\[1\]_i_1/I3 (279.4:338.4:338.4) (279.4:338.4:338.4))
+      (INTERCONNECT RC_reg/Q Ris\[3\]_i_1/I4 (193.9:225.9:225.9) (193.9:225.9:225.9))
+      (INTERCONNECT RC_reg/Q Ris\[5\]_i_1/I4 (482.2:570.2:570.2) (482.2:570.2:570.2))
+      (INTERCONNECT RC_reg/Q Ris\[7\]_i_1/I4 (535.7:642.7:642.7) (535.7:642.7:642.7))
+      (INTERCONNECT RC_reg/Q Ris\[8\]_i_1/I4 (227.7:258.7:258.7) (227.7:258.7:258.7))
+      (INTERCONNECT Ris\[0\]_i_1/O Ris_reg\[0\]/D (62.0:77.0:77.0) (62.0:77.0:77.0))
+      (INTERCONNECT Ris\[1\]_i_1/O Ris_reg\[1\]/D (503.1:614.1:614.1) (503.1:614.1:614.1))
+      (INTERCONNECT Ris\[2\]_i_1/O Ris_reg\[2\]/D (64.0:80.0:80.0) (64.0:80.0:80.0))
+      (INTERCONNECT Ris\[3\]_i_1/O Ris_reg\[3\]/D (62.0:78.0:78.0) (62.0:78.0:78.0))
+      (INTERCONNECT Ris\[3\]_i_2/O Ris\[2\]_i_1/I0 (376.0:456.0:456.0) (376.0:456.0:456.0))
+      (INTERCONNECT Ris\[3\]_i_2/O Ris\[5\]_i_2/I0 (273.7:323.7:323.7) (273.7:323.7:323.7))
+      (INTERCONNECT Ris\[3\]_i_2/O Ris\[3\]_i_1/I2 (240.0:286.0:286.0) (240.0:286.0:286.0))
+      (INTERCONNECT Ris\[4\]_i_1/O Ris_reg\[4\]/D (64.0:80.0:80.0) (64.0:80.0:80.0))
+      (INTERCONNECT Ris\[5\]_i_1/O Ris_reg\[5\]/D (62.0:77.0:77.0) (62.0:77.0:77.0))
+      (INTERCONNECT Ris\[5\]_i_2/O Ris\[4\]_i_1/I0 (186.0:218.0:218.0) (186.0:218.0:218.0))
+      (INTERCONNECT Ris\[5\]_i_2/O Ris\[8\]_i_2/I0 (249.7:300.7:300.7) (249.7:300.7:300.7))
+      (INTERCONNECT Ris\[5\]_i_2/O Ris\[5\]_i_1/I2 (184.0:215.0:215.0) (184.0:215.0:215.0))
+      (INTERCONNECT Ris\[6\]_i_1/O Ris_reg\[6\]/D (64.0:80.0:80.0) (64.0:80.0:80.0))
+      (INTERCONNECT Ris\[7\]_i_1/O Ris_reg\[7\]/D (62.0:77.0:77.0) (62.0:77.0:77.0))
+      (INTERCONNECT Ris\[8\]_i_1/O Ris_reg\[8\]/D (63.0:79.0:79.0) (63.0:79.0:79.0))
+      (INTERCONNECT Ris\[8\]_i_2/O Ris\[6\]_i_1/I0 (185.2:219.2:219.2) (185.2:219.2:219.2))
+      (INTERCONNECT Ris\[8\]_i_2/O Ris\[7\]_i_1/I2 (183.2:216.2:216.2) (183.2:216.2:216.2))
+      (INTERCONNECT Ris\[8\]_i_2/O Ris\[8\]_i_1/I2 (350.2:425.2:425.2) (350.2:425.2:425.2))
+      (INTERCONNECT Ris_reg\[0\]/Q Ris_OBUF\[0\]_inst/I (1151.9:1227.9:1227.9) (1151.9:1227.9:1227.9))
+      (INTERCONNECT Ris_reg\[1\]/Q Ris_OBUF\[1\]_inst/I (1210.0:1300.0:1300.0) (1210.0:1300.0:1300.0))
+      (INTERCONNECT Ris_reg\[2\]/Q Ris_OBUF\[2\]_inst/I (1259.8:1358.8:1358.8) (1259.8:1358.8:1358.8))
+      (INTERCONNECT Ris_reg\[3\]/Q Ris_OBUF\[3\]_inst/I (1284.7:1385.7:1385.7) (1284.7:1385.7:1385.7))
+      (INTERCONNECT Ris_reg\[4\]/Q Ris_OBUF\[4\]_inst/I (1426.2:1546.2:1546.2) (1426.2:1546.2:1546.2))
+      (INTERCONNECT Ris_reg\[5\]/Q Ris_OBUF\[5\]_inst/I (1316.2:1420.2:1420.2) (1316.2:1420.2:1420.2))
+      (INTERCONNECT Ris_reg\[6\]/Q Ris_OBUF\[6\]_inst/I (1402.5:1522.5:1522.5) (1402.5:1522.5:1522.5))
+      (INTERCONNECT Ris_reg\[7\]/Q Ris_OBUF\[7\]_inst/I (1399.9:1520.9:1520.9) (1399.9:1520.9:1520.9))
+      (INTERCONNECT Ris_reg\[8\]/Q Ris_OBUF\[8\]_inst/I (1532.6:1675.6:1675.6) (1532.6:1675.6:1675.6))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RA_reg\[0\]/C (1287.0:1453.0:1453.0) (1287.0:1453.0:1453.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RA_reg\[1\]/C (1258.0:1416.0:1416.0) (1258.0:1416.0:1416.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RA_reg\[2\]/C (1261.0:1420.0:1420.0) (1261.0:1420.0:1420.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RA_reg\[3\]/C (1260.0:1419.0:1419.0) (1260.0:1419.0:1419.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RA_reg\[4\]/C (1289.0:1456.0:1456.0) (1289.0:1456.0:1456.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RA_reg\[5\]/C (1289.0:1456.0:1456.0) (1289.0:1456.0:1456.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RA_reg\[6\]/C (1289.0:1456.0:1456.0) (1289.0:1456.0:1456.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RA_reg\[7\]/C (1289.0:1456.0:1456.0) (1289.0:1456.0:1456.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RB_reg\[0\]/C (1260.0:1419.0:1419.0) (1260.0:1419.0:1419.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RB_reg\[1\]/C (1286.0:1452.0:1452.0) (1286.0:1452.0:1452.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RB_reg\[2\]/C (1261.0:1420.0:1420.0) (1261.0:1420.0:1420.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RB_reg\[3\]/C (1260.0:1419.0:1419.0) (1260.0:1419.0:1419.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RB_reg\[4\]/C (1288.0:1455.0:1455.0) (1288.0:1455.0:1455.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RB_reg\[5\]/C (1288.0:1455.0:1455.0) (1288.0:1455.0:1455.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RB_reg\[6\]/C (1286.0:1452.0:1452.0) (1286.0:1452.0:1452.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RB_reg\[7\]/C (1286.0:1452.0:1452.0) (1286.0:1452.0:1452.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O RC_reg/C (1258.0:1416.0:1416.0) (1258.0:1416.0:1416.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O Ris_reg\[0\]/C (1286.0:1452.0:1452.0) (1286.0:1452.0:1452.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O Ris_reg\[1\]/C (1285.0:1450.0:1450.0) (1285.0:1450.0:1450.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O Ris_reg\[2\]/C (1259.0:1417.0:1417.0) (1259.0:1417.0:1417.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O Ris_reg\[3\]/C (1259.0:1417.0:1417.0) (1259.0:1417.0:1417.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O Ris_reg\[4\]/C (1288.0:1455.0:1455.0) (1288.0:1455.0:1455.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O Ris_reg\[5\]/C (1288.0:1455.0:1455.0) (1288.0:1455.0:1455.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O Ris_reg\[6\]/C (1287.0:1453.0:1453.0) (1287.0:1453.0:1453.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O Ris_reg\[7\]/C (1287.0:1453.0:1453.0) (1287.0:1453.0:1453.0))
+      (INTERCONNECT clk_IBUF_BUFG_inst/O Ris_reg\[8\]/C (1287.0:1453.0:1453.0) (1287.0:1453.0:1453.0))
+      (INTERCONNECT clk_IBUF_inst/O clk_IBUF_BUFG_inst/I (1408.7:1559.0:1559.0) (1408.7:1559.0:1559.0))
+)

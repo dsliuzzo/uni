@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenRun Id="impl_1" LaunchPart="xc7z010clg225-3" LaunchTime="1796208771">
+  <File Type="POSTROUTE-PHYSOPT-RQS-RPT" Name="postroute_physopt_report_qor_suggestions_0.rpt"/>
+  <File Type="ROUTE-RQS-RPT" Name="route_report_qor_suggestions_0.rpt"/>
+  <File Type="POSTROUTE-PHYSOPT-RQS" Name="AddSub_postroute_physopted.rqs"/>
+  <File Type="ROUTE-RQS" Name="AddSub_routed.rqs"/>
+  <File Type="WBT-USG" Name="usage_statistics_webtalk.html"/>
+  <File Type="RDI-RDI" Name="AddSub.vdi"/>
+  <File Type="BG-DRC" Name="AddSub.drc"/>
+  <File Type="BG-BGN" Name="AddSub.bgn"/>
+  <File Type="BITSTR-SYSDEF" Name="AddSub.sysdef"/>
+  <File Type="BITSTR-LTX" Name="debug_nets.ltx"/>
+  <File Type="BITSTR-LTX" Name="AddSub.ltx"/>
+  <File Type="PL-LTX-FILE" Name="AddSub_pld.ltx"/>
+  <File Type="BOOT-LTX-FILE" Name="AddSub_boot.ltx"/>
+  <File Type="LTX-FILE" Name="AddSub.ltx"/>
+  <File Type="PL-BIF-FILE" Name="AddSub_pld.bif"/>
+  <File Type="BOOT-BIF-FILE" Name="AddSub_boot.bif"/>
+  <File Type="BIF-FILE" Name="AddSub.bif"/>
+  <File Type="MMI-FILE" Name="AddSub.mmi"/>
+  <File Type="RBD_FILE" Name="AddSub.rbd"/>
+  <File Type="PA-TCL" Name="AddSub.tcl"/>
+  <File Type="POSTROUTE-PHYSOPT-TIMING-PB" Name="AddSub_timing_summary_postroute_physopted.pb"/>
+  <File Type="REPORTS-TCL" Name="AddSub_reports.tcl"/>
+  <File Type="POSTROUTE-PHYSOPT-TIMING-RPX" Name="AddSub_timing_summary_postroute_physopted.rpx"/>
+  <File Type="INIT-TIMING" Name="AddSub_timing_summary_init.rpt"/>
+  <File Type="OPT-DCP" Name="AddSub_opt.dcp"/>
+  <File Type="OPT-DRC" Name="AddSub_drc_opted.rpt"/>
+  <File Type="MARKER-RNPI-FILE" Name="AddSub_markers.rnpi"/>
+  <File Type="OPT-UTIL" Name="AddSub_utilization_opted.rpt"/>
+  <File Type="BITSTR-NKY" Name="AddSub.nky"/>
+  <File Type="OPT-UTIL-PB" Name="AddSub_utilization_opted.pb"/>
+  <File Type="BITSTR-MMI" Name="AddSub.mmi"/>
+  <File Type="OPT-METHODOLOGY-DRC" Name="AddSub_methodology_drc_opted.rpt"/>
+  <File Type="OPT-HWDEF" Name="AddSub.hwdef"/>
+  <File Type="BOOT_RNPI_FILE" Name="AddSub_boot.rnpi"/>
+  <File Type="OPT-TIMING" Name="AddSub_timing_summary_opted.rpt"/>
+  <File Type="OPT-RQA-PB" Name="AddSub_rqa_opted.pb"/>
+  <File Type="PWROPT-DCP" Name="AddSub_pwropt.dcp"/>
+  <File Type="PWROPT-DRC" Name="AddSub_drc_pwropted.rpt"/>
+  <File Type="PWROPT-TIMING" Name="AddSub_timing_summary_pwropted.rpt"/>
+  <File Type="PLACE-DCP" Name="AddSub_placed.dcp"/>
+  <File Type="PLACE-IO" Name="AddSub_io_placed.rpt"/>
+  <File Type="PL_RNPI_FILE" Name="AddSub_pld.rnpi"/>
+  <File Type="PLACE-CLK" Name="AddSub_clock_utilization_placed.rpt"/>
+  <File Type="BOOT_MARKER_RNPI_FILE" Name="AddSub_boot_markers.rnpi"/>
+  <File Type="PLACE-UTIL" Name="AddSub_utilization_placed.rpt"/>
+  <File Type="PL_MARKER_RNPI_FILE" Name="AddSub_pld_markers.rnpi"/>
+  <File Type="PLACE-UTIL-PB" Name="AddSub_utilization_placed.pb"/>
+  <File Type="PL_MASK_RNPI_FILE" Name="AddSub_pld_mask.rnpi"/>
+  <File Type="PLACE-CTRL" Name="AddSub_control_sets_placed.rpt"/>
+  <File Type="PL_SHUTDOWN_RNPI_FILE" Name="AddSub_pld_shutdown.rnpi"/>
+  <File Type="PLACE-SIMILARITY" Name="AddSub_incremental_reuse_placed.rpt"/>
+  <File Type="PL_UNMASK_RNPI_FILE" Name="AddSub_pld_unmask.rnpi"/>
+  <File Type="PLACE-PRE-SIMILARITY" Name="AddSub_incremental_reuse_pre_placed.rpt"/>
+  <File Type="PL-CLEAR-RCDO-FILE" Name="AddSub_pld_clear.rcdo"/>
+  <File Type="PLACE-TIMING" Name="AddSub_timing_summary_placed.rpt"/>
+  <File Type="PLACE-RQA-PB" Name="AddSub_rqa_placed.pb"/>
+  <File Type="POSTPLACE-PWROPT-DCP" Name="AddSub_postplace_pwropt.dcp"/>
+  <File Type="POSTPLACE-PWROPT-TIMING" Name="AddSub_timing_summary_postplace_pwropted.rpt"/>
+  <File Type="PHYSOPT-DCP" Name="AddSub_physopt.dcp"/>
+  <File Type="PHYSOPT-DRC" Name="AddSub_drc_physopted.rpt"/>
+  <File Type="PHYSOPT-TIMING" Name="AddSub_timing_summary_physopted.rpt"/>
+  <File Type="ROUTE-ERROR-DCP" Name="AddSub_routed_error.dcp"/>
+  <File Type="ROUTE-DCP" Name="AddSub_routed.dcp"/>
+  <File Type="ROUTE-BLACKBOX-DCP" Name="AddSub_routed_bb.dcp"/>
+  <File Type="ROUTE-UTIL" Name="AddSub_utilization_routed.rpt"/>
+  <File Type="BITSTR-RBT" Name="AddSub.rbt"/>
+  <File Type="ROUTE-UTIL-PB" Name="AddSub_utilization_routed.pb"/>
+  <File Type="BITSTR-BMM" Name="AddSub_bd.bmm"/>
+  <File Type="ROUTE-DRC" Name="AddSub_drc_routed.rpt"/>
+  <File Type="PL_MARKER_RCDO_FILE" Name="AddSub_pld_markers.rcdo"/>
+  <File Type="ROUTE-DRC-PB" Name="AddSub_drc_routed.pb"/>
+  <File Type="PL_MASK_RCDO_FILE" Name="AddSub_pld_mask.rcdo"/>
+  <File Type="ROUTE-DRC-RPX" Name="AddSub_drc_routed.rpx"/>
+  <File Type="ROUTE-METHODOLOGY-DRC" Name="AddSub_methodology_drc_routed.rpt"/>
+  <File Type="ROUTE-METHODOLOGY-DRC-RPX" Name="AddSub_methodology_drc_routed.rpx"/>
+  <File Type="ROUTE-METHODOLOGY-DRC-PB" Name="AddSub_methodology_drc_routed.pb"/>
+  <File Type="ROUTE-PWR" Name="AddSub_power_routed.rpt"/>
+  <File Type="PL_UNMASK_MARKER_RCDO_FILE" Name="AddSub_pld_unmask_markers.rcdo"/>
+  <File Type="ROUTE-PWR-SUM" Name="AddSub_power_summary_routed.pb"/>
+  <File Type="PL_UNMASK_RCDO_FILE" Name="AddSub_pld_unmask.rcdo"/>
+  <File Type="ROUTE-PWR-RPX" Name="AddSub_power_routed.rpx"/>
+  <File Type="NOC_TRAFFIC_SPEC_FILE" Name="AddSub.nts"/>
+  <File Type="ROUTE-STATUS" Name="AddSub_route_status.rpt"/>
+  <File Type="NOC_SOLUTION_FILE" Name="AddSub.ncr"/>
+  <File Type="ROUTE-STATUS-PB" Name="AddSub_route_status.pb"/>
+  <File Type="ROUTE-TIMINGSUMMARY" Name="AddSub_timing_summary_routed.rpt"/>
+  <File Type="ROUTE-TIMING-PB" Name="AddSub_timing_summary_routed.pb"/>
+  <File Type="ROUTE-TIMING-RPX" Name="AddSub_timing_summary_routed.rpx"/>
+  <File Type="ROUTE-SIMILARITY" Name="AddSub_incremental_reuse_routed.rpt"/>
+  <File Type="ROUTE-CLK" Name="AddSub_clock_utilization_routed.rpt"/>
+  <File Type="ROUTE-BUS-SKEW" Name="AddSub_bus_skew_routed.rpt"/>
+  <File Type="ROUTE-BUS-SKEW-PB" Name="AddSub_bus_skew_routed.pb"/>
+  <File Type="ROUTE-BUS-SKEW-RPX" Name="AddSub_bus_skew_routed.rpx"/>
+  <File Type="ROUTE-RQS-PB" Name="AddSub_rqs_routed.pb"/>
+  <File Type="POSTROUTE-PHYSOPT-DCP" Name="AddSub_postroute_physopt.dcp"/>
+  <File Type="POSTROUTE-PHYSOPT-BLACKBOX-DCP" Name="AddSub_postroute_physopt_bb.dcp"/>
+  <File Type="POSTROUTE-PHYSOPT-TIMING" Name="AddSub_timing_summary_postroute_physopted.rpt"/>
+  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW" Name="AddSub_bus_skew_postroute_physopted.rpt"/>
+  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW-PB" Name="AddSub_bus_skew_postroute_physopted.pb"/>
+  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW-RPX" Name="AddSub_bus_skew_postroute_physopted.rpx"/>
+  <File Type="BG-BIT" Name="AddSub.bit"/>
+  <File Type="BG-XML" Name="AddSub.xml"/>
+  <File Type="BG-WRITE-BITSTREAM-XML" Name="write_bitstream.xml"/>
+  <File Type="BG-BIN" Name="AddSub.bin"/>
+  <File Type="BITSTR-MSK" Name="AddSub.msk"/>
+  <File Type="PDI-FILE" Name="AddSub.pdi"/>
+  <File Type="BOOT-PDI-FILE" Name="AddSub_boot.pdi"/>
+  <File Type="PL-PDI-FILE" Name="AddSub_pld.pdi"/>
+  <File Type="RCFI_FILE" Name="AddSub.rcfi"/>
+  <File Type="CFI_FILE" Name="AddSub.cfi"/>
+  <File Type="RNPI_FILE" Name="AddSub.rnpi"/>
+  <File Type="RCDO-FILE" Name="AddSub.rcdo"/>
+  <File Type="MARKER-RCDO-FILE" Name="AddSub_markers.rcdo"/>
+  <File Type="PL-RCDO-FILE" Name="AddSub_pld.rcdo"/>
+  <File Type="NPI_FILE" Name="AddSub.npi"/>
+  <FileSet Name="sources" Type="DesignSrcs" RelSrcDir="$PSRCDIR/sources_1" RelGenDir="$PGENDIR/sources_1">
+    <Filter Type="Srcs"/>
+    <File Path="$PSRCDIR/sources_1/new/AddSub.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <Config>
+      <Option Name="DesignMode" Val="RTL"/>
+      <Option Name="TopModule" Val="AddSub"/>
+      <Option Name="TopAutoSet" Val="TRUE"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="constrs_in" Type="Constrs" RelSrcDir="$PSRCDIR/constrs_1" RelGenDir="$PGENDIR/constrs_1">
+    <Filter Type="Constrs"/>
+    <File Path="$PSRCDIR/constrs_1/new/myclk.xdc">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+      </FileInfo>
+    </File>
+    <Config>
+      <Option Name="TargetConstrsFile" Val="$PSRCDIR/constrs_1/new/myclk.xdc"/>
+      <Option Name="ConstrsType" Val="XDC"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="utils" Type="Utils" RelSrcDir="$PSRCDIR/utils_1" RelGenDir="$PGENDIR/utils_1">
+    <Filter Type="Utils"/>
+    <Config>
+      <Option Name="TopAutoSet" Val="TRUE"/>
+    </Config>
+  </FileSet>
+  <Strategy Version="1" Minor="2">
+    <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2026"/>
+    <Step Id="init_design"/>
+    <Step Id="opt_design"/>
+    <Step Id="power_opt_design"/>
+    <Step Id="place_design"/>
+    <Step Id="post_place_power_opt_design"/>
+    <Step Id="phys_opt_design"/>
+    <Step Id="route_design"/>
+    <Step Id="post_route_phys_opt_design"/>
+    <Step Id="write_bitstream"/>
+  </Strategy>
+</GenRun>

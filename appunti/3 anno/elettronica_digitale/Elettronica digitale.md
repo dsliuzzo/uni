@@ -51,3 +51,8 @@ Non richiama nessuna porta logica, è solo un collegamento: lo `'0'` c'è già p
 
 - Allo stesso modo $4A$ si ottiene concatenando due zeri: `A & "00"` (10 bit). Claudia scrive `'00'`, ma un vettore di più bit va tra virgolette doppie.
 - Si lavora prima solo sull'aspetto **combinatorio**, senza aggiungere registri. Poi si aggiungono i registri e si fa la sintesi; solo alla fine si calcola la dissipazione di potenza.
+
+Registri su ingressi e uscita
+Global reset
+
+VHDL $\to$ sim logica $\to$ sintesi $\to$ constraint sul clock $\to$ implementazione (ripetizione della sintesi) $\to$ report di utilizzo delle risorse (LUT e FF) - report di timing (WNS) - report power (dissipazione dinamica e statica)

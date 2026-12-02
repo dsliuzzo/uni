@@ -1443,6 +1443,7 @@ Da cui segue
 >Se esiste un cammino aumentante per $f$ su $G$, allora $f$ **non** è soluzione ottima per il problema del massimo flusso su $G$.
 
 ## Algoritmo di Ford-Fulkerson
+![[Problemi di flusso-1796118401052.webp|center|213]]
 >[!important] Schema
 >1. Calcola una distribuzione di flusso ammissibile iniziale $f$ e sia $v$ il valore di flusso corrispondente (per esempio $f = 0$, $v = 0$).
 >2. Cerca un cammino aumentante per $f$ su $G$.
@@ -1678,10 +1679,9 @@ Rete con flusso ammissibile iniziale $v = 6$ (la stessa di [[#Cammini aumentanti
 >$$
 >cioè il valore del flusso presente sul grafo può essere misurato come **flusso netto che attraversa il taglio**.
 
-%%
-Posizionando un taglio in un qualsiasi punto della rete, possiamo misurare il flusso che va da $s$ verso $t$ e sarà sempre lo stesso, qualsiasi sia la posizione del sezionamento: non è altro che la differenza tra la somma dei flussi in avanti e la somma dei flussi all'indietro.
-Il caso banale di questa affermazione è semplicemente la somma dei flussi che esce da $s$
-%%
+Il flusso netto che attraversa il taglio (flusso in avanti meno flusso all'indietro) vale sempre $v$, **qualunque sia la sezione $s-t$ scelta**: il valore non dipende da dove si posiziona il taglio.
+Il caso banale è $W = \{s\}$, in cui il flusso netto coincide con il flusso uscente da $s$.
+Il motivo è la conservazione del flusso: in ogni nodo diverso da $s$ e $t$ entra tanto flusso quanto ne esce, quindi spostando un nodo da $\overline{W}$ a $W$ il flusso netto attraverso il taglio non cambia.
 
 >[!check] Esempio
 >$W = \{s, 1\}$, $\overline{W} = \{2, 3, 4, t\}$. Le etichette sugli archi sono $f_{ij}, u_{ij}$; gli archi del taglio sono $(s,2)$, $(1,4)$ in avanti e $(2,1)$ all'indietro.
@@ -1720,6 +1720,12 @@ Il caso banale di questa affermazione è semplicemente la somma dei flussi che e
 - variabili **libere in segno** associate alle equazioni di continuità: $\lambda_i \quad \forall i \in V$
 - variabili **non negative** associate ai vincoli di capacità: $\gamma_{ij} \geq 0 \quad \forall (i,j) \in E$
 
+Le variabili $\lambda_i$ sono definite sui nodi, le $\gamma_{ij}$ sugli archi. Per scrivere il duale:
+1. per la funzione obiettivo si prende $\min \displaystyle\sum_{(i,j) \in E} u_{ij}\gamma_{ij}$;
+2. per i vincoli si prendono le colonne di $A$ (trasponendo): la colonna dell'arco $(i,j)$ dà $\lambda_i - \lambda_j$, a cui si somma $\gamma_{ij}$ perché nel vincolo $f \leq u$ la variabile $f_{ij}$ ha coefficiente $1$. Si ottiene $\lambda_i - \lambda_j + \gamma_{ij} \geq 0$, un vincolo per ogni variabile $f_{ij} \geq 0$;
+3. poi si considera la colonna di $v$, dove compare il $+1$ in corrispondenza di $t$ (e $-1$ in $s$): $\lambda_t - \lambda_s$, che uguaglia il coefficiente di $v$ nella funzione obiettivo, quindi $\lambda_t - \lambda_s = 1$;
+4. infine $\gamma_{ij} \geq 0$.
+
 >[!important] Duale simmetrico del problema di massimo flusso
 >$$
 >D(MFP) \begin{cases}
@@ -1747,7 +1753,9 @@ $$
 \qquad
 \gamma_{ij} = \begin{cases} 1 & \forall (i,j) : i \in W, j \in \overline{W} \\ 0 & \text{altrimenti} \end{cases}
 $$
-![[Problemi di flusso-1796115206408.webp|center|441]]
+![[Problemi di flusso-sezione-duale.svg|center|441]]
+Alle variabili $\lambda$ si attribuisce ai nodi l'appartenenza alla partizione; alle variabili $\gamma$ si attribuisce all'arco la posizione rispetto al taglio.
+
 Infatti:
 $$
 \lambda_i - \lambda_j + \gamma_{ij} = \begin{cases}
@@ -1763,6 +1771,15 @@ u^\top \gamma = \sum_{i \in W, j \in \overline{W}} u_{ij} = C(W, \overline{W})
 $$
 Quindi, data una qualsiasi sezione $s-t$, le variabili $\lambda$ e $\gamma$ così definite soddisfano tutti i vincoli del duale: $\lambda_i - \lambda_j + \gamma_{ij} \geq 0$ per ogni arco, $\gamma_{ij} \geq 0$ e $\lambda_t - \lambda_s = 1$ (perché $s \in W$ e $t \in \overline{W}$). Sono dunque una soluzione ammissibile del duale, il cui valore è la capacità della sezione.
 
+Il problema del massimo flusso ammette sempre ottimo finito, quindi per la [[Problemi di ottimizzazione#^dualita-forte|dualità forte]] anche $D(MFP)$ ammette ottimo finito e i due valori coincidono:
+$$
+v^* = u^\top \gamma^*
+$$
+Per una sezione qualsiasi vale $u^\top \gamma = C(W, \overline{W})$, mentre per la sezione $(W^*, \overline{W}^*)$ data dal teorema di Ford-Fulkerson:
+$$
+u^\top \gamma = C(W^*, \overline{W}^*) = v^*
+$$
+cioè la soluzione duale associata a $(W^*, \overline{W}^*)$ è ottima.
 
 >[!question] Osservazione
 >Il problema $D(MFP)$ è il problema di determinare la sezione $s-t$ di capacità minima?
@@ -1794,18 +1811,6 @@ f_{ij} < u_{ij} \ \Rightarrow \ \gamma_{ij} = 0
 \qquad
 \gamma_{ij} > 0 \ \Rightarrow \ f_{ij} = u_{ij}
 $$
-%%
-riprendi commenti da cla che non ce la faccio più
-%%
-%%
-Posso per dualità dire che se il primale ammette ottimo finito (e in questo caso lo ammette sicuramente) il duale ammette ottimo finito e i valori coincidono:
-$$
-v^* = u^\top \gamma^*
-$$
-$$
-u^\top \gamma = C(W, \overline{W})
-$$
-$$
-u^\top \gamma = C(W^*, \overline{W}^*) = v^*
-$$
-%%
+Le due relazioni del primo gruppo sono una il duale dell'altra. Se $f_{ij} > 0$, la quantità $\lambda_i - \lambda_j + \gamma_{ij}$ non può essere diversa da $0$, cioè non può valere $1$, valore che assume solo per $i \in \overline{W}$, $j \in W$: se il flusso è positivo, quindi, l'arco non può essere percorso all'indietro rispetto al taglio, e gli archi all'indietro sono scarichi.
+
+Per il secondo gruppo: se $f_{ij} < u_{ij}$ (arco non saturo) allora $\gamma_{ij} = 0$, cioè l'arco non è in avanti nel taglio; se $\gamma_{ij} > 0$ l'arco è in avanti nel taglio e deve essere saturo.

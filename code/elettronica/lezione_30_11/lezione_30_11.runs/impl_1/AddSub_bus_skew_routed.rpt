@@ -1,0 +1,16 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Wed Dec  2 11:54:01 2026
+| Host         : VivobookDavide running 64-bit CachyOS
+| Command      : report_bus_skew -warn_on_violation -file AddSub_bus_skew_routed.rpt -pb AddSub_bus_skew_routed.pb -rpx AddSub_bus_skew_routed.rpx
+| Design       : AddSub
+| Device       : 7z010-clg225
+| Speed File   : -3  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------------
+
+Bus Skew Report
+
+No bus skew constraints
+

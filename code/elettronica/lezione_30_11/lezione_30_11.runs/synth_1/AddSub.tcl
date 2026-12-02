@@ -81,6 +81,9 @@ OPTRACE "Adding files" END { }
 foreach dcp [get_files -quiet -all -filter file_type=="Design\ Checkpoint"] {
   set_property used_in_implementation false $dcp
 }
+read_xdc /home/dsliuzzo/Documents/uni/code/elettronica/lezione_30_11/lezione_30_11.srcs/constrs_1/new/myclk.xdc
+set_property used_in_implementation false [get_files /home/dsliuzzo/Documents/uni/code/elettronica/lezione_30_11/lezione_30_11.srcs/constrs_1/new/myclk.xdc]
+
 set_param ips.enableIPCacheLiteLoad 1
 close [open __synthesis_is_running__ w]
 
