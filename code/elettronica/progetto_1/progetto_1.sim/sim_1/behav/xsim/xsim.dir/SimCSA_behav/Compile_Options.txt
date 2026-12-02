@@ -1,0 +1,1 @@
+--incr --debug "typical" --relax --mt "8" -L "xil_defaultlib" -L "secureip" --snapshot "SimCSA_behav" "xil_defaultlib.SimCSA" -log "elaborate.log" 

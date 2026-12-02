@@ -1,0 +1,12 @@
+create_clock -period 6.000 -name clock -waveform {0.000 3.000} [get_nets clk]
+
+set_property LOAD 5 [get_ports {S[0]}]
+set_property LOAD 5 [get_ports {S[1]}]
+set_property LOAD 5 [get_ports {S[2]}]
+set_property LOAD 5 [get_ports {S[3]}]
+set_property LOAD 5 [get_ports {S[4]}]
+set_property LOAD 5 [get_ports {S[5]}]
+set_property LOAD 5 [get_ports {S[6]}]
+set_property LOAD 5 [get_ports {S[7]}]
+set_property LOAD 5 [get_ports {S[8]}]
+set_property LOAD 5 [get_ports {S[9]}]

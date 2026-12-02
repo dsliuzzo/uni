@@ -1,0 +1,7 @@
+Running: xsim.dir/CSA_behav/xsimk -simmode gui -wdb CSA_behav.wdb -simrunnum 0 -socket 51293
+Design successfully loaded
+Design Loading Memory Usage: 206492 KB (Peak: 207532 KB)
+Design Loading CPU Usage: 1440 ms
+Simulation completed
+Simulation Memory Usage: 353764 KB (Peak: 419300 KB)
+Simulation CPU Usage: 1460 ms

@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# Vivado v2026.1 (64-bit)
+# SW Build 6511674 on Tue Jun 16 11:01:26 MDT 2026
+# IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
+# SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
+# Start of session at: Fri Oct 16 12:40:04 2026
+# Process ID         : 11387
+# Current directory  : /home/dsliuzzo/Documents/uni/code/elettronica/progetto_1/progetto_1.runs/synth_1
+# Command line       : vivado -log CSA.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source CSA.tcl
+# Log file           : /home/dsliuzzo/Documents/uni/code/elettronica/progetto_1/progetto_1.runs/synth_1/CSA.vds
+# Journal file       : /home/dsliuzzo/Documents/uni/code/elettronica/progetto_1/progetto_1.runs/synth_1/vivado.jou
+# Running On         : VivobookDavide
+# Platform           : cachyos
+# Operating System   : CachyOS
+# Processor Detail   : Intel(R) Core(TM) Ultra 7 155H
+# CPU Frequency      : 2000.000 MHz
+# CPU Physical cores : 16
+# CPU Logical cores  : 22
+# Host memory        : 16086 MB
+# Swap memory        : 24676 MB
+# Total Virtual      : 40762 MB
+# Available Virtual  : 33393 MB
+#-----------------------------------------------------------
+source CSA.tcl -notrace

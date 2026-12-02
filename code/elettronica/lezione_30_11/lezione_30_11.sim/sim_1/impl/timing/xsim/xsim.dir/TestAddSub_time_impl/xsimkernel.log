@@ -2,3 +2,6 @@ Running: xsim.dir/TestAddSub_time_impl/xsimk -simmode gui -wdb TestAddSub_time_i
 Design successfully loaded
 Design Loading Memory Usage: 207292 KB (Peak: 208388 KB)
 Design Loading CPU Usage: 1390 ms
+Simulation completed
+Simulation Memory Usage: 353852 KB (Peak: 419388 KB)
+Simulation CPU Usage: 1500 ms

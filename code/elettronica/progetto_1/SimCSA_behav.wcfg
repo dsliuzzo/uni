@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="SimCSA_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="SimCSA" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000000000 ms"></ZoomStartTime>
+      <ZoomEndTime time="13.111200001 ms"></ZoomEndTime>
+      <Cursor1Time time="13.111200000 ms"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="334"></NameColumnWidth>
+      <ValueColumnWidth column_width="160"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="7" />
+   <wvobject type="array" fp_name="/SimCSA/A">
+      <obj_property name="ElementShortName">A[15:0]</obj_property>
+      <obj_property name="ObjectShortName">A[15:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/SimCSA/B">
+      <obj_property name="ElementShortName">B[15:0]</obj_property>
+      <obj_property name="ObjectShortName">B[15:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/SimCSA/Cin">
+      <obj_property name="ElementShortName">Cin</obj_property>
+      <obj_property name="ObjectShortName">Cin</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/SimCSA/S">
+      <obj_property name="ElementShortName">S[16:0]</obj_property>
+      <obj_property name="ObjectShortName">S[16:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject type="other" fp_name="/SimCSA/sommaAttesa">
+      <obj_property name="ElementShortName">sommaAttesa</obj_property>
+      <obj_property name="ObjectShortName">sommaAttesa</obj_property>
+   </wvobject>
+   <wvobject type="other" fp_name="/SimCSA/Cint">
+      <obj_property name="ElementShortName">Cint</obj_property>
+      <obj_property name="ObjectShortName">Cint</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/SimCSA/err">
+      <obj_property name="ElementShortName">err[16:0]</obj_property>
+      <obj_property name="ObjectShortName">err[16:0]</obj_property>
+   </wvobject>
+</wave_config>

@@ -1,0 +1,9 @@
+# compile vhdl design source files
+vhdl xil_defaultlib  \
+"../../../../progetto_1.srcs/sources_1/new/CSA.vhd" \
+"../../../../progetto_1.srcs/sources_1/new/FA.vhd" \
+"../../../../progetto_1.srcs/sources_1/new/RCA8.vhd" \
+"../../../../progetto_1.srcs/sim_1/new/SimCSA.vhd" \
+
+# Do not sort compile order
+nosort
