@@ -6912,3 +6912,1101 @@ public class PrenotazioneService {
 > - `@Version` protegge da modifiche che arrivano da **altri percorsi** senza lock (es. un amministratore che modifica l'appello da un'altra schermata): in quel caso il conflitto viene comunque rilevato al flush.
 > 
 > La regola di business ("niente posti negativi") sta nell'entity (`prenotaPosto()`), il controllo della concorrenza nel service.
+
+# Web Services
+
+<!-- Fonte: archivio/Sviluppo Web/Savaglio_2025/Lezione 12 - WebServices_2027.pdf, pp. 1-48 e 50 -->
+
+Finora abbiamo sviluppato applicazioni web complete e ben strutturate, in cui il front-end (finora solo JSP) serve il back-end. Adesso vogliamo che il **back-end diventi un'interfaccia indipendente**: un **fornitore di servizi riutilizzabili**, accessibili via HTTP da qualsiasi tipo di client.
+
+Spring Boot può:
+- creare servizi (**API Layer**, il back-end), indipendenti dalla tecnologia del client;
+- oppure presentarli all'utente per interagire e consumarli (**Client Layer** o front-end, es. sviluppato in Angular).
+
+|Livello|Cosa contiene|
+|---|---|
+|Client|browser, app, IoT, …|
+|API Layer|Spring Boot controller (`@RestController` / SOAP)|
+|Service Layer|logica applicativa (`@Service`)|
+|Database / servizi esterni|MySQL, MongoDB, … / web service REST e SOAP esterni|
+|Client Layer|`RestTemplate` / `WebClient`, per chiamare a sua volta altri servizi|
+
+%% La prima slide ha due figure: l'architettura Client → Controller → Service Layer → Model (JPA/Spring Data) → Database, e la pila Client / API layer / Service layer / Database ed esterni / Client layer, riassunta nella tabella. %%
+
+## Web Services e Java/Spring
+
+- In **Jakarta EE** i web service **SOAP** si realizzano con **JAX-WS** (*Java API for XML Web Services*), che permette di creare servizi con annotazioni Java e nasconde la complessità di XML e WSDL.
+- Per i web service **REST** si usa **JAX-RS** (*Java API for RESTful Web Services*), che permette di definire risorse e gestire le richieste HTTP (GET, POST, PUT, DELETE) con annotazioni.
+- **JSP** ha uno scopo diverso: genera pagine HTML dinamiche e non è direttamente collegata ai web service.
+- In ambienti enterprise Spring può integrarsi con JAX-WS per SOAP, ma oggi è meno comune.
+- Con **Spring Boot** è più semplice: per i servizi REST si usano direttamente i `@RestController`, che di fatto sostituiscono JAX-RS. Anche SOAP si può integrare, con una configurazione più semplice che in passato.
+
+## Introduzione ai Web Services
+
+I Web Services sono un pilastro dello sviluppo di applicazioni **distribuite e orientate ai servizi**. Un web service permette a **sistemi eterogenei** di comunicare in rete usando protocolli e formati **standard**, indipendentemente dal linguaggio o dalla piattaforma.
+
+Alla base c'è **HTTP**, che fornisce un meccanismo **stateless** di richiesta/risposta: i Web Services sono lo strato che **espone funzionalità via HTTP**.
+
+**Perché servono?**
+- interoperabilità tra sistemi eterogenei tramite protocolli standard, indipendenti dalla piattaforma;
+- sono autodescrittivi;
+- sono scalabili.
+
+**Quando usarli?**
+- quando si deve accedere da remoto a sistemi eterogenei;
+- quando si prevede che il servizio venga usato da remoto da diversi sistemi eterogenei;
+- quando si vuole definire un'API standard e semplice, che non richieda librerie client proprietarie.
+
+### Verso il Service Oriented Computing
+
+Procedural Oriented → Object Oriented → Component Oriented → Service Oriented:
+
+|Paradigma|Unità base|Obiettivo|
+|---|---|---|
+|Procedurale|funzioni|esecuzione sequenziale|
+|OOP|oggetti|modellazione del mondo reale|
+|Componenti|moduli|riuso e modularità|
+|Services|servizi|distribuzione e scalabilità|
+
+## SOA (Service Oriented Architecture)
+
+I web service si basano sull'**architettura orientata ai servizi** (SOA). I tre componenti principali:
+- il **fornitore** (*Service Provider*) rende disponibile il servizio e pubblica, tramite il broker, il **contratto** che ne descrive l'interfaccia;
+- il **consumatore** (*Service Consumer*) interroga il broker e cerca il servizio compatibile;
+- il **registro** o **broker** (*Service Broker*) dice al consumatore quale servizio usare e dove trovarlo.
+
+> [!important] Cos'è un servizio
+> - un'**unità funzionale autonoma**, accessibile tramite un'interfaccia ben definita;
+> - un'**astrazione** che separa **cosa** viene fatto da **come** viene fatto;
+> - un **modulo riutilizzabile**, invocabile indipendentemente dal contesto interno;
+> - un **contratto** tra fornitore e utilizzatore: il fornitore garantisce cosa offre, l'utilizzatore si affida all'interfaccia senza conoscerne l'implementazione.
+
+SOA è uno **stile architetturale** che definisce come comunicano i componenti di un sistema: si costruisce il sistema **combinando diversi servizi** che interagiscono tra loro.
+
+![[soa_triangolo.svg|center]]
+
+- **WSDL** (*Web Services Description Language*): meccanismo standard per **descrivere** un web service;
+- **SOAP** (*Simple Object Access Protocol*): definisce gli standard di **comunicazione** nel WS;
+- **UDDI** (*Universal Description, Discovery and Integration*): meccanismo standard per la **registrazione e la ricerca** dei WS.
+
+### Enterprise Service Bus (ESB)
+
+E nel caso di **più** consumatori e fornitori? L'**Enterprise Service Bus** è un'architettura software che collega tutti i servizi tramite un'infrastruttura **a bus**. Fa da centro di comunicazione nella SOA: collega più sistemi, applicazioni e dati senza interruzioni. Tra i client (Service Clients) e i servizi (Service Providers) il bus offre routing, load balancing, sicurezza, validazione e trasformazione dei messaggi.
+
+## Tipi di Web Services
+
+- I servizi web sono applicazioni client e server che comunicano tramite **HTTP** e forniscono un mezzo standard di interoperabilità tra software su piattaforme e framework diversi.
+- Concettualmente un servizio è un componente software fornito tramite un **endpoint** accessibile in rete. Consumatore e fornitore si scambiano **messaggi** di richiesta e risposta, sotto forma di documenti autonomi che presuppongono pochissimo sulle capacità tecnologiche del destinatario.
+- Tecnicamente si distinguono due tipologie principali: i servizi web **"di grandi dimensioni"** (SOAP) e i servizi web **RESTful**.
+
+|Caratteristica|SOAP (Spring, JAX-WS)|REST (Spring Boot, JAX-RS)|
+|---|---|---|
+|Formato|XML (rigido)|JSON, XML, HTML (flessibile)|
+|Contratto|WSDL (formale)|documentazione (es. Swagger/OpenAPI)|
+|Filosofia|orientato alle **operazioni** (verbo nel messaggio)|orientato alle **risorse** (sostantivo nell'URI)|
+|Semplicità|complessa, alta astrazione|alta leggibilità, sviluppo rapido|
+|Uso attuale|sistemi enterprise legacy, banche|web, mobile, microservizi|
+
+> [!summary] Riassumendo
+> 1. **SOA** è un'**architettura**, non una tecnologia. Definisce **come costruire** sistemi: servizi *loosely coupled*, interfacce ben definite, riuso dei servizi, indipendenza da linguaggio e piattaforma. Dice **cosa** fare, non **come**: è il contenitore concettuale.
+> 2. **SOAP** è un **protocollo/standard** per realizzare servizi SOA. Basato su XML, usa WSDL per il contratto e altre tecnologie tipiche degli ambienti enterprise (WS-Security, WS-Transaction, WS-ReliableMessaging): un'implementazione di SOA molto formale e contrattuale.
+> 3. **REST** è uno **stile architetturale** come SOA, ma con un'altra filosofia: basato su risorse (URI) e HTTP; leggero, semplice, scalabile, usa spesso JSON (perfetto per web e microservizi).
+
+|Ruolo|SOA|SOAP|REST|
+|---|---|---|---|
+|Service Producer|✓|✓|✓|
+|Service Consumer|✓|✓|✓|
+|Service Broker|✓ (concettuale)|✓ (UDDI)|opzionale / esterno|
+
+```
+SOA (paradigma)
+├── SOAP + WSDL + WS-*  → SOA "classica"
+└── REST + HTTP + JSON  → SOA "moderna / lightweight"
+```
+
+## "Big" Web Services: SOAP
+
+- Usano messaggi XML che seguono lo standard **SOAP**, un linguaggio XML che definisce un'architettura e i formati dei messaggi.
+- Spesso contengono una descrizione delle operazioni offerte **leggibile dalle macchine**, scritta in **WSDL**: un linguaggio XML per la definizione sintattica delle interfacce, che può descrivere anche i dettagli del contratto (messaggi, operazioni, binding e posizione del servizio).
+
+### Struttura del messaggio SOAP
+
+Un messaggio SOAP è un normale documento XML formato da un **involucro** (*envelope*) che contiene un numero qualsiasi di **intestazioni** e un **corpo**. Le parti sono delimitate da elementi XML del namespace definito dalla specifica SOAP:
+- **`Envelope`**: identifica il documento XML come messaggio SOAP;
+- **`Header`**: informazioni di intestazione;
+- **`Body`**: informazioni di chiamata e risposta;
+- **`Fault`**: informazioni su errori e stato.
+
+**Envelope** (obbligatorio): è l'elemento **radice** del messaggio.
+
+```xml
+<?xml version="1.0"?>
+<soap:Envelope
+	xmlns:soap="http://www.w3.org/2001/12/soap-envelope"
+	soap:encodingStyle="http://www.w3.org/2001/12/soap-encoding">
+	...
+	Message information goes here
+	...
+</soap:Envelope>
+```
+
+**Header** (opzionale): informazioni specifiche dell'applicazione (autenticazione, pagamento, …) relative al messaggio.
+
+```xml
+<soap:Header>
+	<m:Trans xmlns:m="http://www.w3schools.com/transaction/"
+		soap:mustUnderstand="1">234
+	</m:Trans>
+</soap:Header>
+```
+
+- `xmlns:m` indica il namespace dell'elemento `<m:Trans>`, cioè uno schema di transazione;
+- `soap:mustUnderstand="1"` rende **obbligatoria** l'elaborazione di questo header: se il processore SOAP non lo capisce, deve **rifiutare** il messaggio;
+- `234` è l'id della transazione.
+
+**Body** (obbligatorio): contiene il messaggio vero e proprio, destinato all'endpoint finale. I figli diretti di `Body` possono essere qualificati con un namespace.
+
+```xml
+<soap:Body>
+	<m:GetPrice xmlns:m="http://www.w3schools.com/prices">
+		<m:Item>Apples</m:Item>
+	</m:GetPrice>
+</soap:Body>
+```
+
+**Fault** (facoltativo): indica i messaggi di errore. Se c'è, deve essere figlio di `Body` e può comparire **una sola volta**. Contiene:
+- `<faultcode>`: codice che identifica l'errore;
+- `<faultstring>`: descrizione leggibile dell'errore;
+- `<faultactor>`: chi ha causato l'errore;
+- `<detail>`: informazioni specifiche dell'applicazione sull'errore.
+
+> [!example] Richiesta e risposta SOAP
+> ```xml
+> <!-- Richiesta -->
+> <soap:Envelope xmlns:soap="http://www.w3.org/2001/12/soap-envelope"
+> 	soap:encodingStyle="http://www.w3.org/2001/12/soap-encoding">
+> 	<soap:Body xmlns:m="http://www.example.org/stock">
+> 		<m:GetStockPrice>
+> 			<m:StockName>IBM</m:StockName>
+> 		</m:GetStockPrice>
+> 	</soap:Body>
+> </soap:Envelope>
+> ```
+> ```xml
+> <!-- Risposta -->
+> <soap:Envelope xmlns:soap="http://www.w3.org/2001/12/soap-envelope"
+> 	soap:encodingStyle="http://www.w3.org/2001/12/soap-encoding">
+> 	<soap:Body xmlns:m="http://www.example.org/stock">
+> 		<m:GetStockPriceResponse>
+> 			<m:Price>34.5</m:Price>
+> 		</m:GetStockPriceResponse>
+> 	</soap:Body>
+> </soap:Envelope>
+> ```
+> - `<m:GetStockPrice>` è l'elemento principale della richiesta, nel namespace `http://www.example.org/stock`: rappresenta l'**operazione** invocata (recuperare il prezzo di un'azione);
+> - `<m:StockName>` è il parametro: il titolo di cui si chiede il prezzo (IBM). Allo stesso modo `<m:Price>` contiene la risposta.
+
+### Stili SOAP: RPC e Document
+
+Indicano due modi diversi di strutturare il contenuto del messaggio, in particolare di `<soap:Body>`.
+- **RPC style** (invocazione di un metodo remoto): `<soap:Body>` contiene un elemento con il **nome del metodo** invocato, che a sua volta contiene una voce per ogni parametro e per il valore di ritorno.
+- **Document style** (scambio di un documento XML): le parti del messaggio stanno direttamente sotto `<soap:Body>`, **senza regole di formattazione SOAP**. È l'applicazione server a mappare oggetti (parametri, chiamate di metodo…) e documenti XML.
+
+```xml
+<!-- Document style: nel Body c'è direttamente il documento -->
+<soap:Envelope xmlns:soap="http://www.w3.org/2001/12/soap-envelope">
+	<soap:Body>
+		<GetStockPriceRequest xmlns="http://www.example.org/stock">
+			<StockName>IBM</StockName>
+		</GetStockPriceRequest>
+	</soap:Body>
+</soap:Envelope>
+```
+
+Lo stile **Document** è più interoperabile perché:
+- evita le rigide regole di codifica SOAP RPC, riducendo le incongruenze tra implementazioni;
+- separa il contenuto del messaggio dai metodi del servizio, così i sistemi evolvono in modo indipendente;
+- sfrutta la validazione dello schema, garantendo coerenza senza imporre strutture di metodo;
+- si allinea con altri standard pensati per l'interoperabilità;
+- gestisce meglio i dati complessi.
+
+Lo stile RPC può sembrare più standardizzato, ma la sua rigidità e i requisiti di codifica portano spesso a problemi di interoperabilità tra sistemi e fornitori diversi. Di solito si distingue RPC da Document guardando il contenuto di `<soap:Body>`; per esserne sicuri si controlla il **WSDL** del servizio.
+
+### WSDL
+
+**WSDL** (*Web Services Description Language*) è un linguaggio basato su XML per **individuare e descrivere** i web service. È uno standard W3C, usato dagli strumenti per generare il **codice client**.
+
+Struttura:
+- **`types`**: dichiara i tipi di dati complessi e gli elementi usati nel resto del documento. L'elemento `import`, simile a quello degli schemi XML, importa definizioni WSDL da altri documenti;
+- **`message`**: descrive il **payload** del messaggio, con tipi predefiniti di XML Schema, tipi complessi o elementi definiti in `types` (o in un WSDL esterno importato);
+- **`portType`** e **`operation`**: descrivono l'**interfaccia** del servizio e ne definiscono i metodi. Un `portType` con le sue `operation` è analogo a un'**interfaccia Java** con le dichiarazioni dei metodi; un'`operation` usa uno o più tipi di messaggio per l'input e l'output;
+- **`binding`**: assegna un `portType` e le sue `operation` a un **protocollo** specifico (es. SOAP 1.1) e a uno stile di codifica;
+- **`service`**: assegna un **indirizzo Internet** a uno specifico binding;
+- **`documentation`**: spiega il documento ai lettori umani; può stare dentro qualsiasi altro elemento.
+
+> [!example] Esempio di WSDL
+> ```xml
+> <?xml version="1.0" encoding="UTF-8"?>
+> <definitions name="BookQuoteWS"
+> 	targetNamespace="http://www.Monson-Haefel.com/jwsbook/BookQuote"
+> 	xmlns:mh="http://www.Monson-Haefel.com/jwsbook/BookQuote"
+> 	xmlns:soapbind="http://schemas.xmlsoap.org/wsdl/soap/"
+> 	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+> 	xmlns="http://schemas.xmlsoap.org/wsdl/">
+> 
+> 	<!-- message: parametri di input e di output -->
+> 	<message name="GetBookPriceRequest">
+> 		<part name="isbn" type="xsd:string" />
+> 	</message>
+> 	<message name="GetBookPriceResponse">
+> 		<part name="price" type="xsd:float" />
+> 	</message>
+> 
+> 	<!-- portType: interfaccia astratta (BookQuote) con le operazioni (getBookPrice) -->
+> 	<portType name="BookQuote">
+> 		<operation name="getBookPrice">
+> 			<input name="isbn" message="mh:GetBookPriceRequest"/>
+> 			<output name="price" message="mh:GetBookPriceResponse"/>
+> 		</operation>
+> 	</portType>
+> 
+> 	<!-- binding: protocollo e stile di codifica -->
+> 	<binding name="BookPrice_Binding" type="mh:BookQuote">
+> 		<soapbind:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+> 		<operation name="getBookPrice">
+> 			<soapbind:operation style="rpc"
+> 				soapAction="http://www.Monson-Haefel.com/jwsbook/BookQuote/GetBookPrice"/>
+> 			<input>
+> 				<soapbind:body use="literal" namespace="http://www.Monson-Haefel.com/jwsbook/BookQuote" />
+> 			</input>
+> 			<output>
+> 				<soapbind:body use="literal" namespace="http://www.Monson-Haefel.com/jwsbook/BookQuote" />
+> 			</output>
+> 		</operation>
+> 	</binding>
+> 
+> 	<!-- service: indirizzo Internet del web service -->
+> 	<service name="BookPriceService">
+> 		<port name="BookPrice_Port" binding="mh:BookPrice_Binding">
+> 			<soapbind:address location="http://www.Monson-Haefel.com/jwsbook/BookQuote" />
+> 		</port>
+> 	</service>
+> </definitions>
+> ```
+> Valori principali dell'attributo `use`:
+> - `literal`: il contenuto del messaggio è usato come XML grezzo;
+> - `encoded`: il contenuto è codificato e va decodificato.
+>
+> Nei binding standard WSDL-SOAP sono le sole due opzioni; altri valori possono comparire solo in estensioni o implementazioni specifiche.
+
+### UDDI
+
+**UDDI** (*Universal Description, Discovery and Integration*):
+- è un servizio di **directory** in cui le aziende possono registrarsi e cercare web service;
+- archivia informazioni sui web service: è una directory di interfacce descritte con WSDL;
+- comunica tramite SOAP.
+
+## Web Services in Java
+
+I Web Service sono uno standard **W3C**. Per implementarli Java usa API standardizzate nell'ambiente Java, che però non fanno parte delle specifiche W3C.
+
+|Implementazione|Caratteristiche|Standard supportati|Casi d'uso|
+|---|---|---|---|
+|Axis (Apache)|basato su SOAP, standard più vecchi|JAX-RPC|sistemi legacy, ambienti dove serve JAX-RPC|
+|Axis2 (Apache)|supporta JAX-WS e JAX-RS, alte prestazioni|JAX-WS, JAX-RS|web service moderni SOAP e RESTful, alta scalabilità|
+|JBoss-WS|integrato con JBoss/WildFly|JAX-WS, JAX-RS, WS-Security|applicazioni enterprise, sicurezza, integrazione con JBoss|
+|Metro (Glassfish)|SOAP e REST, ottimizzato per le prestazioni|JAX-WS, JAX-RS, WS-Security, MTOM|servizi ad alte prestazioni, interoperabilità, servizi sicuri|
+
+### JAX-WS
+
+- **JAX-WS** (*Java API for XML Web Services*) è una specifica Java per **creare e consumare** web service SOAP basati su XML e descritti tramite WSDL.
+- Unisce SOAP, WSDL, XML e (opzionalmente) UDDI al mondo Java, con componenti specializzati che convertono gli standard WS in **oggetti e metodi Java**: lo sviluppatore non lavora mai direttamente con SOAP o WSDL, ma con **annotazioni e POJO**.
+- Offre alta interoperabilità e supporto a standard avanzati come la sicurezza, ma è più complesso e meno performante delle soluzioni REST moderne.
+- In JEE 5 **sostituisce JAX-RPC**: supporta sia RPC sia Document, ma segue e raccomanda il **Document style**, più interoperabile, scalabile e allineato agli standard WS-* (quindi alle architetture enterprise tradizionali; Spring Boot oggi punta soprattutto su REST per i nuovi servizi).
+- Con Jakarta EE il namespace passa da `javax.xml.ws` a `jakarta.xml.ws`.
+
+In JAX-WS l'invocazione di un'operazione è rappresentata da un protocollo basato su XML, come SOAP. La specifica SOAP definisce la struttura dell'envelope, le regole di codifica e le convenzioni per rappresentare invocazioni e risposte, che viaggiano come **messaggi SOAP** (file XML) su HTTP. I messaggi SOAP sono complessi, ma JAX-WS **nasconde** questa complessità: il runtime converte le chiamate e le risposte da e verso messaggi SOAP.
+
+|Componente|Standard gestito|Conversione|Ruolo principale|Quando si usa|
+|---|---|---|---|---|
+|JAXB|XML|XML ↔ oggetti Java (POJO)|data binding tra XML e Java|conversione dei dati nei messaggi SOAP|
+|JAX-WS Runtime / Engine|SOAP / WSDL|SOAP ↔ metodi Java|invoca metodi Java a partire da SOAP e viceversa|cuore del framework JAX-WS|
+|JAXR|UDDI|Java ↔ UDDI|pubblicazione e discovery dei servizi|registry UDDI (oggi raro)|
+
+**JAXB** (*Java XML Binding*): converte oggetti Java da e verso XML; è usato dai web service per il data binding XML. Usa dei compilatori per generare classi Java da uno schema XML o uno schema XML da classi Java.
+
+**JAXR** (*Java API for XML Registries*): API per interagire con i registry XML (pubblicare WS, cercare servizi, gestire metadati). Dà accesso ai registri UDDI, oggi poco usati e sostituiti da API Gateway e service discovery moderni. Permette di scrivere client portabili su registri diversi. È composto da:
+- **client JAXR**: programma che usa l'API JAXR per accedere a un registro tramite un provider;
+- **provider JAXR**: implementazione dell'API per uno specifico registro (o una classe di registri con una specifica comune). Fa da **ponte** tra il codice Java e il registro: non serve programmare direttamente con il protocollo UDDI.
+
+### Creare un web service con JAX-WS
+
+Il punto di partenza è una classe Java annotata con **`@WebService`** (`jakarta.jws.WebService`), che la definisce come **endpoint** di un web service.
+
+La **SEI** (*Service Endpoint Interface*, se è un'interfaccia) o **service endpoint implementation** (se è una classe) dichiara i metodi che un client può invocare: sono le **operazioni** esposte dal servizio.
+
+```java
+import jakarta.jws.WebService;
+
+@WebService(endpointInterface = "com.example.MyService")
+public class MyServiceImpl implements MyService {
+	@Override
+	public String sayHello(String name) { return "Hello, " + name + "!"; }
+}
+```
+
+**Requisiti di un endpoint JAX-WS**:
+- la classe di implementazione deve essere annotata con `@WebService` o `@WebServiceProvider`;
+- i metodi di business devono essere `public` e **non** `static` né `final`;
+- i metodi esposti ai client devono essere annotati con `@WebMethod`. Un metodo senza `@WebMethod` **non è visibile** al client, tranne quando si usa `endpointInterface`;
+- parametri e tipi di ritorno dei metodi esposti devono essere **compatibili con JAXB**;
+- la classe non deve essere `final` né `abstract`;
+- deve avere un **costruttore pubblico di default**;
+- può usare `@PostConstruct` e `@PreDestroy` sui suoi metodi per i callback del ciclo di vita.
+
+> [!example] Esempio: servizio, pubblicazione, client
+> **1. Creo il servizio**
+> ```java
+> import javax.jws.WebService;
+> 
+> @WebService
+> public interface BookPriceService {
+> 	// Firma del metodo esposto come operazione del web service
+> 	public float getPrice(String isbn);
+> }
+> ```
+> ```java
+> import javax.jws.WebService;
+> 
+> // La classe di implementazione deve implementare l'interfaccia
+> @WebService(endpointInterface = "com.example.BookPriceService")
+> public class BookPriceServiceImpl implements BookPriceService {
+> 	@Override
+> 	public float getPrice(String isbn) {
+> 		// Logica che restituisce il prezzo del libro
+> 		if (isbn.equals("978-0132350884")) {
+> 			return 45.99f;
+> 		}
+> 		return 0.0f; // 0.0 per gli ISBN sconosciuti
+> 	}
+> }
+> ```
+> **2. Pubblico il servizio**
+> ```java
+> import javax.xml.ws.Endpoint;
+> 
+> public class BookPricePublisher {
+> 	public static void main(String[] args) {
+> 		// Pubblica il servizio all'URL indicato
+> 		Endpoint.publish("http://localhost:8080/BookPriceService",
+> 				new BookPriceServiceImpl());
+> 		System.out.println("Service published!");
+> 	}
+> }
+> ```
+> **3. Uso da parte del client**
+> ```java
+> import javax.xml.ws.Service;
+> import java.net.URL;
+> import javax.xml.namespace.QName;
+> 
+> public class BookPriceClient {
+> 	public static void main(String[] args) throws Exception {
+> 		URL url = new URL("http://localhost:8080/BookPriceService?wsdl");
+> 		QName qname = new QName("http://com.example", "BookPriceServiceImplService");
+> 		Service service = Service.create(url, qname);
+> 		BookPriceService bookPriceService = service.getPort(BookPriceService.class);
+> 
+> 		// Chiamata al metodo del web service
+> 		float price = bookPriceService.getPrice("978-0132350884");
+> 		System.out.println("Price: " + price);
+> 	}
+> }
+> ```
+> Oggi queste API fanno parte di Jakarta EE: i package moderni sono `jakarta.xml.bind` (JAXB) e `jakarta.xml.ws` (JAX-WS); le versioni legacy Java EE usavano `javax.xml.bind` e `javax.xml.ws`.
+
+## RESTful Web Services
+
+**REST** (*REpresentational State Transfer*):
+- i servizi REST sfruttano direttamente la **semantica di HTTP** e i suoi metodi standard (GET, POST, PUT, DELETE) per operare su **risorse** (dati e funzionalità) identificate da **URI**;
+- privilegia semplicità, scalabilità e leggerezza, usando spesso **JSON**;
+- è uno **stile architetturale** (non un protocollo) per sistemi ipermediali distribuiti come il Web;
+- si usa per descrivere qualsiasi interfaccia semplice che usa XML su HTTP **senza SOAP**;
+- sfrutta l'infrastruttura web esistente per servizi client-server indipendenti dalla piattaforma.
+
+### REST e HTTP
+
+I metodi HTTP corrispondono alle operazioni **CRUD** (vedi [[#Semantica dei messaggi HTTP|semantica dei messaggi HTTP]]):
+
+|Metodo|Operazione|
+|---|---|
+|`GET`|recupera una risorsa|
+|`POST`|crea una nuova risorsa|
+|`PUT`|aggiorna una risorsa esistente|
+|`DELETE`|elimina una risorsa|
+
+**Identificazione delle risorse tramite URI**: un web service espone un insieme di **risorse**, che sono gli obiettivi dell'interazione con i client. Le risorse sono identificate da URI, che danno uno spazio di indirizzamento globale per scoprire risorse e servizi.
+
+|SOAP|REST|
+|---|---|
+|1 endpoint per servizio|molti endpoint|
+|operazioni nell'XML|operazioni nell'URL + metodo HTTP|
+|più "centralizzato"|più "distribuito"|
+
+### REST e RESTful Web Services
+
+Un design **RESTful** implementa i principi REST ed è adatto quando:
+- i web service sono **completamente stateless**;
+- produttore e consumatore hanno una **comprensione reciproca** del contesto e del contenuto scambiati. Non esistendo un modo formale per descrivere l'interfaccia, le due parti devono concordare (in modo informale) gli schemi dei dati scambiati e come elaborarli. La banda è particolarmente importante e va limitata;
+- l'erogazione o l'aggregazione di web service in siti esistenti si abilita facilmente con uno stile RESTful (protocollo stateless, tipicamente HTTP).
+
+Caratteristiche:
+- **messaggi autodescrittivi**: le risorse sono disaccoppiate dalla loro **rappresentazione**, quindi il contenuto è accessibile in molti formati (HTML, XML, testo, PDF, JPEG, JSON…). I metadati della risorsa servono a controllare la cache, rilevare errori di trasmissione, negoziare il formato e fare autenticazione o controllo degli accessi;
+- **interazioni con stato tramite link**: ogni interazione con una risorsa è **senza stato** (le richieste sono autonome). Le interazioni con stato si basano sul **trasferimento esplicito dello stato**, con tecniche come URL rewriting, cookie e campi nascosti dei form (vedi [[#Stato in HTTP|stato in HTTP]]). Lo stato si può inserire nelle risposte per puntare ai possibili stati futuri dell'interazione.
+
+### WADL
+
+**WADL** (*Web Application Description Language*) è basato su XML ed è l'**equivalente REST di WSDL**: descrive i servizi RESTful per dare un supporto migliore agli strumenti di sviluppo. È poco adottato e se ne discute l'effettiva necessità: esistono alternative come **OpenAPI** e RAML (vedi [[#OpenAPI]]).
+
+### JAX-RS
+
+**JAX-RS** fornisce le funzionalità per i servizi RESTful, adatto a scenari di integrazione di base, leggeri (non servono messaggi XML o definizioni WSDL) e ad hoc.
+- Le **classi di risorse radice** sono POJO annotati con `@Path`, oppure con almeno un metodo annotato con `@Path` o con un indicatore di metodo (`@GET`, `@PUT`, `@POST`, `@DELETE`).
+- I **metodi di risorsa** sono metodi di una classe di risorsa annotati con un indicatore di metodo.
+
+|Annotazione|Significato|
+|---|---|
+|`@Path`|percorso URI **relativo** in cui è ospitata la classe, es. `/helloworld`. Può contenere variabili (*URI path template*): `/helloworld/{username}`|
+|`@PathParam`|estrae un parametro dal percorso URI; il nome corrisponde alla variabile del template in `@Path`|
+|`@Consumes`|tipi MIME delle rappresentazioni che la risorsa può **ricevere** dal client|
+|`@Produces`|tipi MIME delle rappresentazioni che la risorsa può **produrre** e inviare al client, es. `"text/plain"`|
+|`@ApplicationPath`|URI di base per tutte le risorse dell'applicazione; si applica solo a una sottoclasse di `Application`|
+|`@Context`|ottiene dal container un oggetto con le informazioni sulla richiesta HTTP corrente|
+
+> [!example] Esempi 1 e 2
+> ```java
+> @Path("helloworld")
+> public class HelloWorld {
+> 	@Context
+> 	private UriInfo context;
+> 
+> 	public HelloWorld() { }
+> 
+> 	@GET
+> 	@Produces("text/html")
+> 	public String getHtml() {
+> 		return "<html lang=\"en\"><body><h1> Ciao da JAX-RS!!</h1></body></html>";
+> 	}
+> }
+> ```
+> ```java
+> import jakarta.ws.rs.GET;
+> import jakarta.ws.rs.Path;
+> import jakarta.ws.rs.Produces;
+> import jakarta.ws.rs.core.MediaType;
+> 
+> @Path("/helloworld")
+> public class HelloResource {
+> 	@GET
+> 	@Produces(MediaType.TEXT_PLAIN)
+> 	public String sayHello() {
+> 		return "Ciao da JAX-RS!";
+> 	}
+> }
+> ```
+> Distribuito su un server con URL di base `http://localhost:8080/myapp/`, l'endpoint è `http://localhost:8080/myapp/helloworld`: aprendolo da un browser o da un client REST si vede "Ciao da JAX-RS!!" in HTML o testo semplice.
+
+> [!example] Esempio 3: CRUD completo
+> ```java
+> @Path("/books")                              // URI di base: /books
+> @Produces(MediaType.APPLICATION_JSON)         // tutte le risposte sono JSON
+> @Consumes(MediaType.APPLICATION_JSON)         // tutte le richieste sono JSON
+> public class BookResource {
+> 	private static Map<Integer, Book> books = new HashMap<>();
+> 	static { books.put(1, new Book(1, "Effective Java", "Author1")); ... }
+> 
+> 	// GET /books
+> 	@GET
+> 	public Collection<Book> getBooks(@QueryParam("author") String author) {
+> 		return ...; }                         // si può filtrare per autore
+> 
+> 	// GET /books/{id}
+> 	@GET
+> 	@Path("/{id}")
+> 	public Book getBook(@PathParam("id") int id) {
+> 		return books.get(id); }
+> 
+> 	// POST /books
+> 	@POST
+> 	public Response addBook(Book book) {
+> 		books.put(book.getId(), book);
+> 		return Response.status(Response.Status.CREATED).build(); }
+> 
+> 	// PUT /books/{id}
+> 	@PUT
+> 	@Path("/{id}")
+> 	public Response updateBook(@PathParam("id") int id, Book book) {
+> 		books.put(id, book); return Response.ok().build(); }
+> 
+> 	// DELETE /books/{id}
+> 	@DELETE
+> 	@Path("/{id}")
+> 	public Response deleteBook(@PathParam("id") int id) {
+> 		books.remove(id); return Response.noContent().build(); }
+> 
+> 	// HEAD /books/{id}
+> 	@HEAD
+> 	@Path("/{id}")
+> 	public Response headBook(@PathParam("id") int id) {
+> 		if (books.containsKey(id)) { return Response.ok().build(); }
+> 		else { return Response.status(Response.Status.NOT_FOUND).build(); }
+> 	}
+> }
+> ```
+> Scopo di `HEAD` (vedi [[#HEAD]]):
+> - verificare l'esistenza di una risorsa;
+> - controllare i metadati (lunghezza del contenuto, tipo, ultima modifica);
+> - fare un controllo preliminare prima di scaricare risorse di grandi dimensioni.
+
+### Da JAX-RS a Spring Boot
+
+|Funzionalità|JAX-RS (Jakarta EE)|Spring Boot|
+|---|---|---|
+|definire una risorsa/controller|`@Path("/prodotti")`|`@RestController`|
+|definire l'URL base|`@Path` a livello di classe/metodo|`@RequestMapping("/prodotti")`|
+|metodo GET|`@GET`|`@GetMapping`|
+|metodo POST|`@POST`|`@PostMapping`|
+|metodo PUT|`@PUT`|`@PutMapping`|
+|metodo DELETE|`@DELETE`|`@DeleteMapping`|
+|input JSON|`@Consumes(MediaType.APPLICATION_JSON)`|`@RequestBody`|
+|output JSON|`@Produces(MediaType.APPLICATION_JSON)`|automatico (o `@ResponseBody`)|
+|parametro nell'URL|`@PathParam`|`@PathVariable`|
+|parametri in query string|`@QueryParam`|`@RequestParam`|
+
+> [!example] Esempio in Spring Boot
+> ```java
+> public class Book {
+> 	private int id;
+> 	private String title;
+> 	private String author;
+> 	public Book() { }                       // costruttore vuoto
+> 	public Book(int id, String title, String author) { ... }
+> 	// getter e setter
+> }
+> ```
+> ```java
+> @RestController
+> @RequestMapping("/api/books")
+> public class BookController {
+> 	private List<Book> books = new ArrayList<>();
+> 
+> 	// GET /api/books: tutti i libri
+> 	@GetMapping
+> 	public List<Book> getAllBooks() {
+> 		return books;
+> 	}
+> 
+> 	// GET /api/books/{id}: un libro specifico
+> 	@GetMapping("/{id}")
+> 	public ResponseEntity<Book> getBook(@PathVariable int id) {
+> 		for (Book book : books) {
+> 			if (book.getId() == id) {
+> 				return ResponseEntity.ok(book);
+> 			}
+> 		}
+> 		return ResponseEntity.notFound().build();
+> 	}
+> 
+> 	// POST /api/books: inserisce un nuovo libro
+> 	@PostMapping
+> 	public ResponseEntity<Book> addBook(@RequestBody Book book) {
+> 		books.add(book);
+> 		return ResponseEntity.status(HttpStatus.CREATED).body(book);
+> 	}
+> 
+> 	// DELETE /api/books/{id}: elimina un libro specifico
+> 	@DeleteMapping("/{id}")
+> 	public ResponseEntity<Void> deleteBook(@PathVariable int id) { .. }
+> }
+> ```
+> Il controller REST con Spring è spiegato anche in [[Esercitazione#Controller e REST API]].
+
+## SOAP vs REST: riassunto
+
+| |SOAP|REST|
+|---|---|---|
+|In cosa consiste|un **protocollo** per la comunicazione tra applicazioni|uno **stile di architettura** per progettare interfacce di comunicazione|
+|Progettazione|l'API espone l'**operazione**|l'API espone i **dati**|
+|Endpoint|un URI identifica il servizio; le operazioni sono nel messaggio XML|più URI (uno per risorsa); le operazioni sono date dai metodi HTTP|
+|Protocollo di trasporto|indipendente: funziona con qualsiasi protocollo di trasporto|funziona solo con HTTP(S)|
+|Formato dei dati|solo XML|XML, JSON, testo, HTML|
+|Prestazioni|messaggi più grandi, comunicazione più lenta|più veloce: messaggi più piccoli e supporto alla cache|
+|Scalabilità|difficile da scalare: il server mantiene lo stato memorizzando i messaggi già scambiati con il client|facile da scalare: è stateless, ogni messaggio è elaborato indipendentemente dai precedenti|
+|Sicurezza|supporta la crittografia, con costi aggiuntivi|supporta la crittografia senza perdere prestazioni|
+|Caso d'uso|applicazioni legacy e API private|applicazioni moderne e API pubbliche|
+
+> [!summary] Riassumendo
+> - **SOAP + WSDL + UDDI + JAX-WS**: approccio **formale e contrattuale** ai web service;
+> - **REST + JAX-RS**, supportati molto bene da **Spring Boot**: base delle architetture web e **microservizi** moderne.
+
+**Benefici dei Web Services**:
+- **facilitano integrazione e sviluppo**: l'integrazione tra partner o ambienti diversi è garantita da formati **standard** per lo scambio di messaggi, comprensibili anche dalle persone e pubblici: lo sviluppatore vede esattamente cosa succede nel sistema;
+- **facilmente accessibili**: usano protocolli di trasporto già esistenti e diffusi come HTTP, sfruttando l'infrastruttura esistente e permettendo di chiedere e ricevere informazioni in tempo reale.
+
+# Microservizi
+
+<!-- Fonte: archivio/Sviluppo Web/Savaglio_2025/Lezione 12 - WebServices_2027.pdf, pp. 49, 51-74, e Lezione 13 -MicroServizi_API-First_2027.pdf, pp. 1-20 (p. 1 = p. 74 della lezione 12) -->
+
+- Con Spring Boot abbiamo imparato a sviluppare **un** servizio web.
+- Con l'architettura a **microservizi** si impara a progettare un sistema complesso composto da **più servizi autonomi**, ognuno responsabile di una specifica funzionalità e capace di collaborare con gli altri.
+- Non tutte le applicazioni con più servizi sono automaticamente a microservizi: le caratteristiche essenziali sono **autonomia**, **responsabilità funzionale** e possibilità di **evolvere e distribuire** i servizi in modo indipendente.
+
+## Applicazioni monolitiche
+
+- Quando un'applicazione è piccola, dividerla in **livelli orizzontali** (UI, Business Layer, DAO, DB) è una buona idea: separa i compiti e rende lo sviluppo più veloce e semplice.
+- Quando cresce il numero di funzionalità, il design iniziale basato sui livelli orizzontali diventa poco efficiente: le funzionalità sono accoppiate strettamente, i tempi di build diventano lunghi, servono soluzioni sempre più complesse e lo sviluppo e i test rallentano. Se un pezzo si rompe può cadere tutta l'applicazione, e ogni nuova funzionalità rende il monolite più complesso ("le dipendenze ti uccideranno").
+- **Scalare** un monolite è inefficiente: va **duplicata tutta l'applicazione** su più nodi (dietro un load balancer), senza poter individuare i colli di bottiglia e scalare solo quelli.
+
+**Il problema**: un web service monolitico è una singola applicazione autocontenuta, in cui tutte le funzionalità stanno in **un solo codebase** e vengono distribuite (*deployed*) come **un'unica unità**. Se invece l'applicazione si scompone in servizi più piccoli e indipendenti, sviluppabili, distribuibili e scalabili separatamente, tutto lo sviluppo diventa più agile e scalabile: ogni servizio si sviluppa e si rilascia da solo (iterazioni più veloci) e si scala in base alle **sue** esigenze (uso più efficiente delle risorse).
+
+**Soluzione: i microservizi.**
+
+## Cosa sono
+
+"Micro" **non** riguarda la dimensione del team, le righe di codice o il numero di API/endpoint: è una questione di **ambito** (*scope*).
+
+- tanti servizi **piccoli** (*fine grained*), con un ambito chiaro:
+  - **Single Responsibility Principle**;
+  - gestiti in modo indipendente;
+- una **proprietà chiara** per ogni servizio (in genere con il modello **DevOps**).
+
+> [!important] Microservizi
+> L'architettura a microservizi è uno **stile architetturale** che struttura un'applicazione come una collezione di servizi:
+> - distribuibili in modo indipendente (*independently deployable*);
+> - debolmente accoppiati (*loosely coupled*);
+> - più resilienti;
+> - organizzati attorno alle **capacità di business**;
+> - di proprietà di un piccolo team.
+>
+> Permette a un'organizzazione di rilasciare applicazioni grandi e complesse in modo rapido, frequente, affidabile e sostenibile.
+
+> [!warning] Tutto parte dall'analisi
+> La cosa davvero importante è progettare una buona **architettura dei servizi**: individuare i servizi, definirne le responsabilità, le API e le collaborazioni (di nuovo, **tutto parte da analisi e modellazione**). Se si sbaglia si rischia un **monolite distribuito**, che rallenta il rilascio del software.
+
+## Vantaggi
+
+- **Scalabilità**: si può scalare in modo **non uniforme**, avviando più istanze solo di un certo servizio, con un uso migliore delle risorse.
+- **Deployment**: non serve un unico server molto potente; si possono usare più server meno potenti, ognuno con microservizi diversi. I compiti sono distribuiti ed eseguiti in parallelo (migliori prestazioni di I/O). Con l'**edge computing** si possono sfruttare dispositivi IoT (Raspberry Pi, Arduino) per servire gli utenti in locale.
+- **Disponibilità**: per aggiornare un monolite bisogna spegnerlo e rilasciare la nuova versione (o tenere una replica, con il doppio dell'hardware). Con i microservizi serve solo un po' di risorse in più per il servizio da aggiornare; se ne vanno aggiornati più di uno, si aggiornano uno alla volta.
+- **Robustezza**: se un server si guasta (rottura, blackout), gli altri continuano a fornire tutti i servizi; quelli del server guasto si ridistribuiscono automaticamente sugli altri, e le prestazioni non ne risentono.
+- **Versatilità**: il linguaggio di programmazione **non conta**, purché ci sia una buona documentazione delle API che permetta agli altri servizi di comunicare.
+- **Portabilità**: con i **container** si disaccoppia la logica applicativa dall'ambiente di esecuzione. **Docker** è una piattaforma aperta per sviluppare, distribuire ed eseguire applicazioni separandole dall'infrastruttura.
+
+## Limiti
+
+- **Memoria condivisa e stato**: in un monolite si può sfruttare lo stato **in memoria** (es. sessioni in una hashmap, a latenza quasi nulla). Nei microservizi, distribuiti, i servizi **non possono condividere la memoria**: vanno progettati come funzioni **stateless**. Possono condividere dati con middleware come le code di messaggi, ma con un po' di latenza. Se si dipende molto dallo stato in memoria o non si accetta quella latenza, i microservizi non vanno bene.
+- **Transazioni e concorrenza**: le **transazioni distribuite** sono molto più difficili da implementare che in un monolite. La consistenza si ottiene con **pattern di coordinamento**, non con transazioni globali. Spring Boot gestisce le transazioni critiche; gli altri microservizi gestiscono logica, eventi e orchestrazione.
+- **Esplosione di registry e discovery**: con centinaia di microservizi serve un **registro dei metadati dei servizi** (*Discovery Service*, es. Netflix Eureka).
+- **Esplosione delle invocazioni**: ~2 miliardi di richieste al giorno sull'edge service diventano ~20 miliardi di richieste a ventaglio (*fan out*) su ~100 microservizi: una richiesta al monolite diventa molte richieste tra microservizi.
+- **Overhead operativo e sui dati**: i servizi si scambiano dati in formati diversi (JSON, XML, Avro…) e servono trasformazioni dei dati tra uno e l'altro.
+
+## Spring e microservizi
+
+Microservizi e Spring Boot vanno molto d'accordo: Spring Boot fornisce l'infrastruttura pratica per implementarli in modo efficiente e affidabile, ed è nato proprio per costruire facilmente servizi indipendenti.
+
+1. **Deployment indipendente**: microservizio = **un'applicazione Spring Boot completa e indipendente**. Ogni microservizio è un'app Spring Boot separata, ha il suo `main()` e si può mettere in un container (Docker).
+   ```
+   order-service/    → Spring Boot app
+   payment-service/  → Spring Boot app
+   user-service/     → Spring Boot app
+
+   OrderService
+   ├── controller (REST API)
+   ├── service    (@Service, logica di business)
+   └── repository (JPA)
+   ```
+2. **Ecosistema completo**: Spring Cloud (service discovery, config server, gateway), Spring Boot Actuator (monitoraggio), Spring Security (autenticazione/autorizzazione), Spring Data (persistenza), Spring Cloud Gateway (API gateway).
+3. **Comunicazione tra servizi**: REST (classico), gRPC (con estensioni), messaggistica (Kafka, RabbitMQ).
+4. **Scalabilità naturale**: ogni servizio scala in modo indipendente e si può distribuire su cluster Kubernetes.
+
+## Quando usarli
+
+Alcune organizzazioni stanno **tornando ai monoliti**:
+- **complessità di deployment e orchestrazione**: tanti microservizi rendono complicati il rilascio e la manutenzione;
+- **proliferazione di tecnologie**: team diversi con linguaggi diversi frammentano il codice, e manutenzione e passaggio di conoscenze diventano difficili, soprattutto quando qualcuno lascia il team;
+- **sicurezza**: la superficie d'attacco cresce, se i servizi non sono protetti e monitorati bene;
+- **overhead operativo**: gestire e coordinare molti servizi pesa sui team.
+
+Un monolite invece ha un unico codebase, che semplifica sviluppo, rilascio e manutenzione: favorisce la coesione del team e può costare meno, soprattutto per **progetti nuovi o team piccoli** (es. Amazon Prime Video è tornato al monolite per il monitoraggio dei video).
+
+## Domain-Driven Design (DDD)
+
+Obiettivo: rendere più facili il rilascio, la manutenzione e l'aggiornamento dei servizi. Ma come si trovano i confini tra i servizi? Come si gestiscono tipi e dati sovrapposti, le relazioni tra confini diversi, la comunicazione attraverso i confini? La risposta è il **Domain-Driven Design**: concentrarsi sui problemi del **dominio**, collaborare con gli esperti del dominio, dividere i problemi in parti individuali, isolate e risolvibili.
+
+> [!important] DDD
+> Il **Domain-Driven Design** è un metodo di progettazione in cui gli sviluppatori costruiscono **modelli** per capire i requisiti di business di un dominio. Questi modelli sono la base concettuale per sviluppare il software.
+
+- Quanto bene si risolve un problema dipende da quanto si **capisce il dominio**: gli sviluppatori non possono essere esperti di tutto, quindi devono collaborare con gli **esperti del dominio** perché il codice rispetti le regole di business e le esigenze del cliente.
+- Il DDD permette di pianificare un'architettura a microservizi **scomponendo** il sistema in unità autonome, capendo le responsabilità di ognuna e individuandone le relazioni.
+- **Ubiquitous Language**: un linguaggio strutturato attorno al modello del dominio e usato da **tutti** i membri del team, per collegare tutte le attività del team al software. Va usato in modo coerente nel parlato, nella documentazione, nei diagrammi e nel codice. Un cambiamento nel linguaggio ⇔ un cambiamento nel modello e nel codice.
+
+## Migrare da un monolite ai microservizi
+
+**Strategia: refactoring incrementale.**
+- Trasformare un monolite in microservizi è un intervento di modernizzazione sia dell'applicazione sia della sua gestione.
+- Si adatta perfettamente al **refactoring incrementale**: non va affrontato come una riscrittura completa (*big bang*).
+- Il refactoring incrementale permette al team di fare esperienza con i microservizi e con il processo di estrazione dei servizi.
+
+> [!quote] Martin Fowler
+> "Refactoring is the process of changing a software system in such a way that it does not alter the external behavior of the code, yet improves its internal structure."
+
+Migrare con il refactoring incrementale è come fare manutenzione all'auto mentre si guida in autostrada a 110 km/h, senza potersi fermare.
+
+**Quali moduli estrarre per primi**: un monolite ha spesso centinaia di moduli. Conviene scegliere quelli che:
+- sono facili da estrarre;
+- cambiano spesso;
+- hanno requisiti di risorse molto diversi dagli altri moduli;
+- non condividono requisiti di risorse;
+- implementano algoritmi computazionalmente costosi.
+
+**Come estrarre un modulo**:
+1. definire un'interfaccia **a grana grossa** tra il modulo e il monolite (eventualmente un'API bidirezionale), facendo attenzione alla complessità del refactoring della logica di business: per rompere le dipendenze possono servire grosse modifiche al codice;
+2. trasformare il modulo in un **servizio autonomo**: scrivere il codice con cui monolite e servizio comunicano tramite un'API, e unire il modulo a un framework per microservizi che gestisca gli aspetti trasversali come il service discovery.
+
+Con il tempo, man mano che si estraggono moduli, le funzionalità del monolite si riducono finché non scompare del tutto o diventa solo un altro microservizio.
+
+## Compromessi e buone pratiche
+
+Passare ai microservizi significa:
+- ridurre la complessità del **codice** aumentando quella **operativa**;
+- distribuire i dati su più processi, garantendo la consistenza tra processi;
+- semplificare i singoli servizi, aumentando la complessità di **coordinarne** molti.
+
+> [!important] Microservice Premium
+> I microservizi impongono un **costo sulla produttività** che si recupera solo in sistemi **più complessi**.
+
+**Buone pratiche**:
+- **Design for failure**: le applicazioni vanno progettate per tollerare i guasti degli altri servizi o applicazioni.
+- **Un solo proprietario per tutto il ciclo di vita**: "*You build it, you run it*", invece di passare il servizio da un team di sviluppo a un team operativo.
+- **Libertà di scelta** di piattaforme, linguaggi e librerie più adatti al microservizio e alle competenze del team, invece di un unico linguaggio per tutta l'azienda (sviluppo agnostico rispetto a piattaforma e linguaggio).
+- **Regole di business e di messaggistica decentralizzate**: la gestione centralizzata e complessa dei messaggi (come l'ESB) lascia il posto a protocolli di comunicazione semplici: "*smart endpoints, dumb pipes*".
+- **Governance decentralizzata**: meno standard e tecnologie imposti dall'alto, condivisione interna in stile open source del codice utile e testato.
+- **Gestione dei dati decentralizzata**: ogni servizio gestisce i suoi dati (*polyglot persistence*): un database per servizio invece di un database monolitico.
+- **Team organizzati per capacità di business**, non per livello tecnologico: team trasversali per capacità; team per livello (es. team del DB, team dell'interfaccia) richiedono molta collaborazione tra team e ritardi costosi.
+- **Dalla Continuous Integration alla Continuous Delivery**: requisiti di integrazione stretti dentro il microservizio e più laschi verso l'esterno. Continuous Delivery significa che il software può essere rilasciato in produzione **in qualsiasi momento** e da chiunque nel team.
+
+**Scomposizione dei servizi**: va basata sull'idea che i servizi si possano **sostituire e aggiornare in modo indipendente**, senza toccare quelli con cui interagiscono. Le modifiche al software vanno monitorate per capire come scomporre l'applicazione:
+- le parti che cambiano **raramente** vanno in un servizio (o modulo) diverso da quelle che cambiano **spesso**;
+- se due servizi devono essere cambiati **insieme** ripetutamente, vanno **uniti** in un solo modulo.
+
+## Dai microservizi al Serverless
+
+Microservizi e **serverless computing** sono due approcci moderni per costruire applicazioni scalabili e manutenibili. Il termine *serverless* indica che il codice gira su server, ma non bisogna né predisporli né gestirli.
+- Le piattaforme serverless (AWS Lambda, Azure Functions) possono **ospitare microservizi**, soprattutto quando ogni funzione o endpoint svolge un compito distinto.
+- I microservizi beneficiano delle proprietà del serverless: scalabilità, costi contenuti e minore overhead operativo.
+- Le due architetture sono compatibili: entrambe favoriscono componenti disaccoppiati e indipendenti che comunicano tramite API o messaggi.
+
+|Aspetto|Microservizi|Serverless|
+|---|---|---|
+|Hosting|container, VM o bare metal|funzioni gestite dal cloud|
+|Stato|di solito con stato, o lo gestiscono con DB|funzioni stateless per progetto|
+|Esecuzione|servizi a lunga durata|funzioni brevi attivate da eventi|
+|Controllo|pieno su runtime, linguaggio, scaling|limitato, gestito dal provider|
+|Avvio|sempre attivi o a lunga durata|il *cold start* può introdurre latenza|
+|Costo|in base alle risorse allocate (CPU/RAM)|a consumo (tempo di esecuzione e chiamate)|
+|Complessità operativa|serve orchestrazione (es. Kubernetes)|infrastruttura semplificata, meno DevOps|
+
+|Scenario|Più adatto|
+|---|---|
+|workflow complessi o orchestrazione|microservizi|
+|compiti brevi guidati da eventi (es. elaborazione di immagini)|serverless|
+|prestazioni costanti, niente cold start|microservizi|
+|prototipazione rapida con poca infrastruttura|serverless|
+
+### Spring e Serverless
+
+| |Spring Boot|Serverless|
+|---|---|---|
+|Runtime|sempre attivo|su richiesta|
+|Scaling|manuale|automatico|
+|Avvio|veloce|???|
+|Costo|fisso|a consumo|
+|Complessità|media|???|
+
+Il serverless permette di eseguire funzionalità senza gestire direttamente server e infrastruttura. Un'applicazione Spring Boot tradizionale può **delegare compiti specifici** a funzioni serverless (AWS Lambda, Azure Functions…). Casi tipici:
+- invio di email di conferma e notifiche;
+- generazione di fatture e report PDF;
+- elaborazione di immagini e file caricati;
+- compiti in background e guidati da eventi.
+
+Spring Boot comunica con le funzioni serverless tramite API REST, eventi o code di messaggi (es. Amazon SQS). **Spring Cloud Function** permette di scrivere funzioni Java da distribuire su piattaforme serverless. Le funzioni **sincrone** servono quando la risposta deve essere immediata; quelle **asincrone** sono preferibili per l'elaborazione in background e i workflow a eventi.
+
+In sintesi, il serverless **completa** Spring Boot e i microservizi spostando compiti specifici, guidati da eventi, su funzioni gestite dal cloud, senza che tutta l'applicazione debba diventare serverless.
+
+### FaaS e BaaS
+
+- **FaaS** (*Function as a Service*, funzioni serverless): funzioni lato business usate per implementare o attivare eventi che eseguono delle azioni.
+- **BaaS** (*Backend as a Service*, backend serverless): funzioni lato server (memorizzazione dei dati, autenticazione…) che si integrano e si configurano per l'esecuzione nel cloud.
+
+Il cloud computing ha permesso di astrarre la rigidità degli ambienti *on-premise*:
+- **IaaS** ha spinto verso i data center virtualizzati: astrae l'infrastruttura, con ottima scalabilità grazie all'allocazione di risorse virtuali;
+- **PaaS** aggiunge un livello che astrae la gestione dei servizi sopra l'infrastruttura virtualizzata;
+- **SaaS** permette di usare software completo ed efficiente senza installare nulla lato utente;
+- **FaaS** astrae anche l'**ambiente di esecuzione** (il runtime del linguaggio): l'applicazione si organizza in **unità funzionali**, e il provider gestisce il runtime sottostante.
+
+> [!summary] Riassumendo
+> - Microservizi, web service e SOA sono strumenti potenti per costruire applicazioni distribuite.
+> - I web service si usano spesso insieme ai microservizi per ottenere un sistema più robusto; ognuno ha vantaggi e svantaggi e si possono combinare.
+> - L'analisi dei microservizi, all'inizio o più avanti, è la chiave della loro progettazione → **Domain-Driven Design**.
+> - Spring Boot va d'accordo sia con i microservizi sia con il serverless.
+
+# Approccio API-first
+
+<!-- Fonte: archivio/Sviluppo Web/Savaglio_2025/Lezione 13 -MicroServizi_API-First_2027.pdf, pp. 21-37 -->
+
+Abbiamo imparato a sviluppare applicazioni web:
+- **Servlet e JSP**: gestire richieste e produrre pagine HTML;
+- **JavaBean e MVC**: separare dati, logica e presentazione;
+- **JDBC e JPA**: accedere ai dati e gestire la persistenza;
+- **Spring Boot**: organizzare e avviare applicazioni più rapidamente;
+- **Microservizi e Serverless**: rendere più efficiente l'esecuzione dei servizi dell'applicazione.
+
+Ora: come si progettano applicazioni che espongono funzionalità **anche ad altri sistemi**?
+
+> [!example] Un caso concreto: il catalogo di un e-commerce
+> - Un utente consulta il catalogo dal **browser** → con una pagina JSP il risultato è pensato per un browser.
+> - Un'**app mobile** deve mostrare gli stessi prodotti → non vuole ricevere HTML da interpretare.
+> - Un **partner esterno** vuole integrare il catalogo nel suo servizio → gli servono dati strutturati e documentati.
+>
+> Tre client diversi, ma gli stessi dati e le stesse funzionalità: **la stessa API può servire client diversi**, e il browser, l'app o l'altro servizio decidono come presentarli.
+
+## API
+
+> [!important] API (Application Programming Interface)
+> - è un'**interfaccia** attraverso cui un software usa le funzionalità offerte da un altro software;
+> - definisce le **operazioni** disponibili, i **dati richiesti** e i **risultati** restituiti;
+> - **nasconde** i dettagli interni dell'implementazione.
+
+- **HTTP**: protocollo di comunicazione usato spesso dalle API web;
+- **REST**: stile architetturale per progettare servizi basati su risorse;
+- **JSON**: formato comune per rappresentare i dati scambiati.
+
+Un'API REST è un modo comune, **non l'unico**, di esporre un'API sul Web.
+
+## API-first
+
+> [!important] API-first
+> Significa progettare **prima il contratto**:
+> - prima si definisce **come** un client potrà usare il servizio;
+> - si concordano endpoint, metodi, parametri, dati e risposte;
+> - il contratto è **condiviso** tra chi sviluppa il server e chi sviluppa i client;
+> - l'implementazione si fa **in un secondo momento**.
+>
+> Prima si decide **cosa** il servizio promette, poi **come** realizzarlo.
+
+**Il processo API-first**:
+1. individuare i casi d'uso e le esigenze dei client;
+2. individuare le risorse e le operazioni;
+3. definire richieste, risposte ed errori;
+4. documentare e revisionare il contratto;
+5. implementare e verificare la conformità.
+
+### API-first e code-first
+
+Due approcci diversi al rapporto tra implementazione e contratto:
+
+|Code-first|API-first|
+|---|---|
+|1. si implementano controller e modelli|1. si progetta il contratto OpenAPI|
+|2. si genera la descrizione OpenAPI dal codice|2. si concordano endpoint e modelli|
+|3. si rifinisce la documentazione|3. si implementa il server e/o si generano i client|
+|utile quando l'implementazione esiste già; più rapido in progetti piccoli o interni|utile per progettare prima di sviluppare (anche in parallelo)|
+
+Non sono religioni: conta mantenere il contratto **coerente e aggiornato**.
+
+### Cosa contiene un contratto API
+
+Quali informazioni deve poter ricavare un client dalla descrizione?
+
+|Elemento|Contenuto|
+|---|---|
+|Endpoint|percorso della risorsa, es. `/books/{id}`|
+|Metodo HTTP|`GET`, `POST`, `PUT`, `PATCH`, `DELETE`|
+|Parametri|nel path, nella query, negli header o nei cookie|
+|Request body|dati inviati dal client|
+|Response|corpo, formato e codici di stato|
+|Sicurezza|meccanismi di autenticazione e autorizzazione|
+
+> [!example] Esempio di contratto: dettaglio prodotto
+> ```
+> GET /products/{productId}
+> 
+> Path parameter
+>   productId: integer, obbligatorio
+> 
+> Risposta 200 OK
+>   id: integer
+>   name: string
+>   price: number
+>   available: boolean
+> 
+> Possibili errori
+>   400 Bad Request   → identificativo non valido
+>   404 Not Found     → prodotto inesistente
+> ```
+
+### Perché descrivere una REST API
+
+Un endpoint **non è solo un URL**: è un'interfaccia che i client devono poter capire. Una descrizione condivisa riduce le ambiguità, facilita l'integrazione e supporta test e documentazione.
+- **Client**: deve conoscere endpoint, metodi HTTP, parametri, formati dei dati e possibili risposte.
+- **Server**: espone operazioni e risorse, applica le regole applicative e restituisce risposte HTTP.
+- **Contratto**: rende esplicito ciò che client e server si aspettano l'uno dall'altro.
+
+### Dalla specifica al software
+
+- il team definisce e approva il contratto;
+- il backend implementa gli endpoint rispettando il contratto;
+- il frontend può svilupparsi usando la stessa specifica;
+- i test verificano che richieste e risposte siano conformi.
+
+Il contratto è un **riferimento condiviso**, non solo documentazione finale.
+
+**Sviluppo parallelo: mock e simulazione**
+- il frontend non deve aspettare che il backend sia finito;
+- un **mock server** simula le risposte previste dal contratto;
+- i client si possono sviluppare e testare in anticipo;
+- quando il backend è pronto, si verifica l'integrazione reale.
+
+### Implementazione: Jakarta REST e Spring Boot
+
+Le annotazioni collegano una classe o un metodo alle richieste HTTP.
+
+```java
+// Jakarta REST
+@Path("/products")
+@Produces(MediaType.APPLICATION_JSON)
+public class ProductResource {
+	@GET
+	@Path("/{id}")
+	public Product findById(@PathParam("id") long id) {
+		return productService.findById(id);
+	}
+}
+```
+
+```java
+// Spring Boot: lo stesso concetto
+@RestController
+@RequestMapping("/products")
+public class ProductController {
+	@GetMapping("/{id}")
+	public Product findById(@PathVariable long id) {
+		return productService.findById(id);
+	}
+}
+```
+
+Cambiano le annotazioni; il concetto di **endpoint e contratto** resta (vedi [[#Da JAX-RS a Spring Boot|JAX-RS e Spring Boot]]).
+
+## OpenAPI
+
+**OpenAPI** rende esplicito, in modo **standard**, il contratto di un'API HTTP, e quindi cosa un client può aspettarsi da un servizio.
+- È una **specifica** per descrivere l'interfaccia di un servizio REST, indipendentemente dal linguaggio e dal framework con cui è implementato.
+- Descrive path, metodi, parametri, schemi e risposte, in **YAML o JSON**.
+- Collega client, server, team e strumenti di sviluppo.
+- Gli strumenti compatibili possono generare **documentazione, client e mock**.
+
+> [!warning] OpenAPI **non** è
+> - un framework per sviluppare API REST;
+> - un protocollo di comunicazione alternativo a HTTP;
+> - un linguaggio di programmazione;
+> - un sistema che implementa automaticamente la logica applicativa.
+>
+> Esempio: un client che deve creare un ordine non deve conoscere il codice Java del servizio, ma il **contratto** dell'endpoint `POST /orders`.
+
+Un **API Contract** è un accordo tra chi espone un servizio e chi lo usa. Descrive in modo esplicito:
+
+|Elemento|Informazione|
+|---|---|
+|Endpoint|quale risorsa è disponibile|
+|Metodo HTTP|quale operazione è possibile|
+|Parametri|quali dati vanno forniti|
+|Request body|che struttura deve avere la richiesta|
+|Response|quali dati vengono restituiti|
+|Status code|quali esiti sono previsti|
+|Security|quali credenziali sono richieste|
+
+Un documento OpenAPI è organizzato in **sezioni**; le più importanti:
+
+|Sezione|Funzione|
+|---|---|
+|`openapi`|versione della specifica|
+|`info`|nome, versione e descrizione dell'API|
+|`servers`|URL dei server che espongono l'API|
+|`paths`|endpoint e operazioni disponibili|
+|`components`|schemi, parametri e definizioni riutilizzabili|
+|`security`|requisiti di autenticazione e autorizzazione|
+|`tags`|raggruppamento logico delle operazioni|
+
+### OpenAPI e Swagger
+
+I termini vengono usati spesso insieme, ma **non sono sinonimi**:
+- **OpenAPI Specification**: lo **standard** che definisce formato e semantica del documento che descrive un'API HTTP;
+- **Swagger tools**: una famiglia di **strumenti** che lavorano con OpenAPI, ad esempio Swagger UI, Swagger Editor e Swagger Codegen.
+
+**Swagger UI** è una documentazione **interattiva**:
+- **esplorare**: mostra endpoint, metodi, parametri, schemi e risposte;
+- **provare**: con "Try it out" si possono mandare richieste all'API, se il server è raggiungibile;
+- **condividere**: il contratto diventa un riferimento comune per sviluppatori e integratori.
+
+La descrizione OpenAPI si può visualizzare come documentazione navigabile, ma **non sostituisce il server** e **non garantisce** che l'implementazione la rispetti.
+
+### OpenAPI e FastAPI
+
+**FastAPI** è un framework **Python** per sviluppare API Web, soprattutto REST. Permette di:
+- definire endpoint e metodi HTTP;
+- ricevere parametri e dati JSON;
+- validare automaticamente i dati ricevuti;
+- gestire le risposte;
+- generare automaticamente una specifica OpenAPI.
+
+Genera automaticamente anche la documentazione interattiva.
+
+### OpenAPI e Spring Boot
+
+In Spring Boot si usa la libreria **springdoc-openapi**, che:
+- analizza controller, mapping e configurazioni dell'applicazione;
+- ricava le informazioni sulle operazioni REST;
+- genera automaticamente un documento OpenAPI;
+- espone la documentazione in JSON/YAML;
+- può integrare Swagger UI.
+
+```java
+@RestController
+@RequestMapping("/products")
+@Tag(name = "Products", description = "API per la gestione dei prodotti")
+public class ProductController {
+
+	@GetMapping("/{id}")
+	@Operation(summary = "Recupera un prodotto",
+			description = "Restituisce un prodotto dato il suo identificativo")
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "Prodotto trovato"),
+		@ApiResponse(responseCode = "404", description = "Prodotto non trovato")
+	})
+	public Product getProduct(@PathVariable Long id) {
+		return productService.findById(id);
+	}
+}
+```
+
+### Jakarta REST e MicroProfile OpenAPI
+
+OpenAPI **non è legato a Spring**: si usa anche negli ecosistemi Jakarta EE.
+- **MicroProfile OpenAPI** definisce un modello standard per documentare API REST.
+- Può ricavare le informazioni dalle risorse Jakarta REST e dalle annotazioni.
+- Permette di aggiungere metadati e descrizioni esplicite.
+- L'endpoint che espone la descrizione (spesso `/openapi`) dipende dal runtime e dalla configurazione.
+
+> [!important] Punto chiave
+> OpenAPI è **indipendente dal framework**: Spring Boot e Jakarta EE possono produrre descrizioni basate sullo **stesso standard**.

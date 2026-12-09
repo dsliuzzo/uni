@@ -8,7 +8,7 @@
 5. [[Organizzazione fisica]]
 
 [[3 anno/basi_di_dati/Esercitazione/Esercitazione|Esercitazione]]
-
+[[Esercizi Furfaro]]
 # Introduzione
 Una **base di dati** consiste in un sistema orientato alla gestione di dati, le cui proprietà sono:
 - [[4. Gestione della memoria secondaria|durabilità]]

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330" viewBox="0 0 800 330">
+  <style>
+    text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central}
+    .t{font-size:14px}
+    .ts{font-size:12px}
+    .th{font-size:15px;font-weight:500}
+    .l{text-anchor:start}
+    .r{text-anchor:end}
+    .red{fill:#e07b6a}
+    .blue{fill:#7fb0ff}
+    .b{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .thin{fill:none;stroke:#b8b8b8;stroke-width:1.5;stroke-linecap:round}
+    .seg{fill:none;stroke:#7fb0ff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .ack{fill:none;stroke:#e07b6a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .hl{fill:none;stroke:#e07b6a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:6 6}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#7fb0ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#e07b6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <line class="b" x1="230" y1="50" x2="230" y2="315"/>
+  <text class="th" x="230" y="32">S</text>
+  <line class="b" x1="500" y1="50" x2="500" y2="315"/>
+  <text class="th" x="500" y="32">D</text>
+  <text class="t r" x="215" y="70">cwnd = 1</text>
+  <line class="seg" x1="230" y1="70" x2="500" y2="110" marker-end="url(#arrow)"/>
+  <text class="ts blue" x="365.0" y="79.0">SEGM<tspan font-size="10" dy="4">x</tspan></text>
+  <line class="ack" x1="500" y1="110" x2="230" y2="150" marker-end="url(#arrowr)"/>
+  <text class="ts red" x="365.0" y="119.0">ACK<tspan font-size="10" dy="4">x+1</tspan></text>
+  <text class="t r" x="215" y="150">cwnd = cwnd + 1 = 2</text>
+  <line class="seg" x1="230" y1="160" x2="500" y2="200" marker-end="url(#arrow)"/>
+  <text class="ts blue" x="320" y="161">SEGM<tspan font-size="10" dy="4">x+1</tspan></text>
+  <line class="seg" x1="230" y1="195" x2="500" y2="235" marker-end="url(#arrow)"/>
+  <text class="ts blue" x="320" y="196">SEGM<tspan font-size="10" dy="4">x+2</tspan></text>
+  <line class="ack" x1="500" y1="200" x2="230" y2="240" marker-end="url(#arrowr)"/>
+  <text class="ts red l" x="510" y="200">ACK<tspan font-size="10" dy="4">x+2</tspan></text>
+  <line class="ack" x1="500" y1="235" x2="230" y2="275" marker-end="url(#arrowr)"/>
+  <text class="ts red l" x="510" y="235">ACK<tspan font-size="10" dy="4">x+3</tspan></text>
+  <text class="t r" x="215" y="275">cwnd = cwnd + 2 = 4</text>
+  <text class="ts l" x="560" y="150">due segmenti inviati insieme</text>
+  <text class="ts l" x="560" y="172">D risponde con ACK x+2 e x+3</text>
+  <text class="ts l" x="560" y="194">(oppure solo con ACK x+3, cumulativo)</text>
+  <text class="ts l" x="560" y="216"></text>
+  <text class="ts l" x="560" y="238">la finestra si allarga del numero</text>
+  <text class="ts l" x="560" y="260">di ACK ricevuti: crescita esponenziale</text>
+</svg>

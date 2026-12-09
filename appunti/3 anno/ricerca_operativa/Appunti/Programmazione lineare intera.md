@@ -141,11 +141,11 @@ $$
 I primi due gruppi di vincoli impongono che ogni nodo abbia **esattamente un arco uscente** e **esattamente un arco entrante**: ogni città viene quindi visitata una sola volta, e una volta raggiunta si deve ripartire.
 ![[Programmazione lineare intera-1796119900615.webp|center|277]]
 
+%%
+sistema disegno
+%%
 Questo però non basta a garantire un unico ciclo, perché la soluzione potrebbe spezzarsi in più cicli disgiunti (**sottocicli**). Il terzo gruppo di vincoli li elimina: per ogni sottoinsieme proprio di nodi $S$, gli archi scelti con entrambi gli estremi in $S$ sono al massimo $|S|-1$, quindi non possono chiudere un ciclo dentro $S$. Qualsiasi sotto insieme di $|S|$ nodi (escluso l'insieme composto da un solo nodo) non posso avere più di $|S|-1$ archi.
 
-
-
----
 ### Problema di copertura di insiemi
 **Descrizione del problema**
 - Una compagnia di telecomunicazioni deve costruire una serie di torri cellulari per fornire segnale agli abitanti di un'area geografica.
@@ -193,6 +193,12 @@ $$
 >1. $\mathcal{F} \subseteq \overline{\mathcal{F}}$
 >2. $\bar{f}(x) \leq f(x)$ per ogni $x \in \mathcal{F}$
 
+Il nuovo problema avrà una funzione obiettivo e una regione ammissibile diversa:
+- il problema rilassato ha una regione ammissibile che contiene quello di partenza (eventualmente coincidono)
+  questo comporta che ci saranno dei punti che non sono ammissibili per $(P)$
+- $\forall x \in \mathcal{F}$ ci concentriamo sui punti comuni a entrambe le regioni ammissibili
+- $\bar{f}(x) \leq f(x)$ la funzione obiettivo $\bar{f}(x)$ fornisce un lower bound (se il problema di partenza fosse di massimo sarebbe un upper bound)
+
 ### Rilassamento lineare
 >[!important] Rilassamento lineare
 >Dato un problema di programmazione lineare intera
@@ -203,10 +209,14 @@ $$
 >$$
 >(PL) \begin{cases} \min & c^\top x \\ & Ax = b \\ & x \geq 0 \end{cases}
 >$$
->Notazione:
->- $P = \Omega(PL)$ è la regione ammissibile
->- $x^*(PL)$ è la soluzione ottima di $(PL)$
->- $z^*_{PL} = c^\top x^*(PL)$ è il valore ottimo di $(PL)$
+
+Il problema rilassato è un [[Problemi di ottimizzazione|problema di programmazione lineare]] nel continuo.
+La funzione obiettivo rimane identica, quindi $\bar{f}(x) \leq f(x)$ è soddisfatto per uguaglianza.
+
+Notazione:
+- $P = \Omega(PL)$ è la regione ammissibile
+- $x^*(PL)$ è la soluzione ottima di $(PL)$
+- $z^*_{PL} = c^\top x^*(PL)$ è il valore ottimo di $(PL)$
 
 In forma compatta:
 $$
@@ -219,7 +229,7 @@ $(PL)$ è un problema rilassato di $(PLI)$, infatti
 - le funzioni obiettivo sono identiche
 
 **Difficoltà**
-I vincoli di interezza sulle variabili distruggono tutte le proprietà matematiche del problema $(PL)$.
+Non c'è più nessuna geometria: i vincoli di interezza sulle variabili distruggono tutte le proprietà matematiche del problema $(PL)$.
 
 ### Regione ammissibile
 La regione ammissibile di $(PLI)$ è legata a quella di $(PL)$:
@@ -246,27 +256,35 @@ $$
 >\end{cases}
 >$$
 >![[Problemi di ottimizzazione intera-esempio.svg|center|480]]
->Nel grafico (slide 34) sono evidenziati il poliedro $P$ del rilassato, il punto di ottimo del rilassato lineare $x^*(PL)$ (non intero) e l'ottimo del problema intero $x^* = (1,2)$.
+>Nel grafico sono evidenziati il poliedro $P$ del rilassato, il punto di ottimo del rilassato lineare $x^*(PL)$ (non intero) e l'ottimo del problema intero $x^* = (1,2)$.
 >
->>[!attention] AGGIUNTA
->>Le coordinate non sono scritte sulle slide, le ricavo io: $x^*(PL)$ sta all'intersezione di $-2x_1 + 2x_2 = 3$ e $x_1 + 2x_2 = 7$, cioè $x^*(PL) = \left(\tfrac{4}{3}, \tfrac{17}{6}\right)$ con $z^*_{PL} = \tfrac{13}{3}$, mentre $x^* = (1,2)$ ha $z^*_{PLI} = 3$. Essendo un problema di massimo la disuguaglianza è invertita: $z^*_{PLI} \leq z^*_{PL}$.
+>$x^*(PL)$ sta all'intersezione di $-2x_1 + 2x_2 = 3$ e $x_1 + 2x_2 = 7$, cioè $x^*(PL) = \left(\tfrac{4}{3}, \tfrac{17}{6}\right)$ con $z^*_{PL} = \tfrac{13}{3}$, mentre $x^* = (1,2)$ ha $z^*_{PLI} = 3$.
+>Essendo un problema di massimo la disuguaglianza è invertita: $z^*_{PLI} \leq z^*_{PL}$.
 
+Un approccio ingenuo sarebbe quello di approssimare l'ottimo del problema di PL con il punto intero più vicino, ma c'è il rischio di:
+- uscire dalla regione ammissibile
+- perdere l'ottimalità
+
+Cerchiamo quindi delle relazioni tra il problema iniziale e il problema rilassato
 ### Relazioni tra (PLI) e il suo rilassato lineare (PL)
 **Relazioni**
 1. $P = \emptyset \Rightarrow S = \emptyset$
+   se $(PL)$ è inammissibile, allora $(PLI)$ è inammissibile
 2. $z^*_{PL} \leq z^*_{PLI}$
+   $z^*_{PL}$ è un **Lower Bound** sul valore ottimo (incognito) del problema $(PLI)$: $L = z^*_{PL} \leq z^*_{PLI}$
+   (se ho una regione ammissibile più ampia posso fare di meglio, ottenere un valore minore)
 3. $x^*(PL) \in \mathbb{Z}^n \Rightarrow x^*(PL) \in S \Rightarrow x^*(PL) = x^*(PLI)$
+   se $x^*(PL)$ ha coordinate intere, allora è soluzione ottima di $(PLI)$
 
 Infatti:
 1. conseguenza della proprietà $S \subset P$
 2. conseguenza della definizione di ottimo globale per il problema $(PL)$, tenendo conto che $S \subset P$
 3. se la soluzione ottima del rilassato lineare è ammissibile per il problema $(PLI)$, allora è anche la soluzione ottima del problema $(PL)$, come conseguenza della proprietà 2.
 
-Risolvere il rilassato lineare fornisce informazioni sul problema di $(PLI)$:
-1. se $(PL)$ è inammissibile, allora $(PLI)$ è inammissibile
-2. $z^*_{PL}$ è un **Lower Bound** sul valore ottimo (incognito) del problema $(PLI)$: $L = z^*_{PL} \leq z^*_{PLI}$
-3. se $x^*(PL)$ ha coordinate intere, allora è soluzione ottima di $(PLI)$
+>[!question] Osservazione
+>D'ora in avanti tratteremo solo problemi di minimo, ma nel caso in cui il problema fosse di massimo avremmo un upper bound (le relazioni sarebbe a segno invertito).
 
+%%
 ### Caso "fortunato"
 Se si verifica la condizione 3, per risolvere il problema $(PLI)$ basta risolvere il suo rilassato lineare $(PL)$.
 
@@ -294,3 +312,212 @@ $$
 B^{-1} = \frac{B^{adj}}{\det(B)}
 $$
 è immediato verificare che $B^{-1} \in \mathbb{Z}^{m \times m}$. Quindi, essendo $b \in \mathbb{Z}^m$ per ipotesi, ogni soluzione di base del sistema $Ax = b$ ha componenti intere. In particolare, hanno componenti intere le soluzioni di base ammissibili.
+
+%%
+## Algoritmo Branch-and-bound
+>[!important] Strategia
+>Cerca la soluzione ottima del problema
+>$$
+>(PLI) \begin{cases} \min & c^\top x \\ & Ax = b \\ & x \geq 0, \ x \in \mathbb{Z}^n \end{cases}
+>$$
+>effettuando una **esplorazione intelligente** della regione ammissibile $S$ (enumerazione parziale delle soluzioni ammissibili).
+>>[!important] Ipotesi
+>>- $A \in \mathbb{Z}^{m \times n}$, $b \in \mathbb{Z}^m$, $c \in \mathbb{Z}^n$
+>>- $P = \{x \in \mathbb{R}^n : Ax = b, \ x \geq 0\}$ è un poliedro limitato $\Rightarrow |S| < +\infty$
+
+Nel caso peggiore calcoliamo la funzione obiettivo su tutti i punti: in questo modo abbiamo la certezza che l'algoritmo termini (male male).
+Cerchiamo un metodo di enumerazione intelligente delle soluzioni per evitare di esplorarle tutte.
+
+**Principi fondamentali**:
+- [[#Branching]]
+- [[#Bounding]]
+
+### Branching
+Decomposizione ([[Algoritmi#Divide et impera|divide et impera]])
+>[!important] Strategia
+>Suddividere il problema originario in tanti sottoproblemi auspicabilmente più semplici da risolvere.
+
+**Notazione**
+Consideriamo una partizione della regione ammissibile $S$:
+$$
+S = S_1 \cup S_2 \cup \dots \cup S_k, \qquad S_i \cap S_j = \emptyset \quad \forall i,j \in \{1,\dots,k\},\ i \neq j
+$$
+e definiamo il sottoproblema $i$-esimo
+$$
+(S_i) \begin{cases} \min c^\top x \\ x \in S_i \end{cases}
+$$
+e siano $x^*(S_i)$, $z^*(S_i)$, rispettivamente, la soluzione ottima ed il valore ottimo.
+
+>[!question] Osservazione
+>La [[Algoritmi#^dividi|partizione]] introdotta consente di scrivere il problema $(PLI)$ come
+>$$
+>z^*_{PLI} = \min\{c^\top x : x \in S\} = \min\{z^*(S_i) : i \in \{1,\dots,k\}\}
+>$$
+>dove il $\min$ sui sottoproblemi è la [[Algoritmi#^combina|ricomposizione]] delle soluzioni.
+>Affinché l'approccio sia efficiente, dovrebbero verificarsi le due condizioni seguenti:
+>- il singolo sottoproblema sia decisamente più facile da risolvere del problema originario;
+>- il numero di sottoproblemi non sia troppo grande.
+>
+>Si tratta di condizioni contrapposte: il singolo sottoproblema è tanto più facile da risolvere quanto più piccola è la sua regione ammissibile, cioè quanto più grande è $k$.
+>Il caso limite si ha per $|S_i| = 1$ per ogni $i \in \{1,\dots,k\}$, cioè $k = |S|$, che coincide con l'**enumerazione totale** delle soluzioni ammissibili.
+
+Partizionando inizialmente $S$ in un piccolo numero $k$ di sottoinsiemi si può procedere con la seguente
+
+>[!important] Strategia iterativa
+>1. esamina il sottoproblema $(S_i)$
+>2. se il sottoproblema $(S_i)$ è sufficientemente facile, risolvilo
+>3. altrimenti, separa ulteriormente la regione $S_i$ in parti, ovvero genera due o più sottoproblemi di $(S_i)$
+
+>[!important] Schema algoritmico
+>Alla generica iterazione è disponibile una **lista di sottoproblemi non ancora risolti**.
+>- Si estrae il sottoproblema candidato corrente $(S_i)$.
+>- Se $(S_i)$ può essere risolto, si passa ad esaminare un altro problema candidato; altrimenti, partizionando $S_i$ si generano nuovi sottoproblemi da aggiungere alla lista.
+>- Si continua fino all'esaurimento della lista di sottoproblemi da esaminare.
+>- Indicando la migliore soluzione ammissibile disponibile ad una certa iterazione come **ottimo corrente**, all'arresto della procedura l'ottimo corrente coinciderà con l'ottimo globale del problema $(PLI)$.
+>
+>La cardinalità finita della regione $S$ garantisce che questa procedura terminerà in un numero finito di passi.
+
+**Tecniche di branching**
+Partizionare la regione ammissibile di un problema (o sottoproblema) di PLI, rispetto ad una variabile opportunamente scelta, detta **variabile di branching**.
+
+#### Separazione binaria
+- È una tecnica basata sull'introduzione di **vincoli disgiuntivi**.
+- Sia $x_j$ la variabile su cui intendiamo effettuare la separazione.
+- Ricordiamo che $x_j$ deve soddisfare i vincoli:
+$$
+l_j \leq x_j \leq u_j, \quad x_j \in \mathbb{Z}
+$$
+con $l_j, u_j \in \mathbb{Z}$.
+
+Fissato un valore intero $\alpha \in [l_j, u_j]$, l'insieme $S$ può essere suddiviso in due parti ponendo:
+- $S_1 = \{x \in S : x_j \leq \alpha\}$
+- $S_2 = \{x \in S : x_j \geq \alpha + 1\}$
+
+I due vincoli introdotti per definire i sottoproblemi sono mutuamente esclusivi, e ciò garantisce che i sottoinsiemi $S_1$ e $S_2$ siano disgiunti $S_{1} \cap S_{2} = \emptyset$.
+
+Si ottiene una partizione dell'insieme $S = \Omega(PLI)$, non del poliedro $P = \Omega(PL)$.
+La parte del poliedro $P$ esclusa dalla separazione non contiene alcun punto di $S$, semplicemente perché, per costruzione:
+$$
+\alpha < x_j < \alpha + 1 \ \Rightarrow \ x_j \notin \mathbb{Z} \qquad \forall x \in P \setminus (P_1 \cup P_2)
+$$
+
+Si genera un **albero** in cui ogni nodo ha esattamente due figli (**albero binario**).
+
+![[Programmazione lineare intera-separazione-binaria.svg|center|480]]
+Facendo in questo modo mi sono liberato di punti che sicuramente non sono a coordinate intere (la fascia tra $x = 3$ e $x = 4$).
+### Bounding
+**Obiettivo**
+Rendere più veloce ed efficace l'esplorazione della regione ammissibile $S$.
+
+**Strategia (per problemi di minimo)**
+L'algoritmo inizializza ed iterativamente aggiorna un **intervallo di incertezza** $[L, U]$ che contiene il valore ottimo incognito del problema:
+$$
+L \leq z^*_{PLI} \leq U
+$$
+$L$ è un estremo inferiore, o **lower bound**, mentre $U$ è un estremo superiore o **upper bound** sul valore ottimo che occorre determinare, con $U \in \mathbb{Z}$.
+
+>[!question] Osservazione
+>Un criterio di arresto per l'algoritmo è associato alla condizione:
+>$$
+>U - L < 1
+>$$
+>che garantisce che $z^*_{PLI} = U$ (per un problema di minimo).
+
+L'ottimo del rilassato fornisce un lower bound, mentre l'upper bound è fornito dal minimo dei valori precedentemente trovato.
+
+**Calcolo dell'upper bound (per problemi di minimo)**
+- Nota una soluzione ammissibile $\hat{x} \in S$ si può porre
+$$
+U = c^\top \hat{x}
+$$
+perché, per definizione di minimo globale,
+$$
+z^*_{PLI} \leq c^\top x \quad \forall x \in S.
+$$
+- Quindi $U$ può essere inizializzato calcolando una qualunque soluzione ammissibile $\hat{x}$ per il problema (memorizzando $\hat{x}$).
+- Ogni volta che nel corso delle iterazioni viene calcolata una nuova soluzione ammissibile $x \in S$ per cui
+$$
+c^\top x < U
+$$
+si aggiorna $U = c^\top x$ (e si memorizza $\hat{x} := x$).
+
+**Calcolo del lower bound (per problemi di minimo)**
+Si calcola un lower bound mediante la risoluzione di un problema rilassato $(R)$ di $(PLI)$.
+$$
+(R) \begin{cases} \min & g(x) \\ & x \in \Omega(R) \end{cases}
+$$
+tale che
+1. $S \subseteq \Omega(R)$
+2. $g(x) \leq c^\top x$ per ogni $x \in S$
+
+Ricordiamo che:
+- se $(R)$ è inammissibile lo è anche $(PLI)$
+- se $x^*(R)$ è soluzione ottima di $(R)$, allora $g(x^*(R)) \leq z^*_{PLI}$
+- se $x^*(R) \in S$ e $g(x) = c^\top x$ allora $x^*(R)$ è soluzione ottima per $(PLI)$
+
+Per capire se un problema è più facile provo a risolvere il problema rilassato nel continuo con l'algoritmo del simplesso:
+- $(R)$ dovrebbe essere molto più facile da risolvere rispetto a $(PLI)$
+- $(R)$ non dovrebbe discostarsi troppo dal problema originario, in modo che il lower bound $L$ che esso fornisce sia una buona stima di $z^*(PLI)$
+Se il simplesso fornisce una soluzione frazionaria allora il problema non è facile da risolvere e procedo a suddividere il sottoproblema.
+
+- Tali obiettivi sono solitamente contrapposti: più semplice è $(R)$, maggiore è il **gap**: $z^*(PLI) - L$.
+- Utilizzeremo il rilassamento lineare.
+- Una volta calcolato, $L$ non verrà più modificato nel corso dell'algoritmo, lasciando al decremento di $U$ il compito di ridurre l'ampiezza dell'intervallo di incertezza iniziale.
+- L'idea del bounding non è utile solo in relazione al problema $(PLI)$, per la determinazione di $[L, U]$ ed il conseguente criterio di arresto: essa risulta di fondamentale importanza anche nell'affrontare i singoli sottoproblemi $(S_i)$ via via generati.
+
+>[!important] Approccio iterativo
+>Piuttosto che risolvere il generico sottoproblema $(S_i)$ si risolve un suo rilassato $(R_i)$, accontentandosi di calcolare un lower bound $L_i \leq z^*(S_i)$
+>$$
+>(S_i) \begin{cases} \min c^\top x \\ x \in P_i \cap \mathbb{Z}^n \end{cases}
+>\qquad
+>(R_i) \begin{cases} \min c^\top x \\ x \in P_i \end{cases}
+>$$
+>indicando con
+>- $x^*(S_i)$ e $x^*(R_i)$ le soluzioni ottime
+>- $z^*(S_i)$ e $z^*(R_i)$ i valori delle funzioni obiettivo all'ottimo
+>
+>si ha
+>$$
+>L_i = z^*(R_i) = c^\top x^*(R_i) \leq c^\top x^*(S_i) = z^*(S_i)
+>$$
+
+Il lower bound ci dà in criterio di arresto per il sottoproblema, ci dice quando non ha più senso suddividere il sottoproblema.
+
+>[!question] Osservazioni
+>- Risolvere $(R_i)$ è sufficiente per stabilire se sia utile separare ulteriormente il sottoproblema $(S_i)$ alla ricerca della sua soluzione ottima
+>- Rispetto alla rappresentazione del processo mediante l'albero di Branch-and-bound, qualora un sottoproblema non venga ulteriormente separato, il corrispondente nodo diventa un nodo foglia (si parla di **chiusura** o **pruning** del sottoproblema)
+
+**Criteri di branching/pruning di $(R_i)$**
+1. $P_i = \emptyset$ - **pruning**
+   Se $(R_i)$ è inammissibile allora $(S_i)$ è inammissibile;
+   
+2. $L_i \geq U$ - **pruning**
+   Non è utile proseguire nella risoluzione di $(S_i)$, infatti $$z^*_{PLI} \leq U \leq L_i \leq z^*(S_i)$$Il lower bound del problema $i$esimo $L_i$ è peggiore dell'upper bound $U$, non ha senso continuare a decomporre;
+   
+3. $L_i < U \ \wedge \ x^*(R_i) \in S_i$ - **pruning**
+   Il sottoproblema $(S_i)$ è risolto (e si aggiorna l'ottimo corrente).
+   Ho risolto il rilassato, ha coordinate intere nella soluzione e ha valore obiettivo minore della corrente (**condizione di aggiornamento dell'ottimo corrente**).
+   Il sottoproblema è risolto, posso eliminarlo;
+   
+4. $L_i < U \ \wedge \ x^*(R_i) \notin S_i$ - **branching**
+   La soluzione del rilassato ha qualche componente frazionaria e inoltre e potrei andare meglio ($L_i < U$);
+   Si procede a separare $(S_i)$.
+
+### Schema dell'algoritmo Branch-and-bound
+1. **Inizializzazione**
+$(S_0) := (S)$, $Q = \{(S_0)\}$; inizializza $\hat{x}$ e $U$.
+2. **Test di Arresto 1**
+Se $Q = \emptyset \to$ STOP: $z^*(PLI) = U$, $x^*(PLI) = \hat{x}$.
+3. **Scelta del sottoproblema candidato**
+Estrai un problema $(S_i)$ da $Q$; $Q := Q \setminus \{(S_i)\}$
+4. **Calcolo del Lower Bound**
+Risolvi un rilassato $(R_i)$ di $(S_i)$: siano $x^*(R_i)$ la soluzione ottima e $L_i = c^\top x^*(R_i)$ il valore ottimo. Se $i = 0$, poni $L := L_0$
+5. **Test di chiusura del sottoproblema**
+	- Se $P_i = \emptyset \Rightarrow$ chiudi $(S_i) \to$ Vai a 2
+	- Se $L_i \geq U \Rightarrow$ chiudi $(S_i) \to$ Vai a 2
+	- Se $x^*(R_i) \in S_i \Rightarrow$
+		- chiudi $(S_i)$ e aggiorna l'ottimo corrente: $U := L_i$, $\hat{x} := x^*(R_i)$
+		- **Test di Arresto 2**: se $U - L < 1 \to$ STOP: $z^*(PLI) = U$, $x^*(PLI) = \hat{x}$
+		- Vai a 2
+6. **Separazione**
+Separa $(S_i)$ in sottoproblemi e inseriscili in $Q \to$ Vai a 3.

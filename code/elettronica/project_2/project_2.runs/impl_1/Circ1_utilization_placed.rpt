@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Wed Dec  2 19:22:59 2026
+| Date         : Thu Dec  3 14:50:01 2026
 | Host         : VivobookDavide running 64-bit CachyOS
 | Command      : report_utilization -file Circ1_utilization_placed.rpt -pb Circ1_utilization_placed.pb
 | Design       : Circ1

@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Wed Dec  2 19:23:14 2026
+| Date         : Thu Dec  3 14:50:23 2026
 | Host         : VivobookDavide running 64-bit CachyOS
 | Command      : report_bus_skew -warn_on_violation -file Circ1_bus_skew_routed.rpt -pb Circ1_bus_skew_routed.pb -rpx Circ1_bus_skew_routed.rpx
 | Design       : Circ1

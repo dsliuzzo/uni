@@ -1,0 +1,88 @@
+<svg stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" fill="#b8b8b8" width="960" height="324" viewBox="0 0 960 324">
+<style>text{font-family:"Helvetica Neue",Arial,sans-serif;text-anchor:middle;dominant-baseline:central} .k{font-size:18px} .c{font-size:15px;font-style:italic;fill:#9a9a9a} .p{font-size:18px} .s{font-size:15px}</style>
+<defs><marker id="ahb" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7aa2d6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ahg" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="aho" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#d6a26c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="350.0" y="10" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="362.0" y1="10" x2="362.0" y2="60" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="412.0" y1="10" x2="412.0" y2="60" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="424.0" y1="10" x2="424.0" y2="60" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="474.0" y1="10" x2="474.0" y2="60" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="486.0" y1="10" x2="486.0" y2="60" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="536.0" y1="10" x2="536.0" y2="60" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="548.0" y1="10" x2="548.0" y2="60" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="598.0" y1="10" x2="598.0" y2="60" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="387.0" y="35.0" class="k" fill="#d6a26c" font-weight="700">100</text>
+<text x="449.0" y="35.0" class="k" fill="#d6a26c" font-weight="700">200</text>
+<text x="624.0" y="35.0" class="c" style="text-anchor:start">nodo non foglia: solo chiavi</text>
+<rect x="34.0" y="130" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="46.0" y1="130" x2="46.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="96.0" y1="130" x2="96.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="46.0" y1="155.0" x2="96.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="108.0" y1="130" x2="108.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="158.0" y1="130" x2="158.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="108.0" y1="155.0" x2="158.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="170.0" y1="130" x2="170.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="220.0" y1="130" x2="220.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="170.0" y1="155.0" x2="220.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="232.0" y1="130" x2="232.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="282.0" y1="130" x2="282.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="232.0" y1="155.0" x2="282.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="71.0" y="142.5" class="k" fill="#b8b8b8">50</text>
+<text x="133.0" y="142.5" class="k" fill="#b8b8b8">80</text>
+<text x="195.0" y="142.5" class="k" fill="#d6a26c" font-weight="700">100</text>
+<path d="M356.0 60 L356.0 90 L164.0 90 L164.0 128" fill="none" stroke="#7aa2d6" stroke-width="2" marker-end="url(#ahb)"/>
+<circle cx="71.0" cy="167.5" r="3.5" fill="#d6a26c"/>
+<path d="M71.0 167.5 L71.0 242" fill="none" stroke="#d6a26c" stroke-width="2" marker-end="url(#aho)" stroke-dasharray="6 4"/>
+<circle cx="133.0" cy="167.5" r="3.5" fill="#d6a26c"/>
+<path d="M133.0 167.5 L133.0 242" fill="none" stroke="#d6a26c" stroke-width="2" marker-end="url(#aho)" stroke-dasharray="6 4"/>
+<circle cx="195.0" cy="167.5" r="3.5" fill="#d6a26c"/>
+<path d="M195.0 167.5 L195.0 242" fill="none" stroke="#d6a26c" stroke-width="2" marker-end="url(#aho)" stroke-dasharray="6 4"/>
+<path d="M298.0 146 L346.0 146" fill="none" stroke="#b8b8b8" stroke-width="2.5" marker-end="url(#ahg)"/>
+<path d="M346.0 166 L298.0 166" fill="none" stroke="#b8b8b8" stroke-width="2.5" marker-end="url(#ahg)"/>
+<rect x="350.0" y="130" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="362.0" y1="130" x2="362.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="412.0" y1="130" x2="412.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="362.0" y1="155.0" x2="412.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="424.0" y1="130" x2="424.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="474.0" y1="130" x2="474.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="424.0" y1="155.0" x2="474.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="486.0" y1="130" x2="486.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="536.0" y1="130" x2="536.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="486.0" y1="155.0" x2="536.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="548.0" y1="130" x2="548.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="598.0" y1="130" x2="598.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="548.0" y1="155.0" x2="598.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="387.0" y="142.5" class="k" fill="#b8b8b8">110</text>
+<text x="449.0" y="142.5" class="k" fill="#b8b8b8">180</text>
+<text x="511.0" y="142.5" class="k" fill="#d6a26c" font-weight="700">200</text>
+<path d="M418.0 60 L418.0 90 L450.0 90 L450.0 128" fill="none" stroke="#7aa2d6" stroke-width="2" marker-end="url(#ahb)"/>
+<circle cx="387.0" cy="167.5" r="3.5" fill="#d6a26c"/>
+<path d="M387.0 167.5 L387.0 242" fill="none" stroke="#d6a26c" stroke-width="2" marker-end="url(#aho)" stroke-dasharray="6 4"/>
+<circle cx="449.0" cy="167.5" r="3.5" fill="#d6a26c"/>
+<path d="M449.0 167.5 L449.0 242" fill="none" stroke="#d6a26c" stroke-width="2" marker-end="url(#aho)" stroke-dasharray="6 4"/>
+<circle cx="511.0" cy="167.5" r="3.5" fill="#d6a26c"/>
+<path d="M511.0 167.5 L511.0 242" fill="none" stroke="#d6a26c" stroke-width="2" marker-end="url(#aho)" stroke-dasharray="6 4"/>
+<path d="M614.0 146 L662.0 146" fill="none" stroke="#b8b8b8" stroke-width="2.5" marker-end="url(#ahg)"/>
+<path d="M662.0 166 L614.0 166" fill="none" stroke="#b8b8b8" stroke-width="2.5" marker-end="url(#ahg)"/>
+<rect x="666.0" y="130" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="678.0" y1="130" x2="678.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="728.0" y1="130" x2="728.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="678.0" y1="155.0" x2="728.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="740.0" y1="130" x2="740.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="790.0" y1="130" x2="790.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="740.0" y1="155.0" x2="790.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="802.0" y1="130" x2="802.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="852.0" y1="130" x2="852.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="802.0" y1="155.0" x2="852.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="864.0" y1="130" x2="864.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="914.0" y1="130" x2="914.0" y2="180" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="864.0" y1="155.0" x2="914.0" y2="155.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="703.0" y="142.5" class="k" fill="#b8b8b8">300</text>
+<text x="765.0" y="142.5" class="k" fill="#b8b8b8">600</text>
+<path d="M480.0 60 L480.0 90 L796.0 90 L796.0 128" fill="none" stroke="#7aa2d6" stroke-width="2" marker-end="url(#ahb)"/>
+<circle cx="703.0" cy="167.5" r="3.5" fill="#d6a26c"/>
+<path d="M703.0 167.5 L703.0 242" fill="none" stroke="#d6a26c" stroke-width="2" marker-end="url(#aho)" stroke-dasharray="6 4"/>
+<circle cx="765.0" cy="167.5" r="3.5" fill="#d6a26c"/>
+<path d="M765.0 167.5 L765.0 242" fill="none" stroke="#d6a26c" stroke-width="2" marker-end="url(#aho)" stroke-dasharray="6 4"/>
+<rect x="34.0" y="244" width="892" height="40" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="480.0" y="264" class="c">file dati</text>
+</svg>

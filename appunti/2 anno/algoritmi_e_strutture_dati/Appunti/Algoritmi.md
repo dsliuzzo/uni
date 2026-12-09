@@ -12,13 +12,13 @@ Per la risoluzione di `RisolviDI(P)`
    verifichiamo se la dimensione del problema è banale e quindi può essere risolta senza ulteriori chiamate ricorsive
    *es.* nella ricerca la lista è vuota o ha un solo elemento
 2. `SP = dividi(P)`
-   genero istanze diverse dello stesso problema partendo dalla istanza iniziale, se la dimensione delle nuove istanze è minore di quella di partenza posso utilizzare la ricorsione, in quanto sicuramente si arriverà alla istanza banale
+   genero istanze diverse dello stesso problema partendo dalla istanza iniziale, se la dimensione delle nuove istanze è minore di quella di partenza posso utilizzare la ricorsione, in quanto sicuramente si arriverà alla istanza banale ^dividi
 3. `SOL=[]`
    creo un vettore delle sottoistanze
 4. `for i in range(SP.length): SOL[i] = RisolviDI(SP[i])`
    per ognuna delle sottoistanze richiamo l'algoritmo iniziale ricorsivamente
 5. `return combina(SOL)`
-   unisco le soluzioni delle chiamate ricorsive
+   unisco le soluzioni delle chiamate ricorsive ^combina
 
 Distinguiamo due tipi di problemi
 - **Tipo 1**

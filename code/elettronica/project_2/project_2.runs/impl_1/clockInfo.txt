@@ -1,6 +1,6 @@
 -------------------------------------
 | Tool Version : Vivado v.2026.1
-| Date         : Wed Dec  2 19:22:59 2026
+| Date         : Thu Dec  3 14:49:59 2026
 | Host         : VivobookDavide
 | Design       : design_1
 | Device       : xc7z020-clg400-3--

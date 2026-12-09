@@ -1,6 +1,8 @@
 #basi_di_dati 
 #appunti 
 
+giuseppe.nardiello@dimes.unical.it
+
 # Prova esame 29 giugno 2018
 ## Esercizio 1
 ### A
@@ -151,7 +153,6 @@ $$
 # Prova esame 8 luglio 2019
 ## Esercizio 1
 ### A
-![[prova esame 08.07.2019 es 1]]
 ![[prova esame 08.07.2019 es 1]]
 ### B
 $$
@@ -1143,3 +1144,25 @@ AND NA.n IN(SELECT MAX(NA2.n)
 			WHERE NA2.scrittore = S2.CF
 			AND S2.citta = S1.citta)
 ```
+
+
+
+
+
+
+
+---
+
+definizione formale di chiave candidata (modello er - modello relazionale)
+
+definizione formale di chiave esterna (modello er - modello relazionale)
+
+differenza tra schema di relazione e istanza di relazione
+1. insieme ordinato di attributi che caratterizzano la relazione - prodotto cartesiano del dominio degli attributi
+2. la struttura della tabella - sottoinsieme dello schema - insieme di tuple che possono essere contenute all'interno di una tabella
+
+dato uno schema di relazione...
+data la chiave definita come
+si definisce chiave candidata
+se per ogni tupla
+succede qualcosa

@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Wed Dec  2 19:23:13 2026
+| Date         : Thu Dec  3 14:50:22 2026
 | Host         : VivobookDavide running 64-bit CachyOS
 | Command      : report_timing_summary -max_paths 10 -routable_nets -report_unconstrained -file Circ1_timing_summary_routed.rpt -pb Circ1_timing_summary_routed.pb -rpx Circ1_timing_summary_routed.rpx -warn_on_violation
 | Design       : Circ1

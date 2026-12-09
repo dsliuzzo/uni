@@ -5,14 +5,4 @@ Running: /home/dsliuzzo/Vivado/2026.1/Vivado/bin/unwrapped/lnx64.o/xelab --incr 
 INFO: [XSIM 43-3493] Using 8 slave threads.
 Starting static elaboration
 Completed static elaboration
-Starting simulation data flow analysis
-Completed simulation data flow analysis
-Time Resolution for simulation is 1ps
-Compiling package std.standard
-Compiling package std.textio
-Compiling package ieee.std_logic_1164
-Compiling package ieee.numeric_std
-Compiling architecture behavioral of entity xil_defaultlib.RCANbit [rcanbit_default]
-Compiling architecture structural of entity xil_defaultlib.Circ1 [circ1_default]
-Compiling architecture mysim of entity xil_defaultlib.testb
-Built simulation snapshot testb_behav
+INFO: [XSIM 43-4323] No Change in HDL. Linking previously generated obj files to create kernel

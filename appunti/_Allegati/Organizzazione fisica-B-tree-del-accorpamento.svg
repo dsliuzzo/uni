@@ -1,0 +1,131 @@
+<svg stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" fill="#b8b8b8" width="900" height="570" viewBox="0 0 900 570">
+<style>text{font-family:"Helvetica Neue",Arial,sans-serif;text-anchor:middle;dominant-baseline:central} .k{font-size:18px} .c{font-size:15px;font-style:italic;fill:#9a9a9a} .p{font-size:18px} .s{font-size:15px}</style>
+<defs><marker id="ahb" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7aa2d6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ahg" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="aho" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#d6a26c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text x="20" y="34" class="c" style="text-anchor:start">prima</text>
+<g transform="translate(30.0,30)"><rect x="290.0" y="0" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="302.0" y1="0" x2="302.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="352.0" y1="0" x2="352.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="302.0" y1="25.0" x2="352.0" y2="25.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="364.0" y1="0" x2="364.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="414.0" y1="0" x2="414.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="364.0" y1="25.0" x2="414.0" y2="25.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="426.0" y1="0" x2="426.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="476.0" y1="0" x2="476.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="426.0" y1="25.0" x2="476.0" y2="25.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="488.0" y1="0" x2="488.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="538.0" y1="0" x2="538.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="488.0" y1="25.0" x2="538.0" y2="25.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="327.0" y="12.5" class="k" fill="#b8b8b8">300</text>
+<text x="389.0" y="12.5" class="k" fill="#b8b8b8">1000</text>
+<rect x="0.0" y="112" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="12.0" y1="112" x2="12.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="62.0" y1="112" x2="62.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="12.0" y1="137.0" x2="62.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="74.0" y1="112" x2="74.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="124.0" y1="112" x2="124.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="74.0" y1="137.0" x2="124.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="136.0" y1="112" x2="136.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="186.0" y1="112" x2="186.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="136.0" y1="137.0" x2="186.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="198.0" y1="112" x2="198.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="248.0" y1="112" x2="248.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="198.0" y1="137.0" x2="248.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="37.0" y="124.5" class="k" fill="#b8b8b8">50</text>
+<text x="99.0" y="124.5" class="k" fill="#e07b6a" font-weight="700">100</text>
+<line x1="83.0" y1="136.5" x2="115.0" y2="112.5" stroke="#e07b6a" stroke-width="2"/>
+<path d="M296.0 50 L296.0 80 L130.0 80 L130.0 110" fill="none" stroke="#7aa2d6" stroke-width="2" marker-end="url(#ahb)"/>
+<rect x="290.0" y="112" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="302.0" y1="112" x2="302.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="352.0" y1="112" x2="352.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="302.0" y1="137.0" x2="352.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="364.0" y1="112" x2="364.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="414.0" y1="112" x2="414.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="364.0" y1="137.0" x2="414.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="426.0" y1="112" x2="426.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="476.0" y1="112" x2="476.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="426.0" y1="137.0" x2="476.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="488.0" y1="112" x2="488.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="538.0" y1="112" x2="538.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="488.0" y1="137.0" x2="538.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="327.0" y="124.5" class="k" fill="#b8b8b8">400</text>
+<text x="389.0" y="124.5" class="k" fill="#b8b8b8">800</text>
+<path d="M358.0 50 L358.0 80 L398.0 80 L398.0 110" fill="none" stroke="#7aa2d6" stroke-width="2" marker-end="url(#ahb)"/>
+<rect x="580.0" y="112" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="592.0" y1="112" x2="592.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="642.0" y1="112" x2="642.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="592.0" y1="137.0" x2="642.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="654.0" y1="112" x2="654.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="704.0" y1="112" x2="704.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="654.0" y1="137.0" x2="704.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="716.0" y1="112" x2="716.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="766.0" y1="112" x2="766.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="716.0" y1="137.0" x2="766.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="778.0" y1="112" x2="778.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="828.0" y1="112" x2="828.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="778.0" y1="137.0" x2="828.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="617.0" y="124.5" class="k" fill="#b8b8b8">1800</text>
+<text x="679.0" y="124.5" class="k" fill="#b8b8b8">2000</text>
+<path d="M420.0 50 L420.0 80 L710.0 80 L710.0 110" fill="none" stroke="#7aa2d6" stroke-width="2" marker-end="url(#ahb)"/></g>
+<path d="M450.0 202 L450.0 246" fill="none" stroke="#b8b8b8" stroke-width="2" marker-end="url(#ahg)"/>
+<text x="464.0" y="224.0" class="c" style="text-anchor:start">cancello 100: il fratello è al minimo, non posso ridistribuire</text>
+<text x="324.0" y="272" class="p">50</text>
+<text x="366.0" y="278" class="p">,</text>
+<text x="408.0" y="272" class="p" fill="#d6a26c" font-weight="700">300</text>
+<ellipse cx="408.0" cy="272" rx="30" ry="17" fill="none" stroke="#d6a26c" stroke-width="2"/>
+<text x="450.0" y="278" class="p">,</text>
+<text x="492.0" y="272" class="p">400</text>
+<text x="534.0" y="278" class="p">,</text>
+<text x="576.0" y="272" class="p">800</text>
+<text x="450" y="310" class="c">4 chiavi entrano in un solo nodo: la chiave del padre scende e le due foglie si fondono</text>
+<path d="M450.0 332 L450.0 368" fill="none" stroke="#b8b8b8" stroke-width="2" marker-end="url(#ahg)"/>
+<text x="464.0" y="350.0" class="c" style="text-anchor:start">accorpo</text>
+<text x="20" y="392" class="c" style="text-anchor:start">dopo</text>
+<g transform="translate(175.0,388)"><rect x="145.0" y="0" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="157.0" y1="0" x2="157.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="207.0" y1="0" x2="207.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="157.0" y1="25.0" x2="207.0" y2="25.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="219.0" y1="0" x2="219.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="269.0" y1="0" x2="269.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="219.0" y1="25.0" x2="269.0" y2="25.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="281.0" y1="0" x2="281.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="331.0" y1="0" x2="331.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="281.0" y1="25.0" x2="331.0" y2="25.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="343.0" y1="0" x2="343.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="393.0" y1="0" x2="393.0" y2="50" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="343.0" y1="25.0" x2="393.0" y2="25.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="182.0" y="12.5" class="k" fill="#b8b8b8">1000</text>
+<rect x="0.0" y="112" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="12.0" y1="112" x2="12.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="62.0" y1="112" x2="62.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="12.0" y1="137.0" x2="62.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="74.0" y1="112" x2="74.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="124.0" y1="112" x2="124.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="74.0" y1="137.0" x2="124.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="136.0" y1="112" x2="136.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="186.0" y1="112" x2="186.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="136.0" y1="137.0" x2="186.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="198.0" y1="112" x2="198.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="248.0" y1="112" x2="248.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="198.0" y1="137.0" x2="248.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="37.0" y="124.5" class="k" fill="#b8b8b8">50</text>
+<text x="99.0" y="124.5" class="k" fill="#d6a26c" font-weight="700">300</text>
+<text x="161.0" y="124.5" class="k" fill="#b8b8b8">400</text>
+<text x="223.0" y="124.5" class="k" fill="#b8b8b8">800</text>
+<path d="M151.0 50 L151.0 80 L130.0 80 L130.0 110" fill="none" stroke="#7aa2d6" stroke-width="2" marker-end="url(#ahb)"/>
+<rect x="290.0" y="112" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="302.0" y1="112" x2="302.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="352.0" y1="112" x2="352.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="302.0" y1="137.0" x2="352.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="364.0" y1="112" x2="364.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="414.0" y1="112" x2="414.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="364.0" y1="137.0" x2="414.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="426.0" y1="112" x2="426.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="476.0" y1="112" x2="476.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="426.0" y1="137.0" x2="476.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="488.0" y1="112" x2="488.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="538.0" y1="112" x2="538.0" y2="162" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="488.0" y1="137.0" x2="538.0" y2="137.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="327.0" y="124.5" class="k" fill="#b8b8b8">1800</text>
+<text x="389.0" y="124.5" class="k" fill="#b8b8b8">2000</text>
+<path d="M213.0 50 L213.0 80 L420.0 80 L420.0 110" fill="none" stroke="#7aa2d6" stroke-width="2" marker-end="url(#ahb)"/></g>
+</svg>

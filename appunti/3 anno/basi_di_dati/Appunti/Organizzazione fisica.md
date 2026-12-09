@@ -332,6 +332,8 @@ Ogni livello legge un bit in più della chiave, partendo dall'ultimo. Solo le fo
 >| obiettivo | un solo accesso al disco | spostare poche chiavi tra macchine |
 
 # B-tree
+>[!important] B-tree
+>Una struttura di indicizzazione secondaria utile a indicizzare le chiavi di un database.
 ## Perché serve un indice
 ### Limiti dell'hashing
 Le tecniche di hashing viste finora ereditano il fatto che, per accedere a una tupla specifica, bisogna accedere a una pagina. Un'organizzazione con hashing **decide dove mettere la tupla**, e questo crea due problemi:
@@ -363,7 +365,7 @@ Se ci sono altri criteri di ricerca si può creare un ulteriore albero: punta al
 >Serve un AVL efficiente in memoria secondaria.
 
 ## Struttura del B-tree
-La soluzione è il **B-tree**: un albero di ricerca **$m$-ario bilanciato** (mantenere il bilanciamento non è un'operazione costosa) e **compatto**, in modo da supportare le ricerche.
+La soluzione è il **B-tree**: un albero di ricerca **$m$-ario bilanciato** (mantenere il bilanciamento non è un'operazione costosa) e **compatto**, in modo da ottimizzare le ricerche, basata su un determinato attributo.
 
 - Ogni nodo è una **pagina**, e in ogni pagina si mettono molte chiavi.
 - Per ogni chiave c'è scritto dove si trova la tupla corrispondente (puntatore all'area dati).
@@ -386,13 +388,220 @@ Questo B-tree di esempio ha $m = 5$:
 Conviene che l'indice sia popolato nel modo più **compatto** possibile, per fare meno accessi alla memoria secondaria.
 
 >[!important] Proprietà del B-tree di grado $m$
->- ogni nodo intermedio (tutti tranne radice e foglie) ha almeno $\left\lceil  \frac{m}{2}  \right\rceil$ figli
+>- **riempimento minimo**: ogni nodo intermedio (tutti tranne radice e foglie) ha almeno $\left\lceil  \frac{m}{2}  \right\rceil$ figli
 >- ogni foglia ha almeno $\left\lceil  \frac{m}{2}  \right\rceil-1$ chiavi
 >- per ogni nodo, $x$ figli $\implies x-1$ chiavi
 >- i nodi sono internamente ordinati
->- l'albero è **bilanciato**: **tutte le foglie sono allo stesso livello**. Questa proprietà garantisce la ricerca con costo $\log_m N$, con $N$ numero di tuple
+>- l'albero è **fortemente bilanciato**: **tutte le foglie sono allo stessa altezza**. Questa proprietà garantisce la ricerca con costo $\log_m N$, con $N$ numero di tuple
 
-Gli algoritmi di inserimento usati per costruire la struttura garantiscono queste proprietà.
 
-$m$ dipende dalla grandezza dei puntatori e dalla grandezza delle pagine: con pagine da $4 \ \text{KB}$ e puntatori da $32 \ \text{bit}$ ci possono essere anche 200 chiavi in una sola pagina $\implies \log_{200} N$.
-Mantenendo la radice in memoria, fino a $8 \cdot 10^6$ tuple bisogna fare solo un accesso in memoria per l'indicizzazione.
+### Altezza dell'albero
+**Altezza nel caso peggiore**
+Il caso peggiore è quello in cui sfrutto lo spazio nel modo peggiore possibile: **tutti i nodi sono pieni al minimo**.
+
+>[!check] Esempio
+>Con $m = 5$ la radice ha $1$ chiave ($2$ figli), i nodi intermedi hanno $\left\lceil \frac{m}{2} \right\rceil = 3$ figli ($2$ chiavi) e le foglie hanno $2$ chiavi: in tutto $1+2 \cdot 2 + 6 \cdot 2 = 17$ chiavi, di cui $12$ nelle foglie.
+>![[Organizzazione fisica-B-tree-altezza-minimo.svg|center|600]]
+
+ma $h$ quanto vale e come varia?
+Si calcolano i due casi estremi. Supponendo che:
+- $\mathcal{P}$: numero di pagine del B-tree;
+- $\mathbb{N}$: numero di tuple;
+- $h$: altezza;
+- $m$: grado (numero degli archi);
+
+**Riempimento massimo**
+Quando il riempimento è massimo la radice contiene $m-1$ chiavi:
+$$
+\mathcal{P} = 1 + m + m^2 + \dots + m^{h-1} = \sum_{k=0}^{h-1}m^k = \frac{m^h-1}{m-1}
+$$
+con tutti i nodi pieni ogni pagina contiene $m-1$ chiavi, quindi:
+$$
+\mathbb{N} = (m-1)\mathcal{P} = (m-1) \cdot \frac{m^h - 1}{m-1} = m^h -1
+$$
+di conseguenza l'altezza
+$$
+\displaylines{
+m^h = \mathbb{N} + 1 \\
+\log_m(m^h) = \log_m (\mathbb{N} + 1) \\
+h = \log_m(\mathbb{N} + 1)
+}
+$$
+abbiamo quindi trovato un **lower bound** per l'altezza dell'albero
+$$
+h \geq \log_m (\mathbb{N} + 1) \quad \text{LOWER BOUND}
+$$
+
+**Riempimento minimo**
+Quando il riempimento è minimo la radice contiene 1 chiave ($\left\lceil  \frac{m}{2}  \right\rceil$ può non valere per la radice):
+$$
+\displaylines{
+\begin{array}{rl}
+\mathcal{P} & = 1 + 2 + 2 \cdot \left\lceil  \frac{m}{2}  \right\rceil + 2 \cdot \left\lceil  \frac{m}{2}  \right\rceil^2 + \dots + 2 \cdot \left\lceil  \frac{m}{2}  \right\rceil^{h-2} \\
+& = 1 + 2 \left[ 1 + \left\lceil  \frac{m}{2}  \right\rceil + \left\lceil  \frac{m}{2}  \right\rceil^2 + \dots + \left\lceil  \frac{m}{2}  \right\rceil^{h-2}   \right]  \\
+& =1+ 2 \frac{\left\lceil  \frac{m}{2}  \right\rceil^{h-1}-1}{\left\lceil  \frac{m}{2}  \right\rceil - 1 }  
+\end{array}
+}
+$$
+il numero di nodi sarà pari al numero di pagine (escluso il nodo radice) moltiplicato per il numero minimo di nodi per ogni pagina
+$$
+\mathbb{N} = 1 + (\mathcal{P} - 1) \left( \left\lceil  \frac{m}{2}  \right\rceil  -1\right) = 1 + 2 \left\lceil  \frac{m}{2}  \right\rceil^{h-1} - 2 = 2 \left\lceil  \frac{m}{2}  \right\rceil^{h-1} - 1
+$$
+Quindi:
+$$
+\displaylines{
+\left\lceil  \frac{m}{2}  \right\rceil^{h-1} = \frac{\mathbb{N} + 1}{2} \\
+\log_{\left\lceil  \frac{m}{2}  \right\rceil }\left( \left\lceil  \frac{m}{2}  \right\rceil^{h-1}  \right) = \log_{\left\lceil  \frac{m}{2}  \right\rceil } \left( \frac{\mathbb{N} + 1}{2} \right) \\
+h-1 = \log_{\left\lceil  \frac{m}{2}  \right\rceil } \left( \frac{\mathbb{N} + 1}{2} \right) \\
+h = \log_{\left\lceil  \frac{m}{2}  \right\rceil } \left( \frac{\mathbb{N} + 1}{2} \right) + 1
+}
+$$
+il che ci permette di determinare un **upper bound** per l'altezza dell'albero
+$$
+h \leq 1 + \log_{\left\lceil  \frac{m}{2}  \right\rceil } \left( \frac{\mathbb{N} + 1}{2} \right) \quad \text{UPPER BOUND}
+$$
+Quando il riempimento si avvicina al minimo l'albero va **ricompattato**.
+
+## Operazioni sui B-tree
+Nell'esecuzione di operazioni all'interno di un B-tree, è necessario rispettare le proprietà per minimizzare i costi.
+### Ricerca
+Per effettuare una ricerca di una chiave $x$ vengono eseguiti i seguenti passi:
+1. Leggo la pagina radice (1 accesso a disco);
+2. confronto $x$ con le chiavi della pagina, già in memoria centrale (costo trascurabile);
+3. se $x = k_i$ ho trovato la tupla, e i dati sono già nella pagina che ho letto;
+4. altrimenti scendo nel puntatore $p_i$ tale che $k_i < x < k_{i+1}$ e ripeto.
+
+Ogni livello costa un solo accesso alla pagina, ma ogni pagina ha tantissimi figli, quindi l'albero è molto basso: con $m$ figli per nodo l'altezza è circa $\log_m n$ invece di $\log_2 n$.
+Questo avviene perché conviene che l'indice sia popolato nel modo più compatto possibile, per fare meno accessi alla memoria secondaria: infatti la radice si tiene sempre in memoria centrale.
+
+>[!question] Quante tuple con $m = 200$
+>$m$ dipende dalla grandezza dei puntatori e delle pagine: con pagine da $4 \ KB$ e puntatori da $32$ bit ci possono essere anche 200 chiavi in una sola pagina, quindi la ricerca costa $\log_{200} N$.
+>Con i nodi tutti pieni l'altezza dell'albero è $h = \log_m n$, quindi $n = m^h$. Con $m = 200$ e $h = 3$ si possono rappresentare $n = 200^3 = 8 \cdot 10^8$ tuple rispetto a una chiave. La ricerca attraversa $h = 3$ livelli, quindi costa **3 accessi** (uno per livello); tenendo la radice in memoria ne resto 2 su disco, più l'accesso alla pagina dati.
+
+>[!check] Esempio ricerca in un B-tree
+>![[Organizzazione fisica-B-tree-esempio.svg|center|750]]
+>
+>B-tree con nodi da 4 chiavi ($m = 5$ figli).
+>
+>Ogni chiave, oltre ai puntatori ai figli, ha nella metà bassa della cella un **puntatore ai dati**: indica la pagina del file dati in cui sta la tupla con quella chiave.
+>
+>Le tuple nel file non sono ordinate: $t_{100}$ e $t_5$ stanno nella stessa pagina, $t_{104}$ e $t_{200}$ in pagine diverse.
+>
+>*Ricerca di 104:* leggo la radice, $100 < 104 < 200$, seguo $p_1$; leggo il nodo figlio e trovo 104; seguo il puntatore ai dati e leggo la pagina con $t_{104}$. In tutto **3 accessi a pagina**: 2 nell'indice e 1 nel file dati.
+
+### Inserimento
+Per effettuare l'inserimento dobbiamo eseguire i seguenti passi:
+1. alloco la tupla in memoria secondaria
+2. inserisco in maniera ordinata all'interno del B-tree
+   $\therefore$ effettuo scambi se l'inserimento non è ordinato
+3. inserisco il puntatore alla pagina in memoria secondaria
+
+>[!check] Esempio con $m = 5$ (al più 4 chiavi per nodo)
+>Le tuple finiscono nel file dati nell'ordine in cui arrivano ($t_{300}$ per prima, poi $t_{100}$ e $t_{800}$ nella stessa pagina, infine $t_{1000}$), mentre le chiavi nel nodo restano **ordinate**: ognuna ha il proprio puntatore alla pagina dati
+>![[Organizzazione fisica-B-tree-ins-dati.svg|center|700]]
+
+Dopo aver cercato la foglia giusta, l'inserimento si divide in 3 casi possibili:
+
+**Caso 1: la foglia ha spazio**
+Partendo dall'albero con radice 300 e foglie $[50, 100]$ e $[800, 1000]$:
+- Inserisco 200: effettuo una ricerca e arrivo alle foglie, lo inserisco nella foglia di sinistra, che ha spazio;
+- Inserisco 400: scendo a destra, c'è spazio $\to$ riordino e lo inserisco come primo elemento;
+non succede altro: nessuna chiave sale e il padre non cambia.
+![[Organizzazione fisica-B-tree-ins-foglia-spazio.svg|center|700]] ^caso-1
+
+**Caso 2: la foglie è piena (sdoppiamento)**
+Supponendo di voler inserire 1800 nella foglia $[400,800,1000,2000]$, non entra: **sdoppio** la pagina mantenendo a sinistra gli elementi dove sono, il mediano sale sopra e gli elementi a destra del mediano vengono inseriti in una nuova pagina.
+![[Organizzazione fisica-B-tree-ins-foglia-piena.svg|center|700]] ^caso-2
+
+**Caso 3: la radice è piena (l'albero cresce)**
+Nel caso in cui lo spazio non basti e non ci sia un padre in cui far salire il mediano (la radice è piena) devo sdoppiare la pagina:
+- prendo l'elemento mediano della radice e lo inserisco nel nuovo nodo radice;
+- gli elementi prima del mediano li posizioni a sinistra;
+- gli elementi dopo il mediano li posiziono a destra;
+Nell'esempio la radice $[100,300,800,1000]$ è piena e inserisco 50: il mediano è $300$.
+![[Organizzazione fisica-B-tree-ins-split-radice.svg|center|700]]
+
+Se invece a scoppiare è un nodo **intermedio**, il mediano sale nel padre come nel [[Organizzazione fisica#^caso-2|caso 2]]; se anche il padre diventa pieno lo sdoppio a sua volta, e così via verso l'alto fino a, al limite, la radice (caso 3)
+![[Organizzazione fisica-B-tree-ins-propagazione.svg|center|700]]
+Questo  criterio ci permette di garantire la proprietà che ogni nodo abbia almeno $\left\lceil  \frac{m}{2}  \right\rceil$ figli: lo sdoppiamento avviene solo quando il nodo è già pieno ($m-1$ chiavi, $m$ figli); aggiungendo la nuova chiave ne ha $m$, il mediano sale e le due metà, che si dividono le chiavi rimaste, ne hanno ciascuna almeno $\left\lceil  \frac{m}{2}  \right\rceil - 1$.
+
+>[!question] Costo
+>L'inserimento ha costo dato da:
+>- **Scritture** ($2h + 1$): è il caso peggiore, in cui si sdoppiano tutti i nodi del cammino dalla foglia alla radice. Ogni sdoppiamento scrive **2 pagine** (il nodo originale, ora con la sola metà sinistra, e il nuovo nodo con la metà destra), per $h$ livello fanno $2h$; se si sdoppia la radice si aggiunge **1 scrittura** per la nuova radice. Nel caso migliore ([[Organizzazione fisica#^caso-1|caso 1]]) serve una sola scrittura.
+>- **Letture** ($h$): sono quelle della ricerca che scende dalla radice alla foglia in cui inserire la chiave, leggendo una pagina per livello.
+>
+>In media l'inserimento costa molto meno: ogni sdoppiamento crea un nuovo nodo e servono almeno $\left\lceil  \frac{m}{2}  \right\rceil - 1$ chiavi per nodo, quindi in media si hanno meno di $\frac{1}{\left[ \frac{m}{2} \right]} - 1$ sdoppiamenti per inserimento (con $m = 200$ circa $\frac{1}{99}$) e il costo medio è circa $h+1$.
+
+### Cancellazione
+Dopo la ricerca del nodo che contiene la chiave, i casi dipendono da quante chiavi restano nel nodo.
+
+**Caso 1: la foglia rimane piena almeno a metà**
+Se la foglia rimane piena almeno a metà la cancellazione avviene senza problemi: ci accontentiamo.
+*Esempio:* cancello 200, la foglia $[50,100,200]$ ha ancora 2 chiavi, cioè $\left\lceil  \frac{m}{2}  \right\rceil-1$.
+![[Organizzazione fisica-B-tree-del-foglia-ok.svg|center|700]]
+
+**Caso 2: la foglia scende sotto soglia, ridistribuzione**
+Supponendo di voler cancellare una foglia in cui, a seguito della sua cancellazione, il nodo ha meno di $\left\lceil  \frac{m}{2}  \right\rceil - 1$ chiavi, ma almeno un fratello ne ha in più del minimo:
+Prendo quindi i valori nel nodo, il valore del padre (quello tra cui si trovano i puntatori) e tutti quelli che si trovano affianco. Quindi li ridistribuisco (sono al più $m+2$). Ruoto le chiavi dentro i nodi per riequilibrare la distribuzione per garantire che abbiano una quantità simile di chiavi.
+*Esempio:* cancello 100: la foglia $[50]$ scende sotto soglia, il fratello $[400,800,900,950]$ è pieno. Metto in ordine $50,300,400,800,900,950$ (foglia, chiave del padre, fratello): il valore centrale $400$ risale come nuovo separatore, a sinistra restano $50, 300$ e a destra $800,900,950$.
+![[Organizzazione fisica-B-tree-del-rotazione.svg|center|700]]
+
+**Caso 3: la foglia scende sotto soglia, accorpamento**
+Quando una foglia all'eliminazione arriva sottosoglia e i fratelli sono tutti al limite non posso fare la rotazione delle chiavi: posso però accorparli, riordinando tutti i fratelli e il nodo compreso tra le due chiavi.
+*Esempio:* cancello 100 con il fratello $[400,800]$ al minimo: le chiavi $50,300,400,800$ (la $300$ scende dal padre) entrano in un solo nodo. Il padre perde una chiave: se a sua volta scende sotto soglia ripeto la stessa operazione sul suo livello, risalendo anche fino alla radice; se la radice rimane senza chiavi diventa la nuova radice e l'albero si abbassa di un livello.
+![[Organizzazione fisica-B-tree-del-accorpamento.svg|center|700]]
+
+*Esempio* di **propagazione**: cancello 80 da una foglia sotto il nodo $A = [100,200]$. La foglia va sotto soglia e il fratello è al minimo, quindi le accorpo; $A$ perde una chiave e rimane con 2 figli, meno di $\left\lceil  \frac{m}{2}  \right\rceil = 3$. Anche il suo fratello $B = [800,900]$ è al minimo, quindi accorpo $A$, la chiave 600 della radice e $B$ in un unico nodo: la radice rimane vuota e il nuovo nodo diventa la radice.
+![[Organizzazione fisica-B-tree-del-propagazione.svg|center|700]]
+
+**Caso 4: cancellazione di un nodo intermedio**
+Cancellazione di un nodo intermedio corrisponde a cancellare:
+- il massimo tra i più piccoli;
+- il minimo tra i più grandi;
+per poi farlo salire al posto di quello intermedio. Conviene scegliere quello dei due che sta in una foglia con chiavi in più del minimo, così non genera un underflow: nell'esempio cancello 300 e lo sostituisco con 200 (massimo tra i più piccoli, la foglia $[50,100,200]$ ha una chiave di scorta), mentre il successore 400 lascerebbe $[400,800]$ sotto soglia.
+![[Organizzazione fisica-B-tree-del-interno.svg|center|700]] ^caso-4
+
+>[!question] Costo
+>Come per l'inserimento devo prima effettuare la ricerca, quindi servono $h$ letture per trovare il nodo.
+>Poi:
+>- chiave in una foglia, senza ridistribuzione né accorpamento: $h$ letture e $1$ scrittura;
+>- chiave in un nodo non foglia, senza ridistribuzione né accorpamento: $h$ letture e $2$ scritture (il nodo e la foglia da cui prendo il sostituto)
+>- caso peggiore: accorpamento a ogni livello del cammino (esclusi i primi due) e ridistribuzione sul figlio della radice, che non si propaga oltre: $2h -1$ letture e $h + 1$ scritture
+
+>[!check] Esempio con $h = 3$: cancello 80
+>Leggo il cammino radice, A, foglia (3 letture) e i fratelli che ci servono, la foglia accanto e B (altre 2): in tutto $2h-1 = 5$ letture. La foglia è sotto soglia e il fratello è al minimo, quindi accorpo;
+>A rimane con una sola chiave e il suo fratello B ha chiavi in più, quindi ridistribuisco tra A, la chiave 600 della radice e B. Scrivo la foglia accorpata, A, B e la radice: $h+1 = 4$ scritture
+>![[Organizzazione fisica-B-tree-del-worst.svg|center|700]]
+
+Nel caso peggiore la modifica si propaga in altezza, come lo sdoppiamento nell'inserimento, ma verso l'alto fino alla radice con gli accorpamenti.
+
+## B$^+$-tree
+Nella pratica si usa il $B^+$-tree.
+Nei nodi non foglia manca il puntatore ai dati: contengono solo chiavi e puntatori ai figli, mentre le chiavi sono tutte replicate al livello foglia, dove stanno i puntatori alle tuple.
+![[Organizzazione fisica-B-tree-Bplus.svg|center|750]]
+Infatti nel B-tree normale nei nodi foglia lo spazio per i figli non è ottimizzato, quindi a questo punto lo uso per dire dove sono le tuple anche per i padri (elementi del livello superiore).
+
+**Replicazione delle chiavi**
+Ogni chiave è replicata nel figlio sinistro: nell'esempio 100 e 200 compaiono sia nel nodo non foglia sia come ultima chiave della foglia a sinistra del loro puntatore.
+
+>[!question] Costo
+>C'è il dubbio che l'altezza dell'albero (e quindi poi i calcoli di $\mathcal{P}$, $\mathbb{N}$ siano imprecisi). In realtà, $m$ è così grande che non si creano livelli intermedi, dove si sprecherebbe spazio per la ridondanza. Praticamente, abbiamo anche visto come, per ottimizzare al meglio tutte le operazioni, tutti i livelli dell'albero (a meno delle foglie) sono mantenuti in RAM.
+
+**Parte alta dell'albero in RAM**
+Siccome l'altezza è bassa, la parte superiore dell'albero (i nodi non foglia) è piccola e la tengo tutta in memoria centrale. Così scendere fino alla foglia non costa accessi a disco e l'operazione costa **un solo accesso**, quello alla foglia. Ovviamente pago solo il trovare dove stanno le tuple, non il perderle dalla memoria.
+
+![[Organizzazione fisica-B-tree-Bplus-ram.svg|center|650]]
+**Lista delle foglie**
+Gratis abbiamo una lista di pagine che contiene le chiavi ordinate e infatti le foglie hanno puntatori al fratello sinistro e destro. Per questo, trovata la prima foglia, una ricerca per intervallo scorre le foglie vicine senza risalire nell'albero; nel B-tree invece bisogna visitare l'albero in ordine simmetrico, risalendo e riscendendo tra i nodi.
+
+### Operazioni: differenze dal B-tree
+**Ricerca**
+Su confronta la chiave con quelle del nodo e si scende come nel B-tree, ma non ci si ferma se la si trova in un nodo non foglia: si scende **sempre fino alla foglia**, con costo sempre pari a $h$ (nel B-tree da 1 a $h$). Una chiave uguale al separatore si cerca nel figlio sinistro.
+
+**Inserimento**
+Come nel B-tree si cerca la foglia e, se è piena, la si sdoppia, con crescita verso l'alto. Cambia ciò che sale nel padre: se si sdoppia una foglia se ne **copia** la chiave più alta della metà sinistra (che resta anche nella foglia); se si sdoppia un nodo interno il mediano sale nel B-tree.
+
+**Cancellazione**
+La chiave si toglie sempre dalla foglia, senza sostituirla con il massimo tra i più piccoli come nel [[Organizzazione fisica#^caso-4|caso 4]] del B-tree. Sotto soglia valgono le stesse regole: ridistribuzione con un fratello o accorpamento. Il separatore nel nodo foglia si cambia o elimina solo in quei casi; altrimenti può restare, anche se la chiave non esiste più, perché serve solo a indirizzare la ricerca.
+
+Le foglie sono riempite in media al $69 \%$.

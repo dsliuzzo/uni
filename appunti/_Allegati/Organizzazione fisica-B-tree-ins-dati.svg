@@ -1,0 +1,38 @@
+<svg stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" fill="#b8b8b8" width="900" height="278" viewBox="0 0 900 278">
+<style>text{font-family:"Helvetica Neue",Arial,sans-serif;text-anchor:middle;dominant-baseline:central} .k{font-size:18px} .c{font-size:15px;font-style:italic;fill:#9a9a9a} .p{font-size:18px} .s{font-size:15px}</style>
+<defs><marker id="ahb" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7aa2d6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ahg" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="aho" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 10 10" refX="8" refY="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#d6a26c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="30" y="40" width="150" height="168" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="30" y1="96" x2="180" y2="96" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="30" y1="152" x2="180" y2="152" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="91.0" y="65.0" class="k" style="text-anchor:end">t</text><text x="93.0" y="71.0" style="text-anchor:start;font-size:13px">300</text>
+<text x="53.5" y="121.0" class="k" style="text-anchor:end">t</text><text x="55.5" y="127.0" style="text-anchor:start;font-size:13px">100</text>
+<text x="128.5" y="121.0" class="k" style="text-anchor:end">t</text><text x="130.5" y="127.0" style="text-anchor:start;font-size:13px">800</text>
+<text x="91.0" y="177.0" class="k" style="text-anchor:end">t</text><text x="93.0" y="183.0" style="text-anchor:start;font-size:13px">1000</text>
+<text x="105.0" y="232" class="c">file dati (pagine non ordinate)</text>
+<rect x="380" y="90" width="260" height="50" rx="4" fill="none" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="392" y1="90" x2="392" y2="140" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="442" y1="90" x2="442" y2="140" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="392" y1="115.0" x2="442" y2="115.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="454" y1="90" x2="454" y2="140" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="504" y1="90" x2="504" y2="140" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="454" y1="115.0" x2="504" y2="115.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="516" y1="90" x2="516" y2="140" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="566" y1="90" x2="566" y2="140" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="516" y1="115.0" x2="566" y2="115.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="578" y1="90" x2="578" y2="140" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="628" y1="90" x2="628" y2="140" stroke="#b8b8b8" stroke-width="2.5"/>
+<line x1="578" y1="115.0" x2="628" y2="115.0" stroke="#b8b8b8" stroke-width="2.5"/>
+<text x="417.0" y="102.5" class="k" fill="#b8b8b8">100</text>
+<text x="479.0" y="102.5" class="k" fill="#b8b8b8">300</text>
+<text x="541.0" y="102.5" class="k" fill="#b8b8b8">800</text>
+<text x="603.0" y="102.5" class="k" fill="#b8b8b8">1000</text>
+<circle cx="417.0" cy="127.5" r="3.5" fill="#d6a26c"/>
+<path d="M417.0 127.5 C417.0 211.5 306 140.0 186 110.0" fill="none" stroke="#d6a26c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aho)"/>
+<circle cx="479.0" cy="127.5" r="3.5" fill="#d6a26c"/>
+<path d="M479.0 127.5 C479.0 203.5 306 98.0 186 68.0" fill="none" stroke="#d6a26c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aho)"/>
+<circle cx="541.0" cy="127.5" r="3.5" fill="#d6a26c"/>
+<path d="M541.0 127.5 C541.0 195.5 306 168.0 186 138.0" fill="none" stroke="#d6a26c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aho)"/>
+<circle cx="603.0" cy="127.5" r="3.5" fill="#d6a26c"/>
+<path d="M603.0 127.5 C603.0 187.5 306 210.0 186 180.0" fill="none" stroke="#d6a26c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aho)"/>
+<text x="510.0" y="68" class="c">nodo del B-tree con m = 5 (4 chiavi)</text>
+</svg>

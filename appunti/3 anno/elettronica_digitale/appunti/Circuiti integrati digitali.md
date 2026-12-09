@@ -767,3 +767,113 @@ I bit $D_1 \dots D_4$ si caricano in parallelo tramite **preset e clear** ($Pr =
 Stessa catena del SIPO, ma si legge solo l'uscita dell'ultimo FF: il dato entra in serie da $D$ ed esce in serie da $Q$ (slide 16).
 
 ![[Sequenziali-siso.svg|center|550]]
+
+# Pipeline
+
+
+
+
+---
+
+
+Per velocizzare le operazioni tipicamente si utilizza un approccio parallelo
+*es.*
+Supponiamo che dovendo sviluppare il secondo progetto vogliamo fare in maniera tale che tutti noi lavoriamo in parallelo (100 persone)
+tutti conoscono la traccia e necessitiamo di un pc ciascuno: questa scelta ha un costo considerevole (es. 100000 euro)
+non tutti possono lavorare in parallelo, rinunciamo a della velocità
+se lo sviluppo richiede 2 ore con tutti i pc avrei 100 output
+mi posso dotare di un sistema un po' differente: struttura **pipeline**
+utilizziamo un numero inferiore di pc: supponiamo di poterci permettere solo 4 pc
+come possiamo massimizzare l'impiego di questi?
+
+devo analizzare gli step necessari
+1. scrittura del codice vhdl (sia circuito che test bench) 20 min
+2. simulazione logica 30 min
+3. implementazione + simulazione post implementation 30 min
+4. relazione 40 min
+
+Il numero di sottoproblemi è pari ai pc disponibili
+andiamo ad utilizzare 1 pc per ognuno di questi step
+
+Per proseguire con lo step successivo l'utente si sposta sul pc successivo.
+20 min + 30 min + 30 min + 40 min
+complessivamente dall'inizio alla fine avrò bisogno di 2 ore
+
+avendo spezzettato il problema in sottoproblemi non ho modificato il tempo totale necessario allo svolgimento del progetto
+Le due ore sono spese su più pc invece che sullo stesso
+
+Supponiamo adesso di fare un elenco di nomi per capire come ognuno di noi può usare i pc e qual è la cosa migliore da fare
+- mario
+- teresa
+- filomena
+- francesco
+- claudio
+- martina
+- chiara
+- michele
+- ...
+
+
+| t | PC1 | PC2 | PC3 | PC4 | FINITO |
+| --- | --- | --- | --- | --- | --- |
+| 0 | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">mario</span> |  |  |  |  |
+| 20 | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">mario</span> |  |  |  |
+| 40 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">mario</span> |  |  |  |
+| 50 | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">mario</span> |  |  |
+| 70 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">mario</span> |  |  |
+| 80 | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">mario</span> |  |
+| 100 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">mario</span> |  |
+| 110 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">mario</span> |  |
+| 120 | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> | mario |
+| 140 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> |  |
+| 150 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">teresa</span> |  |
+| 160 | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> | teresa |
+| 180 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> |  |
+| 190 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">filomena</span> |  |
+| 200 | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> | filomena |
+| 220 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> |  |
+| 230 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">francesco</span> |  |
+| 240 | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> | francesco |
+| 260 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> |  |
+| 270 | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">claudio</span> |  |
+| 280 |  | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">martina</span> | claudio |
+| 310 |  | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">martina</span> |  |
+| 320 |  |  | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> | martina |
+| 350 |  |  | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> |  |
+| 360 |  |  |  | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | chiara |
+| 400 |  |  |  |  | michele |
+ <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">al lavoro</span> <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">fermo (ha finito ma il PC successivo è occupato)</span> · ogni riga è un istante in cui cambia lo stato di almeno un PC
+
+mentre mario si sposta al secondo pc teresa può iniziare a lavorare
+a t = 40 teresa finisce, ma prima che finisca mario, ci sono 10 minuti di differenza, teresa può solo aspettare
+solo dopo che ha finito anche mario lui si sposta al 3 e teresa può passare al secondo
+superata la fase iniziale ogni macchina viene utilizzata per svolgere un compito diverso
+a t = 120 viene prodotta la prima relazione
+questo tempo trascorso non ha fornito altre relazioni - latenza (come nei circuiti sommatori con registri, il primo ciclo di clock non rappresenta dati validi)
+ma in quelle 2 ore hanno lavorato altre persone
+
+stiamo supponendo che non ci siano delay di spostamento tra un pc e l'altro, questo non è altro che il tempo di setup
+
+
+Documents/uni/archivio/3 anno/elettronica digitale/Parte5_Pipeline.pdf
+la soluzione della prima slide è applicabile solo se $k$ è ridotto, all'aumentare di $k$ non ha più senso quella soluzione
+Le ALU utilizzano la pipeline, per questo possono essere di dimensioni così ridotte
+Per ottenere un risultato corretto il ritardo dei due sommatori deve necessariamente sommarsi
+$$
+T_{clk} = (T_{s1} + T_{s 2}) + T_{reg}
+$$
+la **latenza** è 1 solo ciclo primo di clock (entrano i primi dati validi, ma ancora il risultato non è presente)
+dal secondo ciclo in poi entra una nuova terna ed esce un risultato valido
+**throughput** pari a 1
+
+slide 2: ponendo un registro all'uscita del primo adder possiamo effettuare il calcolo successivo mentre il precedente entra nel secondo adder
+"spezzo" in due il circuito con dei registri che mantengono la somma parziale
+in questo modo mentre il secondo sommatore aggiunge il terzo elemento, il primo può processare i primi due numeri della terna successiva
+Anche C ha quindi bisogno di un registro per mantenere il suo valore per un ciclo di clock in più, mentre il primo adder produce il risultato.
+Il primo risultato verrà ottenuto allo stesso istante necessario nel circuito della slide 1, ma da quel momento in poi il circuito sarà a regime
+la **latenza** ora è di 2 cicli di clock
+il **throughput** invece è rimasto di 1
+Ciò che è davvero cambiato è
+$$
+T_{clk} = \max(T_{s 1} + T_{reg}, T_{s 2} + T_{reg})
+$$

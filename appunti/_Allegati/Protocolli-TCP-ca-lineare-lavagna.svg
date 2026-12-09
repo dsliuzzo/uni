@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300">
+  <style>
+    text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central}
+    .t{font-size:14px}
+    .ts{font-size:12px}
+    .th{font-size:15px;font-weight:500}
+    .l{text-anchor:start}
+    .r{text-anchor:end}
+    .red{fill:#e07b6a}
+    .blue{fill:#7fb0ff}
+    .b{fill:none;stroke:#b8b8b8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .thin{fill:none;stroke:#b8b8b8;stroke-width:1.5;stroke-linecap:round}
+    .seg{fill:none;stroke:#7fb0ff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .ack{fill:none;stroke:#e07b6a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .hl{fill:none;stroke:#e07b6a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:6 6}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#7fb0ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#e07b6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <line class="b" x1="110" y1="240" x2="110" y2="50" marker-end="url(#arrowg)"/>
+  <line class="b" x1="110" y1="240" x2="440" y2="240" marker-end="url(#arrowg)"/>
+  <text class="t" x="110" y="34">cwnd</text>
+  <text class="t l" x="450" y="240">RTT</text>
+  <line class="thin dash" x1="110" y1="180" x2="410" y2="180"/>
+  <text class="t r" x="100" y="180">cwnd / 2</text>
+  <line class="hl" x1="110" y1="180" x2="410" y2="60"/>
+  <circle cx="110" cy="180" r="4" fill="#e07b6a"/>
+  <text class="t red" x="240" y="62">cwnd = cwnd + 1/cwnd</text>
+  <text class="ts" x="240" y="84">(a ogni ACK)</text>
+  <text class="ts" x="275" y="276">si riparte da cwnd/2, non da cwnd = 1</text>
+</svg>

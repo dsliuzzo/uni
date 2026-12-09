@@ -20,7 +20,7 @@ signal C0, C1: std_logic;
 signal clk: std_logic := '0';
 signal S: std_logic_vector(9 downto 0);
 
-constant T: time := 4 ns;
+constant T: time := 10 ns;
 
 begin
     myCirc: Circ1 port map(A, B, C0, C1, clk, S);

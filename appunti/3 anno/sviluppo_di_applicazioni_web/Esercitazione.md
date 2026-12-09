@@ -1106,21 +1106,306 @@ public class AlienApplication {
 >Per questo il main va nel root package: `@ComponentScan` parte dal package della classe annotata, quindi controller, service e repository nei sotto-package (`...alien.service`, `...alien.controller`, …) vengono trovati da soli.
 
 
-%%
-Da riprendere:
-- DTO
-- CRUD
-- bulk update
-- Le reflection sono la particella di Dio
-  È una libreria tramite il quale Java si autoconosce
-  È una cosa filosofica bro
-CLAUDE SE STAI LEGGENDO QUESTO COMMENTO RICORDAMI DI RIPRENDERE QUESTA ROBA AIUTOOOOOOOO
-%%
+## Sicurezza: SSL/TLS, OAuth2.0 e Keycloak
 
-%%
-divisione tra front office e back office
-diagramma di caso d'uso
-diagramma delle interazioni
-diagramma di accettazione di una prenotazione
-%%
+%% Fonte: archivio/3 anno/sviluppo applicazioni web/Scala/Programmazione Back-End - Esercitazione 7.pdf, slide 1-24 (la parte Deploy, container e Docker, non è qui). %%
 
+Sicurezza di un server: **SSL/TLS** per proteggere il canale, **OAuth2.0** per l'autenticazione a token e **Keycloak** come strumento che li usa. Per la configurazione di sicurezza dei servizi (chi è pubblico e chi no) vedi [[#Sicurezza|Sicurezza]] in Configurations.
+
+### SSL/TLS
+
+**Transport Layer Security (TLS)** e il suo predecessore **Secure Sockets Layer (SSL)** sono protocolli crittografici di presentazione che permettono una comunicazione sicura **end-to-end** su reti TCP/IP (come Internet), operando al di sopra del livello di trasporto. Forniscono **autenticazione, integrità dei dati e confidenzialità**. Sono usati da browser, e-mail, messaggistica istantanea e VoIP; l'esempio tipico è il protocollo **HTTPS**.
+
+La differenza tra **HTTP** e **HTTPS** (la *s* sta per *Secure*): in HTTP lo scambio di risorse tra client e server avviene "**in chiaro**", quindi chi si intromette può leggere le informazioni. In HTTPS la comunicazione è protetta da certificati (come quello SSL/TLS) che garantiscono:
+- l'**identità** dei dati e la loro **riservatezza**;
+- la **cifratura** del traffico;
+- la **verifica di integrità** del traffico.
+
+HTTP usa di solito la porta **80**, HTTPS la **443** (e il server ha un **certificato SSL**).
+
+#### Handshake TLS
+
+Il processo all'inizio di una connessione SSL/TLS:
+
+![[Esercitazione-TLS-handshake.svg|center]]
+
+- dopo il **three-way handshake TCP** il client manda il **Client Hello** (versione del protocollo, cipher suite supportate); il server risponde con il **Server Hello** (le opzioni scelte), il **Certificate** e il **Server Hello Done**. Il client **controlla la validità del certificato** del server;
+- **Key exchange**: il client genera un **pre-master secret**, lo cifra con la **chiave pubblica** del server e glielo invia (`CLIENT KEY EXCHANGE`). Con il pre-master secret **entrambi** calcolano la **chiave simmetrica**; con `CHANGE CIPHER SPEC` e `FINISHED` (prima il client, poi il server) si passa all'uso della chiave simmetrica;
+- i dati (`DATA`) viaggiano poi con cifratura **simmetrica** (AES, *bulk transmission*).
+
+>[!question] Osservazione
+>Fino al key exchange si usa la cifratura **asimmetrica** (chiave pubblica/privata del server); dopo, quella **simmetrica**, più veloce, con la chiave calcolata da entrambi i lati.
+
+#### Configurazione in Spring Boot
+
+Per configurare HTTPS in un progetto Spring Boot serve:
+1. **generare un certificato** e salvarlo sulla macchina dove viene fatto il deploy del server (per il debugging va bene uno **self-signed**; in produzione deve essere **firmato da una CA**);
+2. aggiungere le direttive SSL/TLS al file di configurazione:
+```yaml
+server:
+  ssl:
+    key-store-password: password_certificate
+    key-store-type: PKCS12
+    key-store: /home/debian/ssl-cert/certificate.p12
+```
+
+>[!attention] AGGIUNTA
+>La slide dice `application.properties` ma l'esempio è in formato YAML, quindi il file è `application.yaml` (come nella configurazione del database). Nel `.properties` le stesse chiavi si scrivono `server.ssl.key-store=...` ecc.
+
+#### Configurazione in FastAPI
+
+Anche in FastAPI serve un certificato (stesso discorso: self-signed per il debug, firmato da una CA in produzione), che va dato all'app all'avvio. Da un file `.p12` si estraggono certificato e chiave privata con `openssl`:
+```bash
+# Estrae il certificato
+openssl pkcs12 -in certificate.p12 -clcerts -nokeys -out cert.pem
+# Estrae la chiave privata
+openssl pkcs12 -in certificate.p12 -nocerts -nodes -out key.pem
+# Avvia l'app
+uvicorn main:app --host 0.0.0.0 --port 8443 --ssl-keyfile ./key.pem --ssl-certfile ./cert.pem
+```
+
+**In produzione (approccio consigliato)**: a differenza di Spring Boot, dove è comune configurare l'SSL direttamente nel server integrato, con Python/FastAPI non si espone quasi mai Uvicorn direttamente su Internet con i certificati. La prassi è usare un **reverse proxy** (Nginx, Caddy o Traefik) davanti a FastAPI:
+- il reverse proxy gestisce il traffico **HTTPS sulla porta 443** e **rinnova automaticamente i certificati** tramite **Let's Encrypt** (es. con Certbot su Nginx, o in automatico con Caddy);
+- poi inoltra le richieste in **semplice HTTP** (es. `http://127.0.0.1:8000`) a FastAPI/Uvicorn in locale sulla macchina.
+
+### OAuth2.0
+
+L'idea di un sistema di autenticazione basato su **token**: l'utente inserisce nome utente e password **una volta** per ottenere un token che gli permette di recuperare una risorsa specifica **senza riutilizzare** nome utente e password. Il token dà accesso a una risorsa specifica **per un periodo di tempo limitato**.
+
+È un livello di riferimento indiretto: invece di autenticarsi con username e password per ogni risorsa protetta, l'utente si autentica una volta (entro una sessione di durata limitata) e ottiene un token a tempo che usa per le autenticazioni successive della sessione.
+
+**Vantaggio**: l'utente può passare il token a un altro sistema automatizzato di cui si fida per un tempo limitato e per un insieme limitato di risorse, senza dargli username e password (che altrimenti varrebbero per tutte le risorse, per sempre o almeno fino al cambio password).
+
+**OAuth 2** è un **protocollo standard aperto** che permette alle applicazioni di accedere alle risorse protette di un servizio **per conto dell'utente**; definisce flussi di autorizzazione per applicazioni native, web e dispositivi mobili. Molti servizi offrono endpoint OAuth (Google, Facebook, LinkedIn, GitHub). In generale:
+1. l'applicazione invia all'**Authorization Server** una richiesta di autorizzazione per accedere a una risorsa protetta;
+2. il **proprietario della risorsa** (di solito l'utente) concede l'accesso;
+3. l'Authorization Server restituisce un **Access Token**, da usare in tutte le richieste successive come una sorta di "cartellino di riconoscimento".
+
+#### Client Credentials grant
+
+Usato principalmente in applicazioni "**intra-server**" (servizi batch, applicazioni a riga di comando). L'Authorization Server concede l'accesso **all'applicazione** piuttosto che all'utente. All'applicazione devono essere stati assegnati un **client ID** e un **client secret**, generati dall'Authorization Server, che garantiscono che il client sia davvero chi dice di essere.
+
+![[Esercitazione-OAuth2-client-credentials.svg|center]]
+
+1. l'applicazione invia all'Authorization Server la richiesta insieme a client id e client secret;
+2. l'Authorization Server verifica le credenziali;
+3. restituisce un **Access Token** ed eventualmente un **Refresh Token**;
+4. l'applicazione usa l'Access Token in ogni richiesta successiva al servizio.
+
+#### Authorization Code grant
+
+È **di gran lunga il flusso più usato**, perché viene impiegato da applicazioni che operano su risorse di **proprietà dell'utente**. L'applicazione deve essere stata **registrata** presso l'Authorization Server, fornendo almeno un **nome** e un **redirect URI** (usato per informare l'applicazione che l'utente ha autorizzato la richiesta). Con la registrazione il provider assegna un **client ID** e un **client secret**. Per accedere a una risorsa l'applicazione indica l'elenco delle "autorizzazioni" richieste, dette **scopes**: sono definiti dal Resource Server e di norma stanno nella documentazione del servizio.
+
+![[Esercitazione-OAuth2-authorization-code.svg|center]]
+
+1. l'utente apre l'applicazione;
+2. l'applicazione apre un'istanza del browser e la fa puntare all'**endpoint di autorizzazione** dell'Authorization Server, passando **client ID** e **scopes** richiesti;
+3. l'utente si autentica e concede l'accesso alle risorse;
+4. l'Authorization Server **reindirizza** il client al redirect URI "allegando" un **Authorization Token**;
+5. l'applicazione richiede la generazione dell'Access Token passando Authorization Token e **client secret**;
+6. il server convalida il client secret e l'Authorization Token e restituisce un **Access Token** ed eventualmente un **Refresh Token**;
+7. l'applicazione usa l'Access Token in ogni richiesta successiva al servizio.
+
+>[!attention] AGGIUNTA
+>Nella documentazione OAuth 2.0 l'"Authorization Token" delle slide si chiama **authorization code** (da cui il nome del flusso): è un codice temporaneo, scambiato subito con l'Access Token.
+
+#### Refresh Token grant
+
+Per limitare il rischio di intercettazione, l'Access Token ha spesso **durata limitata** e può anche essere **invalidato** esplicitamente dal Resource Server. L'applicazione deve allora richiederne uno nuovo con il flusso **Refresh Token**, che usa il Refresh Token restituito in fase di autorizzazione:
+
+![[Esercitazione-OAuth2-refresh-token.svg|center]]
+
+1. l'applicazione richiede un nuovo Access Token includendo il **Refresh Token** e le credenziali usate in prima istanza per generare l'Access Token corrente;
+2. l'Authorization Server verifica la correttezza del Refresh Token e delle credenziali;
+3. genera un nuovo Access Token e possibilmente un nuovo Refresh Token, e li include nella risposta;
+4. l'applicazione usa il nuovo Access Token nelle richieste successive;
+5. alla scadenza, ne richiede uno nuovo con il Refresh Token appena restituito (se presente) oppure con il vecchio.
+
+**Vantaggio**: per generare un nuovo Access Token **non serve l'intervento dell'utente**. L'invio del Refresh Token in fase di generazione dell'Access Token è però **opzionale**: se l'Authorization Server non lo supporta, l'applicazione deve avviare un nuovo flusso di autorizzazione, con conseguente intervento dell'utente.
+
+### Keycloak
+
+**Keycloak** è un prodotto open source per l'**SSO (single sign-on)** con **Identity and Access Management**, rivolto ad applicazioni e servizi moderni. Da marzo 2018 il progetto (della comunità JBoss) è gestito da Red Hat, che lo usa come progetto a monte per il prodotto RH-SSO. Funzioni:
+- registrazione utente;
+- accesso social;
+- Single Sign-On / Sign-Off su tutte le applicazioni dello stesso **realm**;
+- autenticazione a 2 fattori;
+- skin personalizzabile per realm.
+
+Configurazione di Keycloak:
+1. scaricarlo ed eseguirlo con `./bin/kc.sh`;
+2. andare nel pannello di amministrazione (`http://localhost:8080/auth`) e creare un **account amministratore**;
+3. creare un **realm** (oggetto che gestisce un insieme di utenti con le loro credenziali, ruoli e gruppi);
+4. creare un **client**;
+5. creare dei **ruoli**;
+6. creare un **utente**;
+7. assegnare un ruolo all'utente.
+
+>[!attention] AGGIUNTA
+>Nelle versioni recenti di Keycloak (dalla 17, con la distribuzione Quarkus) il prefisso `/auth` negli URL non c'è più: il pannello è su `http://localhost:8080` e gli endpoint dei realm su `/realms/<nome>/...`. Le slide usano ancora la forma con `/auth`.
+
+#### Configurazione per Spring Boot
+
+Nel file `application.yaml` si inseriscono i riferimenti al server Keycloak (**resource server** OAuth2 con **JWT**; `jwk-set-uri` è l'URL da cui Spring prende le chiavi pubbliche per verificare la firma dei token, `issuer-uri` l'emittente atteso):
+```yaml
+keycloak:
+  resource: fakestore-flutter
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8443/auth/realms/rendicontation/protocol/openid-connect/certs
+          issuer-uri: http://localhost:8443/auth/realms/rendicontation
+```
+
+Poi si implementa un **converter per i token JWT**, che trasforma il JWT in un'autenticazione Spring unendo le authority standard e i **ruoli del client** estratti dal token (il resto del codice è nel progetto GitHub condiviso dal docente):
+```java
+@Override
+public AbstractAuthenticationToken convert(@NonNull Jwt jwt) {
+    Collection<GrantedAuthority> authorities = Stream.concat(
+            jwtGrantedAuthoritiesConverter.convert(jwt).stream(),
+            extractResourceRoles(jwt).stream()
+    ).collect(Collectors.toSet());
+
+    return new JwtAuthenticationToken(
+            jwt,
+            authorities,
+            getPrincipleClaimName(jwt)
+    );
+}
+```
+
+Una **classe di utilità** per estrarre le informazioni dal *principal* in modo "pulito":
+```java
+public class Utils {
+
+    public static String getEmail() {
+        JwtAuthenticationToken authenticationToken = (JwtAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+        Jwt jwt = (Jwt) authenticationToken.getCredentials();
+        String email = (String) jwt.getClaims().get("email");
+        return email;
+    }
+}
+```
+
+Infine si **segnano i ruoli** per l'accesso ai servizi nei controller, con `@PreAuthorize`:
+```java
+@RestController
+@RequestMapping("/check")
+public class CheckController {
+
+    @GetMapping("/simple")
+    public ResponseEntity getInfoClub() {
+        return new ResponseEntity("Check status ok!", HttpStatus.OK);
+    }
+
+    @PreAuthorize("hasAuthority('club')")
+    @GetMapping("/logged")
+    public ResponseEntity getServicesQuantity() {
+        return new ResponseEntity("Check status ok, hi " + Utils.getEmail() + "!", HttpStatus.OK);
+    }
+}
+```
+- `/check/simple` è pubblico (è tra i `permitAll()` della [[#Sicurezza|configurazione di sicurezza]]);
+- `/check/logged` richiede l'authority `club` (un ruolo creato in Keycloak e assegnato all'utente); l'email dell'utente si legge dal claim `email` del JWT.
+
+#### Configurazione per FastAPI
+
+**Validazione del token**: si scarica (e si tiene in cache) il **JWKS** (*JSON Web Key Set*, l'insieme delle chiavi pubbliche di Keycloak) e con quello si decodifica e verifica il JWT:
+```python
+from jose import jwt
+import httpx
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from constants import KEYCLOAK_REALM_URL  # es: http://localhost:8080/realms/hospital-realm
+
+oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl=f"{KEYCLOAK_REALM_URL}/protocol/openid-connect/token"
+)
+
+# Cache locale delle chiavi pubbliche di Keycloak (JWKS)
+jwks_cache = None
+
+def get_jwks():
+    global jwks_cache
+    if not jwks_cache:
+        jwks_url = f"{KEYCLOAK_REALM_URL}/protocol/openid-connect/certs"
+        response = httpx.get(jwks_url)
+        jwks_cache = response.json()
+    return jwks_cache
+
+def verify_keycloak_token(token: str = Depends(oauth2_scheme)) -> dict:
+    try:
+        jwks = get_jwks()
+        payload = jwt.decode(
+            token,
+            jwks,
+            algorithms=["RS256"],
+            options={"verify_aud": False}  # Opzionale: attiva o disattiva il controllo audience
+        )
+        return payload
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=f"Token Keycloak non valido: {str(e)}",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+```
+
+**Funzione helper** per l'estrazione unificata dei ruoli (ruoli globali del realm in `realm_access`, ruoli specifici del client in `resource_access`):
+```python
+def extract_keycloak_roles(payload: dict, client_id: str = None) -> list[str]:
+    roles = []
+
+    # 1. Estrazione Ruoli Globali del Realm
+    realm_access = payload.get("realm_access", {})
+    roles.extend(realm_access.get("roles", []))
+
+    # 2. Estrazione Ruoli Specifici del Client (se fornito client_id)
+    if client_id:
+        resource_access = payload.get("resource_access", {})
+        client_access = resource_access.get(client_id, {})
+        roles.extend(client_access.get("roles", []))
+
+    return roles
+```
+
+Una **dependency parametrizzata** per applicare i controlli **RBAC** (*Role-Based Access Control*) sui ruoli di Keycloak direttamente sulle rotte HTTP di FastAPI:
+```python
+from typing import List
+from fastapi import Depends, HTTPException, status
+from keycloak_auth import verify_keycloak_token, extract_keycloak_roles
+
+class KeycloakRoleChecker:
+    def __init__(self, required_roles: List[str], client_id: str = None):
+        self.required_roles = required_roles
+        self.client_id = client_id
+
+    def __call__(self, payload: dict = Depends(verify_keycloak_token)) -> dict:
+        # Estraiamo i ruoli presenti nel token rilasciato da Keycloak
+        user_roles = extract_keycloak_roles(payload, self.client_id)
+
+        # Verifichiamo se l'utente possiede ALMENO UNO dei ruoli richiesti
+        has_role = any(role in user_roles for role in self.required_roles)
+
+        if not has_role:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Accesso negato. Ruoli richiesti: {self.required_roles}"
+            )
+        return payload
+
+# Istanziazione dei checker di protezione
+require_admin_role = KeycloakRoleChecker(required_roles=["ADMIN"])
+require_doctor_role = KeycloakRoleChecker(required_roles=["DOCTOR", "ADMIN"])
+
+# Applicazione nei Router HTTP:
+@router.post("/", dependencies=[Depends(require_doctor_role)])
+def create_patient_record(...):
+    return {"message": "Paziente creato con successo da un Medico/Admin con token Keycloak"}
+```
+
+>[!attention] AGGIUNTA
+>- **401** = token assente o non valido (non sei autenticato); **403** = token valido ma senza i ruoli richiesti (non sei autorizzato). Il checker restituisce l'uno o l'altro nei due punti del codice.
+>- In `get_jwks()` la cache non scade mai: se Keycloak ruota le chiavi bisogna riavviare l'app (o invalidare la cache).

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="262.311pt" height="170.329pt" viewBox="0 0 262.311 170.329">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="262.311pt" height="250pt" viewBox="0 0 262.311 250">
 <defs>
 <g>
 <g id="glyph-0-0">
@@ -269,4 +269,4 @@
 <use xlink:href="#glyph-4-5" x="243.45599" y="86.876755"/>
 <use xlink:href="#glyph-4-4" x="249.327372" y="86.876755"/>
 </g>
-</svg>
+<text x="8" y="185" font-family="Helvetica Neue,Arial,sans-serif" font-size="8.5" fill="#b8b8b8" xml:space="preserve">① sorgente: segmenti inviati velocemente (alta capacità in uscita)</text><text x="8" y="198" font-family="Helvetica Neue,Arial,sans-serif" font-size="8.5" fill="#b8b8b8" xml:space="preserve">② link lento: restringimento, ogni segmento impiega più tempo</text><text x="8" y="211" font-family="Helvetica Neue,Arial,sans-serif" font-size="8.5" fill="#b8b8b8" xml:space="preserve">③ a destinazione i segmenti arrivano distanziati, quindi</text><text x="8" y="224" font-family="Helvetica Neue,Arial,sans-serif" font-size="8.5" fill="#b8b8b8" xml:space="preserve">    anche gli ACK generati saranno distanziati</text><text x="8" y="237" font-family="Helvetica Neue,Arial,sans-serif" font-size="8.5" fill="#b8b8b8" xml:space="preserve">④ la distanza tra due ACK è un indicatore dell'entità del bottleneck</text></svg>

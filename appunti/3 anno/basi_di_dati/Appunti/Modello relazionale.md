@@ -302,14 +302,14 @@ creiamo una nuova relazione.
 ![[DBMS-1791828394851.webp|center|793]]
 
 
-**Metodo 1 - Unica relazione con attributo tipo**
+#### Metodo 1 - Unica relazione con attributo tipo
 Esprimendo il tipo ($0$: docente, $1$: studente, $2$: solo persona, $3$: docente e studente), si ignora l'altro campo. Garantisce quindi totalità ed esclusività (volendo si possono rappresentare anche gli altri vincoli).
 $$
 \text{Persona}(\underline{CF}, \text{nome}, \text{tipo}, \text{SSD}, \text{CDL})
 $$
 Tuttavia, se sono presenti relazioni, sia per studente/docente sia per persona, il problema si ripresenta: non possiamo rappresentare la relazione di Studente con Titolo di studio.
 
-**Metodo 2 - Relazione per il padre e per ogni figlio**
+#### Metodo 2 - Relazione per il padre e per ogni figlio
 Va bene se docente e studente hanno molti attributi e altre relazioni. Consiste nel trasformare la generalizzazione in più relazioni, senza garantire né l'esclusività né la totalità:
 $$
 \displaylines{
@@ -322,7 +322,7 @@ $$
 \text{Titolo}[\text{studente}] \sqsubseteq_{FK} \text{Studente} (\text{persona}) \\
 }
 $$
-**Metodo 3 - Eliminazione del padre**
+#### Metodo 3 - Eliminazione del padre
 Si elimina Persona ripetendo i campi comuni nelle entità
 $$
 \displaylines{
@@ -343,7 +343,7 @@ $$
 $$
 Ma perdendo l'esclusività si perde anche negli indirizzi: posso avere più indirizzi con ID diversi.
 
-**In conclusione**
+#### Tabella riassuntiva
 
 |              | **Totalità** | **Esclusività** | **Relazioni** |
 | ------------ | ------------ | --------------- | ------------- |
