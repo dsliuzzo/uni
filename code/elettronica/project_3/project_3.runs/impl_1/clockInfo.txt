@@ -1,0 +1,10 @@
+-------------------------------------
+| Tool Version : Vivado v.2026.1
+| Date         : Wed Dec  9 19:05:39 2026
+| Host         : VivobookDavide
+| Design       : design_1
+| Device       : xc7z020-clg400-3--
+-------------------------------------
+
+For more information on clockInfo.txt clock routing debug file see https://support.xilinx.com/s/article/000035660?language=en_US
+

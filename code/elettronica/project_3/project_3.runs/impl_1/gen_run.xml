@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenRun Id="impl_1" LaunchPart="xc7z020clg400-3" LaunchTime="1796839525">
+  <File Type="NOC_SOLUTION_FILE" Name="Circ3.ncr"/>
+  <File Type="NOC_TRAFFIC_SPEC_FILE" Name="Circ3.nts"/>
+  <File Type="PL_UNMASK_RCDO_FILE" Name="Circ3_pld_unmask.rcdo"/>
+  <File Type="PL_UNMASK_MARKER_RCDO_FILE" Name="Circ3_pld_unmask_markers.rcdo"/>
+  <File Type="PL_MASK_RCDO_FILE" Name="Circ3_pld_mask.rcdo"/>
+  <File Type="PL_MARKER_RCDO_FILE" Name="Circ3_pld_markers.rcdo"/>
+  <File Type="PL-CLEAR-RCDO-FILE" Name="Circ3_pld_clear.rcdo"/>
+  <File Type="PL_UNMASK_RNPI_FILE" Name="Circ3_pld_unmask.rnpi"/>
+  <File Type="PL_SHUTDOWN_RNPI_FILE" Name="Circ3_pld_shutdown.rnpi"/>
+  <File Type="PL_MASK_RNPI_FILE" Name="Circ3_pld_mask.rnpi"/>
+  <File Type="PL_MARKER_RNPI_FILE" Name="Circ3_pld_markers.rnpi"/>
+  <File Type="BOOT_MARKER_RNPI_FILE" Name="Circ3_boot_markers.rnpi"/>
+  <File Type="PL_RNPI_FILE" Name="Circ3_pld.rnpi"/>
+  <File Type="BOOT_RNPI_FILE" Name="Circ3_boot.rnpi"/>
+  <File Type="MARKER-RNPI-FILE" Name="Circ3_markers.rnpi"/>
+  <File Type="PL-RCDO-FILE" Name="Circ3_pld.rcdo"/>
+  <File Type="MARKER-RCDO-FILE" Name="Circ3_markers.rcdo"/>
+  <File Type="RCDO-FILE" Name="Circ3.rcdo"/>
+  <File Type="PL-LTX-FILE" Name="Circ3_pld.ltx"/>
+  <File Type="BOOT-LTX-FILE" Name="Circ3_boot.ltx"/>
+  <File Type="LTX-FILE" Name="Circ3.ltx"/>
+  <File Type="POSTROUTE-PHYSOPT-TIMING-RPX" Name="Circ3_timing_summary_postroute_physopted.rpx"/>
+  <File Type="REPORTS-TCL" Name="Circ3_reports.tcl"/>
+  <File Type="BITSTR-MSK" Name="Circ3.msk"/>
+  <File Type="ROUTE-BUS-SKEW-PB" Name="Circ3_bus_skew_routed.pb"/>
+  <File Type="ROUTE-BUS-SKEW-RPX" Name="Circ3_bus_skew_routed.rpx"/>
+  <File Type="ROUTE-BUS-SKEW" Name="Circ3_bus_skew_routed.rpt"/>
+  <File Type="ROUTE-CLK" Name="Circ3_clock_utilization_routed.rpt"/>
+  <File Type="ROUTE-SIMILARITY" Name="Circ3_incremental_reuse_routed.rpt"/>
+  <File Type="ROUTE-DRC-PB" Name="Circ3_drc_routed.pb"/>
+  <File Type="ROUTE-DRC-RPX" Name="Circ3_drc_routed.rpx"/>
+  <File Type="ROUTE-METHODOLOGY-DRC-RPX" Name="Circ3_methodology_drc_routed.rpx"/>
+  <File Type="ROUTE-DRC" Name="Circ3_drc_routed.rpt"/>
+  <File Type="ROUTE-PWR-SUM" Name="Circ3_power_summary_routed.pb"/>
+  <File Type="ROUTE-PWR-RPX" Name="Circ3_power_routed.rpx"/>
+  <File Type="ROUTE-PWR" Name="Circ3_power_routed.rpt"/>
+  <File Type="BG-DRC" Name="Circ3.drc"/>
+  <File Type="ROUTE-STATUS-PB" Name="Circ3_route_status.pb"/>
+  <File Type="ROUTE-STATUS" Name="Circ3_route_status.rpt"/>
+  <File Type="BITSTR-BMM" Name="Circ3_bd.bmm"/>
+  <File Type="ROUTE-TIMING-RPX" Name="Circ3_timing_summary_routed.rpx"/>
+  <File Type="ROUTE-TIMINGSUMMARY" Name="Circ3_timing_summary_routed.rpt"/>
+  <File Type="BG-BGN" Name="Circ3.bgn"/>
+  <File Type="ROUTE-METHODOLOGY-DRC-PB" Name="Circ3_methodology_drc_routed.pb"/>
+  <File Type="ROUTE-METHODOLOGY-DRC" Name="Circ3_methodology_drc_routed.rpt"/>
+  <File Type="PLACE-CTRL" Name="Circ3_control_sets_placed.rpt"/>
+  <File Type="POSTROUTE-PHYSOPT-TIMING" Name="Circ3_timing_summary_postroute_physopted.rpt"/>
+  <File Type="BITSTR-MMI" Name="Circ3.mmi"/>
+  <File Type="BITSTR-NKY" Name="Circ3.nky"/>
+  <File Type="PLACE-UTIL" Name="Circ3_utilization_placed.rpt"/>
+  <File Type="RDI-RDI" Name="Circ3.vdi"/>
+  <File Type="PLACE-UTIL-PB" Name="Circ3_utilization_placed.pb"/>
+  <File Type="OPT-DRC" Name="Circ3_drc_opted.rpt"/>
+  <File Type="PLACE-IO" Name="Circ3_io_placed.rpt"/>
+  <File Type="BG-BIN" Name="Circ3.bin"/>
+  <File Type="BITSTR-RBT" Name="Circ3.rbt"/>
+  <File Type="POSTROUTE-PHYSOPT-TIMING-PB" Name="Circ3_timing_summary_postroute_physopted.pb"/>
+  <File Type="PA-TCL" Name="Circ3.tcl"/>
+  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW" Name="Circ3_bus_skew_postroute_physopted.rpt"/>
+  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW-RPX" Name="Circ3_bus_skew_postroute_physopted.rpx"/>
+  <File Type="POSTROUTE-PHYSOPT-BUS-SKEW-PB" Name="Circ3_bus_skew_postroute_physopted.pb"/>
+  <File Type="BG-BIT" Name="Circ3.bit"/>
+  <File Type="BG-XML" Name="Circ3.xml"/>
+  <File Type="BG-WRITE-BITSTREAM-XML" Name="write_bitstream.xml"/>
+  <File Type="ROUTE-RQS" Name="Circ3_routed.rqs"/>
+  <File Type="BITSTR-SYSDEF" Name="Circ3.sysdef"/>
+  <File Type="MMI-FILE" Name="Circ3.mmi"/>
+  <File Type="BITSTR-LTX" Name="debug_nets.ltx"/>
+  <File Type="BITSTR-LTX" Name="Circ3.ltx"/>
+  <File Type="BIF-FILE" Name="Circ3.bif"/>
+  <File Type="WBT-USG" Name="usage_statistics_webtalk.html"/>
+  <File Type="OPT-HWDEF" Name="Circ3.hwdef"/>
+  <File Type="PLACE-PRE-SIMILARITY" Name="Circ3_incremental_reuse_pre_placed.rpt"/>
+  <File Type="ROUTE-DCP" Name="Circ3_routed.dcp"/>
+  <File Type="ROUTE-ERROR-DCP" Name="Circ3_routed_error.dcp"/>
+  <File Type="ROUTE-BLACKBOX-DCP" Name="Circ3_routed_bb.dcp"/>
+  <File Type="ROUTE-TIMING-PB" Name="Circ3_timing_summary_routed.pb"/>
+  <File Type="OPT-DCP" Name="Circ3_opt.dcp"/>
+  <File Type="PLACE-DCP" Name="Circ3_placed.dcp"/>
+  <File Type="PWROPT-DCP" Name="Circ3_pwropt.dcp"/>
+  <File Type="POSTPLACE-PWROPT-DCP" Name="Circ3_postplace_pwropt.dcp"/>
+  <File Type="PHYSOPT-DCP" Name="Circ3_physopt.dcp"/>
+  <File Type="POSTROUTE-PHYSOPT-DCP" Name="Circ3_postroute_physopt.dcp"/>
+  <File Type="POSTROUTE-PHYSOPT-BLACKBOX-DCP" Name="Circ3_postroute_physopt_bb.dcp"/>
+  <File Type="PDI-FILE" Name="Circ3.pdi"/>
+  <File Type="BOOT-PDI-FILE" Name="Circ3_boot.pdi"/>
+  <File Type="PL-PDI-FILE" Name="Circ3_pld.pdi"/>
+  <File Type="RCFI_FILE" Name="Circ3.rcfi"/>
+  <File Type="CFI_FILE" Name="Circ3.cfi"/>
+  <File Type="RNPI_FILE" Name="Circ3.rnpi"/>
+  <File Type="NPI_FILE" Name="Circ3.npi"/>
+  <File Type="RBD_FILE" Name="Circ3.rbd"/>
+  <File Type="POSTROUTE-PHYSOPT-RQS" Name="Circ3_postroute_physopted.rqs"/>
+  <File Type="ROUTE-RQS-RPT" Name="route_report_qor_suggestions_0.rpt"/>
+  <File Type="POSTROUTE-PHYSOPT-RQS-RPT" Name="postroute_physopt_report_qor_suggestions_0.rpt"/>
+  <File Type="BOOT-BIF-FILE" Name="Circ3_boot.bif"/>
+  <File Type="PL-BIF-FILE" Name="Circ3_pld.bif"/>
+  <FileSet Name="sources" Type="DesignSrcs" RelSrcDir="$PSRCDIR/sources_1" RelGenDir="$PGENDIR/sources_1">
+    <Filter Type="Srcs"/>
+    <File Path="$PPRDIR/../project_2/project_2.srcs/sources_1/new/RCANbit.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/new/Circ3.vhd">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PSRCDIR/sources_1/bd/design_1/design_1.bd">
+      <FileInfo>
+        <Attr Name="AutoDisabled" Val="1"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <Config>
+      <Option Name="DesignMode" Val="RTL"/>
+      <Option Name="TopModule" Val="Circ3"/>
+      <Option Name="TopAutoSet" Val="TRUE"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="constrs_in" Type="Constrs" RelSrcDir="$PSRCDIR/constrs_1" RelGenDir="$PGENDIR/constrs_1">
+    <Filter Type="Constrs"/>
+    <File Path="$PSRCDIR/constrs_1/new/clock.xdc">
+      <FileInfo>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="implementation"/>
+      </FileInfo>
+    </File>
+    <Config>
+      <Option Name="TargetConstrsFile" Val="$PSRCDIR/constrs_1/new/clock.xdc"/>
+      <Option Name="ConstrsType" Val="XDC"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="utils" Type="Utils" RelSrcDir="$PSRCDIR/utils_1" RelGenDir="$PGENDIR/utils_1">
+    <Filter Type="Utils"/>
+    <Config>
+      <Option Name="TopAutoSet" Val="TRUE"/>
+    </Config>
+  </FileSet>
+  <Strategy Version="1" Minor="2">
+    <StratHandle Name="Vivado Implementation Defaults" Flow="Vivado Implementation 2026"/>
+    <Step Id="init_design"/>
+    <Step Id="opt_design"/>
+    <Step Id="power_opt_design"/>
+    <Step Id="place_design"/>
+    <Step Id="post_place_power_opt_design"/>
+    <Step Id="phys_opt_design"/>
+    <Step Id="route_design"/>
+    <Step Id="post_route_phys_opt_design"/>
+    <Step Id="write_bitstream"/>
+    <Step Id="write_device_image"/>
+  </Strategy>
+</GenRun>

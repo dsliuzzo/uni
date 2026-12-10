@@ -1,0 +1,32 @@
++====================+===================+================+
+| Launch Setup Clock | Launch Hold Clock | Pin            |
++====================+===================+================+
+| clock              | clock             | RDEF_reg[16]/D |
+| clock              | clock             | RDEF_reg[15]/D |
+| clock              | clock             | RDEF_reg[17]/D |
+| clock              | clock             | RDEF_reg[14]/D |
+| clock              | clock             | RABC_reg[16]/D |
+| clock              | clock             | RABC_reg[17]/D |
+| clock              | clock             | RDE_reg[16]/D  |
+| clock              | clock             | RABC_reg[15]/D |
+| clock              | clock             | RDE_reg[15]/D  |
+| clock              | clock             | RAB_reg[14]/D  |
+| clock              | clock             | RAB_reg[15]/D  |
+| clock              | clock             | RAB_reg[16]/D  |
+| clock              | clock             | S_reg[17]/D    |
+| clock              | clock             | RDEF_reg[13]/D |
+| clock              | clock             | S_reg[15]/D    |
+| clock              | clock             | RAB_reg[13]/D  |
+| clock              | clock             | RABC_reg[13]/D |
+| clock              | clock             | S_reg[16]/D    |
+| clock              | clock             | RDE_reg[12]/D  |
+| clock              | clock             | RDEF_reg[12]/D |
+| clock              | clock             | RDEF_reg[11]/D |
+| clock              | clock             | RDE_reg[14]/D  |
+| clock              | clock             | S_reg[18]/D    |
+| clock              | clock             | RDE_reg[13]/D  |
+| clock              | clock             | RAB_reg[12]/D  |
+| clock              | clock             | RAB_reg[11]/D  |
+| clock              | clock             | S_reg[11]/D    |
+| clock              | clock             | S_reg[12]/D    |
++--------------------+-------------------+----------------+

@@ -1,0 +1,5 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/dsliuzzo/Documents/uni/code/elettronica/project_3/project_3.sim/sim_1/synth/timing/xsim/testb_time_synth.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module Circ3
+INFO: [VRFC 10-311] analyzing module glbl
+INFO: [VRFC 10-163] Analyzing VHDL file "/home/dsliuzzo/Documents/uni/code/elettronica/project_3/project_3.srcs/sim_1/new/testb.vhd" into library xil_defaultlib
+INFO: [VRFC 10-3107] analyzing entity 'testb'

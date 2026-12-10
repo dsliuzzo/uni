@@ -1,0 +1,610 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Wed Dec  9 19:06:00 2026
+| Host         : VivobookDavide running 64-bit CachyOS
+| Command      : report_methodology -file Circ3_methodology_drc_routed.rpt -pb Circ3_methodology_drc_routed.pb -rpx Circ3_methodology_drc_routed.rpx
+| Design       : Circ3
+| Device       : xc7z020clg400-3
+| Speed File   : -3
+| Design State : Fully Routed
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+Report Methodology
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: netlist
+          Floorplan: design_1
+      Design limits: <entire design considered>
+             Max checks: <unlimited>
+             Checks found: 115
++-----------+----------+-------------------------------+--------+
+| Rule      | Severity | Description                   | Checks |
++-----------+----------+-------------------------------+--------+
+| TIMING-18 | Warning  | Missing input or output delay | 115    |
++-----------+----------+-------------------------------+--------+
+
+2. REPORT DETAILS
+-----------------
+TIMING-18#1 Warning
+Missing input or output delay  
+An input delay is missing on A[0] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#2 Warning
+Missing input or output delay  
+An input delay is missing on A[10] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#3 Warning
+Missing input or output delay  
+An input delay is missing on A[11] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#4 Warning
+Missing input or output delay  
+An input delay is missing on A[12] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#5 Warning
+Missing input or output delay  
+An input delay is missing on A[13] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#6 Warning
+Missing input or output delay  
+An input delay is missing on A[14] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#7 Warning
+Missing input or output delay  
+An input delay is missing on A[15] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#8 Warning
+Missing input or output delay  
+An input delay is missing on A[1] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#9 Warning
+Missing input or output delay  
+An input delay is missing on A[2] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#10 Warning
+Missing input or output delay  
+An input delay is missing on A[3] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#11 Warning
+Missing input or output delay  
+An input delay is missing on A[4] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#12 Warning
+Missing input or output delay  
+An input delay is missing on A[5] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#13 Warning
+Missing input or output delay  
+An input delay is missing on A[6] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#14 Warning
+Missing input or output delay  
+An input delay is missing on A[7] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#15 Warning
+Missing input or output delay  
+An input delay is missing on A[8] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#16 Warning
+Missing input or output delay  
+An input delay is missing on A[9] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#17 Warning
+Missing input or output delay  
+An input delay is missing on B[0] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#18 Warning
+Missing input or output delay  
+An input delay is missing on B[10] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#19 Warning
+Missing input or output delay  
+An input delay is missing on B[11] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#20 Warning
+Missing input or output delay  
+An input delay is missing on B[12] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#21 Warning
+Missing input or output delay  
+An input delay is missing on B[13] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#22 Warning
+Missing input or output delay  
+An input delay is missing on B[14] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#23 Warning
+Missing input or output delay  
+An input delay is missing on B[15] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#24 Warning
+Missing input or output delay  
+An input delay is missing on B[1] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#25 Warning
+Missing input or output delay  
+An input delay is missing on B[2] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#26 Warning
+Missing input or output delay  
+An input delay is missing on B[3] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#27 Warning
+Missing input or output delay  
+An input delay is missing on B[4] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#28 Warning
+Missing input or output delay  
+An input delay is missing on B[5] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#29 Warning
+Missing input or output delay  
+An input delay is missing on B[6] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#30 Warning
+Missing input or output delay  
+An input delay is missing on B[7] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#31 Warning
+Missing input or output delay  
+An input delay is missing on B[8] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#32 Warning
+Missing input or output delay  
+An input delay is missing on B[9] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#33 Warning
+Missing input or output delay  
+An input delay is missing on C[0] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#34 Warning
+Missing input or output delay  
+An input delay is missing on C[10] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#35 Warning
+Missing input or output delay  
+An input delay is missing on C[11] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#36 Warning
+Missing input or output delay  
+An input delay is missing on C[12] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#37 Warning
+Missing input or output delay  
+An input delay is missing on C[13] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#38 Warning
+Missing input or output delay  
+An input delay is missing on C[14] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#39 Warning
+Missing input or output delay  
+An input delay is missing on C[15] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#40 Warning
+Missing input or output delay  
+An input delay is missing on C[1] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#41 Warning
+Missing input or output delay  
+An input delay is missing on C[2] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#42 Warning
+Missing input or output delay  
+An input delay is missing on C[3] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#43 Warning
+Missing input or output delay  
+An input delay is missing on C[4] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#44 Warning
+Missing input or output delay  
+An input delay is missing on C[5] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#45 Warning
+Missing input or output delay  
+An input delay is missing on C[6] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#46 Warning
+Missing input or output delay  
+An input delay is missing on C[7] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#47 Warning
+Missing input or output delay  
+An input delay is missing on C[8] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#48 Warning
+Missing input or output delay  
+An input delay is missing on C[9] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#49 Warning
+Missing input or output delay  
+An input delay is missing on D[0] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#50 Warning
+Missing input or output delay  
+An input delay is missing on D[10] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#51 Warning
+Missing input or output delay  
+An input delay is missing on D[11] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#52 Warning
+Missing input or output delay  
+An input delay is missing on D[12] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#53 Warning
+Missing input or output delay  
+An input delay is missing on D[13] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#54 Warning
+Missing input or output delay  
+An input delay is missing on D[14] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#55 Warning
+Missing input or output delay  
+An input delay is missing on D[15] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#56 Warning
+Missing input or output delay  
+An input delay is missing on D[1] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#57 Warning
+Missing input or output delay  
+An input delay is missing on D[2] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#58 Warning
+Missing input or output delay  
+An input delay is missing on D[3] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#59 Warning
+Missing input or output delay  
+An input delay is missing on D[4] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#60 Warning
+Missing input or output delay  
+An input delay is missing on D[5] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#61 Warning
+Missing input or output delay  
+An input delay is missing on D[6] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#62 Warning
+Missing input or output delay  
+An input delay is missing on D[7] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#63 Warning
+Missing input or output delay  
+An input delay is missing on D[8] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#64 Warning
+Missing input or output delay  
+An input delay is missing on D[9] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#65 Warning
+Missing input or output delay  
+An input delay is missing on E[0] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#66 Warning
+Missing input or output delay  
+An input delay is missing on E[10] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#67 Warning
+Missing input or output delay  
+An input delay is missing on E[11] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#68 Warning
+Missing input or output delay  
+An input delay is missing on E[12] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#69 Warning
+Missing input or output delay  
+An input delay is missing on E[13] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#70 Warning
+Missing input or output delay  
+An input delay is missing on E[14] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#71 Warning
+Missing input or output delay  
+An input delay is missing on E[15] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#72 Warning
+Missing input or output delay  
+An input delay is missing on E[1] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#73 Warning
+Missing input or output delay  
+An input delay is missing on E[2] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#74 Warning
+Missing input or output delay  
+An input delay is missing on E[3] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#75 Warning
+Missing input or output delay  
+An input delay is missing on E[4] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#76 Warning
+Missing input or output delay  
+An input delay is missing on E[5] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#77 Warning
+Missing input or output delay  
+An input delay is missing on E[6] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#78 Warning
+Missing input or output delay  
+An input delay is missing on E[7] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#79 Warning
+Missing input or output delay  
+An input delay is missing on E[8] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#80 Warning
+Missing input or output delay  
+An input delay is missing on E[9] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#81 Warning
+Missing input or output delay  
+An input delay is missing on F[0] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#82 Warning
+Missing input or output delay  
+An input delay is missing on F[10] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#83 Warning
+Missing input or output delay  
+An input delay is missing on F[11] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#84 Warning
+Missing input or output delay  
+An input delay is missing on F[12] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#85 Warning
+Missing input or output delay  
+An input delay is missing on F[13] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#86 Warning
+Missing input or output delay  
+An input delay is missing on F[14] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#87 Warning
+Missing input or output delay  
+An input delay is missing on F[15] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#88 Warning
+Missing input or output delay  
+An input delay is missing on F[1] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#89 Warning
+Missing input or output delay  
+An input delay is missing on F[2] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#90 Warning
+Missing input or output delay  
+An input delay is missing on F[3] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#91 Warning
+Missing input or output delay  
+An input delay is missing on F[4] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#92 Warning
+Missing input or output delay  
+An input delay is missing on F[5] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#93 Warning
+Missing input or output delay  
+An input delay is missing on F[6] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#94 Warning
+Missing input or output delay  
+An input delay is missing on F[7] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#95 Warning
+Missing input or output delay  
+An input delay is missing on F[8] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#96 Warning
+Missing input or output delay  
+An input delay is missing on F[9] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#97 Warning
+Missing input or output delay  
+An output delay is missing on S[0] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#98 Warning
+Missing input or output delay  
+An output delay is missing on S[10] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#99 Warning
+Missing input or output delay  
+An output delay is missing on S[11] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#100 Warning
+Missing input or output delay  
+An output delay is missing on S[12] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#101 Warning
+Missing input or output delay  
+An output delay is missing on S[13] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#102 Warning
+Missing input or output delay  
+An output delay is missing on S[14] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#103 Warning
+Missing input or output delay  
+An output delay is missing on S[15] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#104 Warning
+Missing input or output delay  
+An output delay is missing on S[16] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#105 Warning
+Missing input or output delay  
+An output delay is missing on S[17] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#106 Warning
+Missing input or output delay  
+An output delay is missing on S[18] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#107 Warning
+Missing input or output delay  
+An output delay is missing on S[1] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#108 Warning
+Missing input or output delay  
+An output delay is missing on S[2] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#109 Warning
+Missing input or output delay  
+An output delay is missing on S[3] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#110 Warning
+Missing input or output delay  
+An output delay is missing on S[4] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#111 Warning
+Missing input or output delay  
+An output delay is missing on S[5] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#112 Warning
+Missing input or output delay  
+An output delay is missing on S[6] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#113 Warning
+Missing input or output delay  
+An output delay is missing on S[7] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#114 Warning
+Missing input or output delay  
+An output delay is missing on S[8] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+TIMING-18#115 Warning
+Missing input or output delay  
+An output delay is missing on S[9] relative to the rising and/or falling clock edge(s) of clock.
+Related violations: <none>
+
+
