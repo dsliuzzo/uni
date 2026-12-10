@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="240" viewBox="0 0 560 240">
+<style> text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central} .t{font-size:14px} .ts{font-size:12px} .th{font-size:14px;font-weight:500} </style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g fill="none" stroke="#b8b8b8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<line x1="50" y1="150" x2="50" y2="30" marker-end="url(#arrow)"/>
+<line x1="50" y1="150" x2="520" y2="150" marker-end="url(#arrow)"/>
+<path d="M50 150H110V70H190V150H270V70H350V150H430V70H500"/>
+<line x1="110" y1="190" x2="200" y2="190" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+</g>
+<g stroke="#b8b8b8" stroke-width="1.5" stroke-dasharray="4 4">
+<line x1="200" y1="70" x2="200" y2="200"/>
+</g>
+<text class="t" x="50" y="18">clk</text>
+<text class="t" x="538" y="150">t</text>
+<text class="t" x="110" y="166">t₀</text>
+<text class="t" x="270" y="166">t₁</text>
+<text class="t" x="430" y="166">t₂</text>
+<text class="ts" x="155" y="178">Ts1 + Ts2</text>
+<text class="ts" x="200" y="215">Sum(0)</text>
+</svg>

@@ -769,50 +769,41 @@ Stessa catena del SIPO, ma si legge solo l'uscita dell'ultimo FF: il dato entra 
 ![[Sequenziali-siso.svg|center|550]]
 
 # Pipeline
+## Elaborazione in parallelo
+Per velocizzare le operazioni tipicamente si utilizza un approccio **parallelo**.
 
+>[!check] Esempio: il secondo progetto
+>Supponiamo di dover sviluppare il secondo progetto con 100 persone che lavorano in parallelo: tutti conoscono la traccia e serve un PC a testa, scelta dal costo considerevole (es. 100000 €). Se lo sviluppo richiede 2 ore, con tutti i PC si ottengono 100 output in 2 ore.
+>Non tutti però possono permetterselo: si rinuncia a un po' di velocità.
 
+Per processare $n$ dati nel minor tempo possibile si può operare in **parallelo**, usando $n$ istanze del circuito.
+Se il tempo di processamento di un dato è $2\,ns$, con $n$ istanze tutti i dati vengono elaborati in $2\,ns$: il tempo è minimo, ma il costo in hardware cresce con $n$.
 
+Esempio: $k$ sommatori a 3 operandi in parallelo, ognuno fatto da due sommatori in cascata (ritardi $T_{s1}$ e $T_{s2}$). Gli operandi vengono caricati sul fronte di salita $t_0$ e la somma $Sum(0)$ è pronta dopo $T_{s1} + T_{s2}$, prima del fronte successivo $t_1$.
 
----
+![[Pipeline-timing-parallelo.svg|center|500]]
 
+>[!question] Osservazione: quando ha senso il parallelo
+>La soluzione parallela è applicabile solo se $k$ è ridotto: all'aumentare di $k$ (numero di valori delle sequenze, quindi di istanze necessarie) non ha più senso.
 
-Per velocizzare le operazioni tipicamente si utilizza un approccio parallelo
-*es.*
-Supponiamo che dovendo sviluppare il secondo progetto vogliamo fare in maniera tale che tutti noi lavoriamo in parallelo (100 persone)
-tutti conoscono la traccia e necessitiamo di un pc ciascuno: questa scelta ha un costo considerevole (es. 100000 euro)
-non tutti possono lavorare in parallelo, rinunciamo a della velocità
-se lo sviluppo richiede 2 ore con tutti i pc avrei 100 output
-mi posso dotare di un sistema un po' differente: struttura **pipeline**
-utilizziamo un numero inferiore di pc: supponiamo di poterci permettere solo 4 pc
-come possiamo massimizzare l'impiego di questi?
+## Idea della pipeline
+La struttura **pipeline** usa un numero inferiore di istanze: avendo $m$ istanze, con $m < n$, si cerca il modo di impiegarle per **minimizzare** il tempo necessario a produrre l'output.
+1. Si scompone l'operazione negli step da eseguire.
+2. Si valuta il **costo** (ritardo) di ogni step.
+3. Si assegna ogni sottoproblema a un'istanza (stadio), separando gli stadi con dei registri.
 
-devo analizzare gli step necessari
-1. scrittura del codice vhdl (sia circuito che test bench) 20 min
-2. simulazione logica 30 min
-3. implementazione + simulazione post implementation 30 min
-4. relazione 40 min
+Così facendo non si modifica il tempo per elaborare un singolo dato (latenza), ma aumenta il numero di dati elaborati per ciclo di clock (throughput). Infatti, ogni risorsa viene utilizzata in **parallelo** per eseguire compiti diversi.
 
-Il numero di sottoproblemi è pari ai pc disponibili
-andiamo ad utilizzare 1 pc per ognuno di questi step
+### Esempio: lo stesso progetto con 4 PC
+Ci si può dotare di un sistema un po' differente, la struttura **pipeline**: si usa un numero inferiore di PC (supponiamo di poterne avere solo 4). Come si massimizza il loro impiego? Si analizzano gli step necessari:
+1. scrittura del codice VHDL (sia circuito che test bench): 20 min
+2. simulazione logica: 30 min
+3. implementazione + simulazione post implementation: 30 min
+4. relazione: 40 min
 
-Per proseguire con lo step successivo l'utente si sposta sul pc successivo.
-20 min + 30 min + 30 min + 40 min
-complessivamente dall'inizio alla fine avrò bisogno di 2 ore
+Il numero di sottoproblemi è pari ai PC disponibili: si usa **1 PC per ogni step**. Per proseguire con lo step successivo l'utente si sposta sul PC successivo. Complessivamente, dall'inizio alla fine servono 20 + 30 + 30 + 40 min = 2 ore: avendo spezzettato il problema in sottoproblemi **non si è modificato il tempo totale** necessario per un singolo progetto, le due ore sono spese su più PC invece che sullo stesso.
 
-avendo spezzettato il problema in sottoproblemi non ho modificato il tempo totale necessario allo svolgimento del progetto
-Le due ore sono spese su più pc invece che sullo stesso
-
-Supponiamo adesso di fare un elenco di nomi per capire come ognuno di noi può usare i pc e qual è la cosa migliore da fare
-- mario
-- teresa
-- filomena
-- francesco
-- claudio
-- martina
-- chiara
-- michele
-- ...
-
+Supponiamo ora di avere un elenco di persone (mario, teresa, filomena, francesco, claudio, martina, chiara, michele, ...) e di capire come ognuna può usare i PC:
 
 | t | PC1 | PC2 | PC3 | PC4 | FINITO |
 | --- | --- | --- | --- | --- | --- |
@@ -842,38 +833,162 @@ Supponiamo adesso di fare un elenco di nomi per capire come ognuno di noi può u
 | 350 |  |  | <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">chiara</span> |  |
 | 360 |  |  |  | <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">michele</span> | chiara |
 | 400 |  |  |  |  | michele |
- <span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">al lavoro</span> <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">fermo (ha finito ma il PC successivo è occupato)</span> · ogni riga è un istante in cui cambia lo stato di almeno un PC
+<span style="background:#2e7d32;color:#fff;padding:2px 6px;border-radius:4px">al lavoro</span> <span style="background:#c62828;color:#fff;padding:2px 6px;border-radius:4px">fermo (ha finito ma il PC successivo è occupato)</span> · ogni riga è un istante in cui cambia lo stato di almeno un PC
 
-mentre mario si sposta al secondo pc teresa può iniziare a lavorare
-a t = 40 teresa finisce, ma prima che finisca mario, ci sono 10 minuti di differenza, teresa può solo aspettare
-solo dopo che ha finito anche mario lui si sposta al 3 e teresa può passare al secondo
-superata la fase iniziale ogni macchina viene utilizzata per svolgere un compito diverso
-a t = 120 viene prodotta la prima relazione
-questo tempo trascorso non ha fornito altre relazioni - latenza (come nei circuiti sommatori con registri, il primo ciclo di clock non rappresenta dati validi)
-ma in quelle 2 ore hanno lavorato altre persone
+- mentre mario si sposta sul secondo PC, teresa può iniziare a lavorare sul primo
+- a $t = 40$ teresa finisce, ma mario finisce solo a $t = 50$: ci sono 10 minuti di differenza e teresa può solo aspettare
+- solo dopo che ha finito anche mario, lui si sposta sul terzo PC e teresa può passare al secondo
+- superata la fase iniziale **ogni macchina viene utilizzata per svolgere un compito diverso**
+- a $t = 120$ viene prodotta la prima relazione. Questo tempo trascorso non ha fornito altre relazioni: è la **latenza** (come nei circuiti sommatori con registri, il primo ciclo di clock non rappresenta dati validi), ma in quelle 2 ore hanno lavorato anche altre persone
+- si sta supponendo che non ci siano ritardi di spostamento tra un PC e l'altro: nei circuiti questo ritardo non è altro che il tempo di setup
 
-stiamo supponendo che non ci siano delay di spostamento tra un pc e l'altro, questo non è altro che il tempo di setup
+>[!attention] AGGIUNTA
+>Dalla tabella si vede che dopo la prima relazione ne esce una ogni 40 min (120, 160, 200, …): il passo è fissato dallo step più lento (la relazione), proprio come $T_{clk}$ nella pipeline è fissato dallo stadio più lento (vedi [[#Vincoli temporali della pipeline|vincoli temporali]]).
 
+>[!question] Osservazione: ALU
+>Le ALU utilizzano la pipeline, per questo possono essere di dimensioni così ridotte.
 
-Documents/uni/archivio/3 anno/elettronica digitale/Parte5_Pipeline.pdf
-la soluzione della prima slide è applicabile solo se $k$ è ridotto, all'aumentare di $k$ non ha più senso quella soluzione
-Le ALU utilizzano la pipeline, per questo possono essere di dimensioni così ridotte
-Per ottenere un risultato corretto il ritardo dei due sommatori deve necessariamente sommarsi
+## Vincoli temporali della pipeline
+I registri introducono due ritardi distinti (vedi anche [[#Vincoli temporali]]):
+- **Caricamento: tempo di setup $t_{su}$.** È per quanto tempo il dato deve restare stabile all'ingresso *prima* del fronte di clock perché il registro lo campioni correttamente. C'è anche il tempo di hold $t_h$, per cui il dato deve restare stabile per un po' *dopo* il fronte.
+- **Prelievo: ritardo clock-to-output $t_{co}$** (o $t_{clk \to Q}$). È il tempo tra il fronte di clock e il momento in cui il nuovo valore compare all'uscita del registro.
+
+In ogni stadio della pipeline il ritardo aggiunto dai registri è quindi $T_{Reg} = t_{co} + t_{su}$, e il periodo di clock minimo è
+
 $$
-T_{clk} = (T_{s1} + T_{s 2}) + T_{reg}
+T_{clk} \geq t_{co} + t_{comb,max} + t_{su}
 $$
-la **latenza** è 1 solo ciclo primo di clock (entrano i primi dati validi, ma ancora il risultato non è presente)
-dal secondo ciclo in poi entra una nuova terna ed esce un risultato valido
-**throughput** pari a 1
 
-slide 2: ponendo un registro all'uscita del primo adder possiamo effettuare il calcolo successivo mentre il precedente entra nel secondo adder
-"spezzo" in due il circuito con dei registri che mantengono la somma parziale
-in questo modo mentre il secondo sommatore aggiunge il terzo elemento, il primo può processare i primi due numeri della terna successiva
-Anche C ha quindi bisogno di un registro per mantenere il suo valore per un ciclo di clock in più, mentre il primo adder produce il risultato.
-Il primo risultato verrà ottenuto allo stesso istante necessario nel circuito della slide 1, ma da quel momento in poi il circuito sarà a regime
-la **latenza** ora è di 2 cicli di clock
-il **throughput** invece è rimasto di 1
-Ciò che è davvero cambiato è
+dove $t_{comb,max}$ è il ritardo della logica combinatoria dello stadio più lento.
+
+## Esempio: sommatore/sottrattore a 4 stadi
+Il sommatore/sottrattore sincrono (vedi [[VHDL#Sommatore/sottrattore sincrono|codice sommatore]]) si può spezzare in 4 blocchi, separati da registri: ogni blocco esegue una fase dell'operazione in un ciclo di clock e passa il risultato parziale al blocco successivo, permettendo il processamento di operandi diversi in un tempo inferiore.
+
+| Stadio | Fase | Operazione | Registri in uscita |
+| ------ | ---- | ---------- | ------------------ |
+| 1 | Campionamento ingressi | `RA <= A`, `RB <= B`, `RC <= C` | `RA`, `RB`, `RC` |
+| 2 | Selezione operando | `MXB <= RB` se `RC = '0'`, altrimenti `not RB` (complemento a 1, il $+1$ arriva da `carry(0) = RC`) | `RA`, `MXB`, `RC` |
+| 3 | Generate / propagate | $p = A \oplus B'$, $\;g = A \cdot B'$ | `p`, `g`, `RC` |
+| 4 | Carry e somma | $c_{i+1} = g_i + p_i\,c_i$, $\;S = p \oplus c$, poi `Ris <= S` | `Ris` |
+
+![[Pipeline-4-stadi.svg|center|700]]
+
+Ogni stadio deve portarsi dietro anche i segnali che servono più avanti (per esempio `RC` arriva fino allo stadio 4, dove fa da `carry(0)`).
+
+### Evoluzione nel tempo
+Con 4 coppie di dati $D_1, \dots, D_4$ in ingresso, una per ciclo di clock:
+
+| Clock | Stadio 1 | Stadio 2 | Stadio 3 | Stadio 4 |
+| ----- | -------- | -------- | -------- | -------- |
+| 1 | $D_1$ | – | – | – |
+| 2 | $D_2$ | $D_1$ | – | – |
+| 3 | $D_3$ | $D_2$ | $D_1$ | – |
+| 4 | $D_4$ | $D_3$ | $D_2$ | $D_1$ → `Ris` |
+| 5 | – | $D_4$ | $D_3$ | $D_2$ → `Ris` |
+
+- **Latenza**: 4 cicli di clock, il primo risultato esce solo al quarto ciclo.
+- **Throughput**: 1 risultato per ciclo, a regime tutti i blocchi lavorano contemporaneamente su dati diversi.
+- **Vantaggio**: ogni stadio contiene solo una parte della logica combinatoria, quindi il percorso critico tra due registri è più corto e il clock può essere più veloce.
+
+## Esempio: sommatore a 3 operandi
+Il circuito calcola, per $i = 0, \dots, k-1$, $Sum(i) = A(i) + B(i) + C(i)$, con dati a $n$ bit.
+
+### Senza pipeline
+Ci sono registri sugli ingressi (`RA`, `RB`, `RC`) e sull'uscita (`RSum`), mentre i due sommatori sono puramente combinatori: il primo produce `R1` $= RA + RB$ a $n+1$ bit, il secondo `Sum` $= R1 + RC$ a $n+2$ bit.
+
+| t (rising edge) | RA, RB, RC | R1 | Sum | RSum |
+| --- | --- | --- | --- | --- |
+| **$t_0$** | $A(0), B(0), C(0)$ | – | – | – |
+| $t_0 + T_{s1}$ | $A(0), B(0), C(0)$ | $A(0)+B(0)$ | – | – |
+| $t_0 + T_{s1} + T_{s2}$ | $A(0), B(0), C(0)$ | $A(0)+B(0)$ | $A(0)+B(0)+C(0)$ | – |
+| **$t_1$** | $A(1), B(1), C(1)$ | – | – | $A(0)+B(0)+C(0)$ |
+| $t_1 + T_{s1}$ | $A(1), B(1), C(1)$ | $A(1)+B(1)$ | – | $A(0)+B(0)+C(0)$ |
+| $t_1 + T_{s1} + T_{s2}$ | $A(1), B(1), C(1)$ | $A(1)+B(1)$ | $A(1)+B(1)+C(1)$ | $A(0)+B(0)+C(0)$ |
+| **$t_2$** | $A(2), B(2), C(2)$ | – | – | $A(1)+B(1)+C(1)$ |
+| … | … | … | … | … |
+
+- Il primo ciclo di clock non dà risultati validi, poi esce un nuovo `RSum(i)` a ogni ciclo.
+- Per ottenere un risultato corretto i ritardi dei due sommatori devono necessariamente sommarsi: il clock deve aspettare tutta la catena combinatoria più i registri:
 $$
-T_{clk} = \max(T_{s 1} + T_{reg}, T_{s 2} + T_{reg})
+T_{clk} \geq (T_{s1} + T_{s2}) + T_{Reg}
 $$
+- Tempo totale per $k$ valori:
+$$
+T_{tot} = (k + 1) \cdot T_{clk}
+$$
+
+- **Latenza**: 1 solo ciclo di clock (entrano i primi dati validi, ma il risultato non è ancora presente).
+- **Throughput**: 1. Dal secondo ciclo in poi entra una nuova terna ed esce un risultato valido.
+
+Come velocizzare? Spezzando la catena con dei registri, cioè con una pipeline.
+
+### Con pipeline
+"Spezzo" in due il circuito con dei registri che mantengono la somma parziale: ponendo un registro all'uscita del primo sommatore posso effettuare il calcolo successivo mentre il precedente entra nel secondo sommatore. In questo modo, mentre il secondo sommatore aggiunge il terzo elemento, il primo può già processare i primi due numeri della terna successiva.
+
+Inserisco dei registri **tra i due sommatori**:
+- **Stadio 1**: `R1` $= RA + RB$ viene salvato in `RR1`; nello stesso momento `RC` viene salvato in `RRC`, così $C(i)$ resta allineato con il suo $A(i) + B(i)$: anche $C$ ha quindi bisogno di un registro per mantenere il suo valore per un ciclo di clock in più, mentre il primo sommatore produce il risultato.
+- **Stadio 2**: `Sum` $= RR1 + RRC$ viene salvato in `RSum`.
+
+![[Pipeline-sommatore-3-operandi.svg|center|460]]
+
+| i | t (rising edge) | RA, RB, RC | R1 | RR1, RRC | Sum | RSum |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | $t_0$ | $A(0), B(0), C(0)$ | – | – | – | – |
+| 1 | $t_1$ | $A(1), B(1), C(1)$ | $A(0)+B(0)$ | $A(0)+B(0)$, $C(0)$ | – | – |
+| 2 | $t_2$ | $A(2), B(2), C(2)$ | $A(1)+B(1)$ | $A(1)+B(1)$, $C(1)$ | $(A(0)+B(0))+C(0)$ | **$A(0)+B(0)+C(0)$** |
+| 3 | $t_3$ | $A(3), B(3), C(3)$ | $A(2)+B(2)$ | $A(2)+B(2)$, $C(2)$ | $(A(1)+B(1))+C(1)$ | **$A(1)+B(1)+C(1)$** |
+| 4 | $t_4$ | $A(4), B(4), C(4)$ | $A(3)+B(3)$ | $A(3)+B(3)$, $C(3)$ | $(A(2)+B(2))+C(2)$ | **$A(2)+B(2)+C(2)$** |
+| … | … | … | … | … | … | … |
+
+- **Due cicli di clock senza risultati validi**: il primo `RSum` arriva al terzo ciclo.
+- Poi esce un nuovo `RSum` a ogni ciclo di clock.
+- Il primo risultato arriva circa allo stesso istante del circuito senza pipeline, ma da quel momento in poi il circuito è **a regime**.
+- Ora il clock deve coprire solo lo stadio più lento:
+$$
+T_{clk} = \max(T_{s1} + T_{Reg},\; T_{s2} + T_{Reg})
+$$
+- Tempo totale per $k$ valori:
+$$
+T_{tot} = (k + 2) \cdot T_{clk}
+$$
+
+Quindi:
+- **Latenza**: 2 cicli di clock
+- **Throughput**: 1 (invariato)
+
+Ciò che è davvero cambiato è il periodo di clock, ora $T_{clk} = \max(T_{s1} + T_{Reg},\, T_{s2} + T_{Reg})$ invece di $(T_{s1} + T_{s2}) + T_{Reg}$.
+Rispetto al caso senza pipeline si paga un ciclo di latenza in più, ma il periodo di clock è circa dimezzato (se $T_{s1} \approx T_{s2}$). Per $k$ grande il tempo totale quindi quasi si dimezza.
+
+Dallo schema si può osservare che:
+1. **La latenza si legge dai livelli della pipeline**: contando i registri attraversati da un dato dall'ingresso all'uscita e sottraendo 1 si ottengono i cicli di latenza. Qui un dato attraversa 3 registri (ingresso, intermedio, `RSum`), quindi ci sono $3 - 1 = 2$ cicli senza risultati validi, e infatti il primo `RSum` arriva al terzo ciclo.
+2. **Il bilanciamento si verifica contando i registri su ogni percorso**: se da ogni ingresso all'uscita si attraversa lo stesso numero di registri, il circuito è bilanciato e i dati dello stesso indice $i$ arrivano insieme al sommatore. Qui:
+	- $A$: `RA` → `RR1` → `RSum` = 3 registri
+	- $B$: `RB` → `RR1` → `RSum` = 3 registri
+	- $C$: `RC` → `RRC` → `RSum` = 3 registri
+
+	Senza `RRC`, $C(i)$ arriverebbe al secondo sommatore un ciclo prima di $A(i) + B(i)$ e verrebbe sommato al dato sbagliato.
+
+## Confronto tra parallelo e pipeline
+Sia $t$ il tempo di elaborazione di un dato con il circuito intero, $A$ l'area (hardware) di un'istanza, $n$ il numero di dati e $k$ il numero di stadi della pipeline, con $T_{clk} \approx t/k + t_{co} + t_{su}$.
+
+| | Parallelo ($n$ istanze) | Pipeline ($k$ stadi) |
+| --- | --- | --- |
+| Hardware | $n \cdot A$ | $\approx A$ + registri tra gli stadi |
+| Latenza (un dato) | $t$ | $k \cdot T_{clk} \approx t + k\,(t_{co} + t_{su})$ |
+| Tempo per $n$ dati | $t$ | $(k + n - 1) \cdot T_{clk}$ |
+| Throughput | $n$ dati ogni $t$ | 1 dato ogni $T_{clk}$, cioè circa $k$ dati ogni $t$ |
+| Limite | l'area cresce con $n$ | lo stadio più lento fissa $T_{clk}$; i registri aggiungono ritardo |
+
+- Il **parallelo** è il più veloce ma costa $n$ volte l'hardware.
+- La **pipeline** usa circa l'hardware di una sola istanza (più i registri) e, a regime, aumenta il throughput di circa $k$ volte. Il prezzo è una latenza leggermente maggiore, dovuta al ritardo $t_{co} + t_{su}$ di ogni registro.
+- Conviene dividere in stadi con ritardi il più possibile **bilanciati**: se uno stadio è più lento degli altri, è lui a fissare $T_{clk}$ per tutti.
+
+### Quanti stadi conviene usare?
+Aumentare $k$ conviene finché il ritardo dei registri resta trascurabile rispetto a quello della logica di ogni stadio:
+$$
+T_{clk} \approx \frac{t}{k} + t_{co} + t_{su}
+$$
+- **$k$ piccolo**: $t/k \gg t_{co} + t_{su}$, quindi raddoppiando gli stadi il periodo di clock quasi si dimezza e il throughput quasi raddoppia. La pipeline conviene.
+- **$k$ grande**: $t/k$ diventa confrontabile con $t_{co} + t_{su}$, o addirittura più piccolo. Il periodo non scende più sotto $t_{co} + t_{su}$, quindi il throughput smette di crescere. Intanto la latenza $k \cdot T_{clk}$ aumenta e servono sempre più registri, cioè più hardware. Aggiungere stadi non conviene più.
+
+In più, non sempre si riesce a dividere la logica in tanti stadi bilanciati. Con $k$ grande diventa difficile evitare che uno stadio sia più lento degli altri.
