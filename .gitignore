@@ -27,6 +27,9 @@ BarberShop-master/
 !/appunti/.obsidian/plugins/project-ui-galaxy/
 # le impostazioni salvate da Obsidian restano locali: niente conflitti al pull
 /appunti/.obsidian/plugins/project-ui-galaxy/data.json
+# gesti con le mani: libreria, wasm e modello di MediaPipe (~23 MB), legati alla webcam
+# di questo portatile; li rimette `npm run install-vault` di project_UI
+/appunti/.obsidian/plugins/project-ui-galaxy/hands/
 .DS_Store
 /appunti/.claude
 

@@ -310,3 +310,44 @@
 .galaxy-hud-mute[hidden] {
   display: none;
 }
+
+/* gesti con le mani: puntino quando la webcam vede le mani, pieno durante la presa */
+.galaxy-hud-hands {
+  position: relative;
+}
+
+.galaxy-hud-hands.is-loading {
+  animation: galaxy-hands-wait 1s ease-in-out infinite alternate;
+}
+
+@keyframes galaxy-hands-wait {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+.galaxy-hud-dot {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8fd8ff;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.galaxy-hud-hands.has-hands .galaxy-hud-dot {
+  opacity: 0.55;
+  transform: scale(1);
+}
+
+.galaxy-hud-hands.is-pinching .galaxy-hud-dot {
+  opacity: 1;
+  box-shadow: 0 0 6px #8fd8ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-hud-hands.is-loading { animation: none; }
+}
