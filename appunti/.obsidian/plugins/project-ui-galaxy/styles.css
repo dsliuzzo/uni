@@ -351,3 +351,12 @@
 @media (prefers-reduced-motion: reduce) {
   .galaxy-hud-hands.is-loading { animation: none; }
 }
+
+/* orb delle dita sopra la galassia (handsOverlay.js) */
+.galaxy-hands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
