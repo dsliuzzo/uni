@@ -529,7 +529,9 @@ L'esecuzione può essere visualizzata mediante un **albero**, in cui il nodo rad
 - Per definizione di separazione, $L_i$ è un lower bound non solo su $z^*(S_i)$, ma anche sui valori ottimi di ciascuno dei discendenti del nodo $i$
 
 #### Inizializzazione
-- Inizializzare $U$ equivale a calcolare un estremo destro dell'intervallo di incertezza iniziale (l'estremo sinistro $L = L_0$ verrà calcolato al passo 4). Tipicamente si usa un'**euristica** per trovare una soluzione ammissibile iniziale, il cui valore fornisce l'upper bound $U$ già in fase di inizializzazione: più $U$ è piccolo (vicino all'ottimo), più sottoproblemi vengono chiusi dal test $L_i \geq U$, quindi l'albero viene potato molto fin dall'inizio.
+- Inizializzare $U$ equivale a calcolare un estremo destro dell'intervallo di incertezza iniziale (l'estremo sinistro $L = L_0$ verrà calcolato al passo 4).
+  %% rivedi dopo %%
+  Tipicamente si usa un'**euristica** per trovare una soluzione ammissibile iniziale, il cui valore fornisce l'upper bound $U$ già in fase di inizializzazione: più $U$ è piccolo (vicino all'ottimo), più sottoproblemi vengono chiusi dal test $L_i \geq U$, quindi l'albero viene potato molto fin dall'inizio. Se non disponiamo di ulteriori ipotesi sull'upper bound inizializziamo $U = + \infty$
 - Disporre al più presto di un valore finito (e possibilmente piccolo) dell'ottimo corrente è utile ai fini dell'efficienza dell'algoritmo
 - $U$ è generalmente inizializzato chiamando un **algoritmo euristico** per calcolare una soluzione ammissibile $\hat{x} \in S$, e ponendo $U = c^\top \hat{x}$
 - Se non è disponibile un'euristica, si pone $U = +\infty$ e $\hat{x}$ rimane indefinito, fino a quando l'algoritmo riuscirà ad ottenere la prima soluzione ammissibile del problema
@@ -598,7 +600,7 @@ $x^*(R_2) \notin S$, scegliamo $x_2$ come variabile di branching: $x_2 \leq 2$ g
 
 **Nodo $S_4$** — $Q = \{(S_1), (S_3), (S_4)\}$, $U = +\infty$, $L = -13/3$
 Estraiamo $(S_4)$ e risolviamo il suo rilassato $(R_4)$. Osserviamo che $P_4 = \emptyset$, pertanto $(S_4)$ può essere chiuso.
-![[Programmazione lineare intera-BB-esempio-passo3-albero.svg|center|420]]
+![[Programmazione lineare intera-BB-esempio-passo3-albero.svg|center|667]]
 
 **Nodo $S_3$** — $Q = \{(S_1), (S_3)\}$, $U = +\infty$, $L = -13/3$
 Estraiamo $(S_3)$ e risolviamo il suo rilassato $(R_3)$: $x^*(R_3) = (2, 2)^\top \in S$, quindi $(S_3)$ può essere chiuso.
@@ -629,7 +631,7 @@ $x^*(R_1) \notin S$, scegliamo $x_2$ come variabile di branching: $x_2 \leq 2$ g
 
 **Nodo $S_6$** — $Q = \{(S_5), (S_6)\}$, $U = -2$, $\hat{x} = (2,2)^\top$, $L = -13/3$
 Estraiamo $(S_6)$ e risolviamo il suo rilassato $(R_6)$. Osserviamo che $P_6 = \emptyset$, pertanto $(S_6)$ può essere chiuso.
-![[Programmazione lineare intera-BB-esempio-passo6-albero.svg|center|420]]
+![[Programmazione lineare intera-BB-esempio-passo6-albero.svg|center|544]]
 
 **Nodo $S_5$** — $Q = \{(S_5)\}$, $U = -2$, $\hat{x} = (2,2)^\top$, $L = -13/3$
 Estraiamo $(S_5)$ e risolviamo il suo rilassato $(R_5)$: $x^*(R_5) = (1/2, 2)^\top$, $L_5 = -7/2$.
@@ -658,6 +660,8 @@ $$
 >>[!blank]
 >>![[Programmazione lineare intera-BB-esempio-passo8-albero.svg]]
 
+La $x_{1}$ è fissata ad un valore intero, non può essere ulteriormente vincolata. 
+
 **Nodo $S_7$** — $Q = \{(S_7)\}$, $U = -3$, $\hat{x} = (1,2)^\top$, $L = -13/3$
 Estraiamo $(S_7)$ e risolviamo il suo rilassato $(R_7)$: $x^*(R_7) = (0, 3/2)^\top \notin S$, ma $L_7 = -3 \geq U$, quindi $(S_7)$ può essere chiuso. Essendo vuota la lista dei sottoproblemi, l'algoritmo termina. La soluzione ottima è
 $$
@@ -672,10 +676,11 @@ $$
 >>[!blank]
 >>![[Programmazione lineare intera-BB-esempio-passo9-albero.svg]]
 
+La variabile $x_{1}$ è fissata dai vincoli di segno del problema iniziale e dai vincoli di branching $x_{1} \leq 0 \wedge x_{1} \geq 0 \implies x_{1} = 0$ 
+
 ![[Programmazione lineare intera-BB-esempio-finale.svg|center|480]]
 L'algoritmo ha completato l'esecuzione dopo aver risolto **9 problemi di programmazione lineare** ($R_0, \dots, R_8$).
 
->[!attention] AGGIUNTA
+>[!question] Osservazioni
 >- L'esempio usa le scelte classiche viste sopra: rilassamento lineare, separazione binaria, visita in profondità (LIFO), e nessuna euristica iniziale ($U = +\infty$).
->- È lo stesso problema dell'[[#Regione ammissibile|esempio sulla regione ammissibile]], scritto come problema di minimo: $\min\, (x_1 - 2x_2) = -\max\,(-x_1 + 2x_2)$, infatti lì $z^*_{PLI} = 3$ e qui $-3$.
 >- Dopo l'aggiornamento con $(S_8)$ il test di arresto 2 non scatta: $U - L = -3 + 13/3 = 4/3 \geq 1$. Per questo serve risolvere anche $(R_7)$.

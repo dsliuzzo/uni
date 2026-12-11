@@ -1,0 +1,2080 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elettronica Digitale</title>
+<style>
+:root {
+  --bg: #fafafa; --panel: #ffffff; --border: #dcdcdc; --text: #222; --muted: #6b6b6b;
+  --line: #7a7a7a; --grid: rgba(0,0,0,.08); --red: #d4505c; --green: #4f9a3a;
+  --blue: #2f86d0; --orange: #c47a2c; --purple: #a052c4; --hl: rgba(212,80,92,.10); --hl2: rgba(47,134,208,.10);
+  --input: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1e1e1e; --panel: #262626; --border: #3a3a3a; --text: #dcdcdc; --muted: #9a9a9a;
+    --line: #b8b8b8; --grid: rgba(255,255,255,.08); --red: #e06c75; --green: #98c379;
+    --blue: #61afef; --orange: #d19a66; --purple: #c678dd; --hl: rgba(224,108,117,.14); --hl2: rgba(97,175,239,.14);
+    --input: #1b1b1b;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1e1e1e; --panel: #262626; --border: #3a3a3a; --text: #dcdcdc; --muted: #9a9a9a;
+  --line: #b8b8b8; --grid: rgba(255,255,255,.08); --red: #e06c75; --green: #98c379;
+  --blue: #61afef; --orange: #d19a66; --purple: #c678dd; --hl: rgba(224,108,117,.14); --hl2: rgba(97,175,239,.14);
+  --input: #1b1b1b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 4px 0 2px; font-weight: 600; }
+h2 { font-size: 17px; margin: 0 0 10px; font-weight: 600; }
+h3 { font-size: 14px; margin: 14px 0 6px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.sub { color: var(--muted); margin: 0 0 14px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+label { color: var(--muted); font-size: 13px; }
+label.opt { color: var(--text); font-size: 14px; cursor: pointer; }
+select { max-width: 100%; }
+input, select, button, textarea { font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
+input.num { width: 70px; text-align: right; }
+input.wide { width: min(100%, 460px); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; padding: 6px 8px; }
+button { cursor: pointer; padding: 5px 12px; }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+button:disabled { opacity: .4; cursor: default; }
+button.copy { font-size: 12px; padding: 2px 8px; }
+a.back { color: var(--blue); text-decoration: none; font-size: 14px; }
+a.back:hover { text-decoration: underline; }
+.err { color: var(--red); font-weight: 600; margin-top: 8px; white-space: pre-wrap; }
+.note { color: var(--muted); font-size: 13px; }
+.pill { border-radius: 999px; padding: 3px 11px; font-size: 13px; cursor: pointer; }
+.pill.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.badge { display: inline-block; border-radius: 6px; padding: 2px 9px; font-size: 13px; font-weight: 600; margin: 2px 6px 2px 0; }
+.b-ok { background: rgba(79,154,58,.16); color: var(--green); }
+.b-red { background: var(--hl); color: var(--red); }
+.b-blue { background: var(--hl2); color: var(--blue); }
+.b-orange { background: rgba(196,122,44,.16); color: var(--orange); }
+
+/* home */
+.home { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 18px; }
+.big { display: block; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 22px 22px 20px; cursor: pointer; transition: border-color .15s, transform .15s; }
+.big:hover { border-color: var(--blue); transform: translateY(-2px); }
+.big .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.big .t { font-size: 20px; font-weight: 600; margin: 4px 0 8px; }
+.big p { margin: 0; color: var(--muted); }
+
+/* codice */
+.code { background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow: auto; white-space: pre; tab-size: 4; max-height: 520px; margin: 0; }
+.kw { color: var(--purple); } .cm { color: var(--muted); font-style: italic; } .st { color: var(--green); }
+ul.tree, ul.tree ul { list-style: none; margin: 2px 0; padding-left: 18px; border-left: 1px dashed var(--border); }
+ul.tree { border-left: none; padding-left: 0; }
+ul.tree li { margin: 3px 0; }
+ul.plain { margin: 6px 0; padding-left: 20px; }
+.guide code, .note code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; background: var(--input); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+textarea.json { width: 100%; min-height: 300px; font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; }
+
+/* tabelle */
+table.tab { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 4px 0; }
+table.tab td, table.tab th { padding: 3px 8px; text-align: center; min-width: 34px; }
+table.tab th { font-weight: 500; color: var(--muted); font-size: 12.5px; }
+table.tab th small { font-weight: 400; }
+table.tab .vl { border-left: 1.5px solid var(--line); }
+table.tab tr.sel td { background: var(--hl2); }
+table.tab tr.clk { cursor: pointer; }
+table.tab tr.clk:hover td { background: var(--grid); }
+table.tab .on { color: var(--green); } table.tab .off { color: var(--muted); }
+.scroll { overflow-x: auto; }
+.vecs td input.num { width: 84px; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+.ctrl input[type=range] { flex: 1 1 200px; min-width: 120px; padding: 0; }
+.read { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; margin: 4px 0 8px; }
+.sim-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--input); }
+svg text { font-family: "Helvetica Neue", Arial, sans-serif; fill: var(--text); }
+svg .mut { fill: var(--muted); }
+.tog { min-width: 42px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tog.one { background: var(--blue); border-color: var(--blue); color: #fff; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; }
+.vm-hide { display: none !important; }
+.cmp2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.cmp2 pre.code { font-size: 12px; max-height: 480px; }
+.dl { display: block; min-height: 1.5em; padding: 0 4px; }
+.dl.del { background: rgba(212,80,92,.18); } .dl.add { background: rgba(79,154,58,.18); }
+table.tab td.l, table.tab th.l { text-align: left; }
+.vbox { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+.vbox.ok { border-color: var(--green); } .vbox.ko { border-color: var(--red); } .vbox.mid { border-color: var(--orange); }
+@media (max-width: 700px) { main { padding: 12px; } }
+</style>
+</head>
+<body>
+<main>
+<!-- ===================== SCELTA ===================== -->
+<div id="home">
+  <h1>Elettronica Digitale</h1>
+  <p class="sub">Cosa vuoi fare?</p>
+  <div class="home">
+    <a class="big" href="#vhdl">
+      <div class="k">Funzione 1</div>
+      <div class="t">Da traccia a VHDL</div>
+      <p>Scegli una traccia: ottieni i moduli elementari, il codice VHDL, il testbench e la simulazione animata del circuito.</p>
+    </a>
+    <a class="big" href="#ic">
+      <div class="k">Funzione 2</div>
+      <div class="t">Funzione → circuito integrato</div>
+      <p>Data una funzione logica, sintetizza il circuito a interruttori con rete di pull-up e pull-down, tabella degli stati e animazione.</p>
+    </a>
+  </div>
+</div>
+
+<!-- ===================== FUNZIONE 1 ===================== -->
+<div id="page-vchoose" hidden>
+  <a class="back" href="#">← Torna alla scelta</a>
+  <h1>Funzione 1 · VHDL</h1>
+  <p class="sub">Cosa vuoi fare?</p>
+  <div class="home">
+    <a class="big" href="#vhdl-trace">
+      <div class="k">Genera</div>
+      <div class="t">Da traccia a VHDL</div>
+      <p>Scegli una traccia dal database: ottieni i moduli elementari, il codice, il testbench e la simulazione animata.</p>
+    </a>
+    <a class="big" href="#vhdl-test">
+      <div class="k">Verifica</div>
+      <div class="t">Testa il mio codice</div>
+      <p>Incolla il tuo VHDL: lo simula con i vettori che scegli e lo confronta con i problemi già presenti nel database.</p>
+    </a>
+  </div>
+</div>
+
+<div id="page-vhdl" hidden>
+  <a class="back" href="#vhdl">← Torna alla scelta</a> <span id="v-switch" class="note"></span>
+  <h1 id="v-h1">Da traccia a VHDL</h1>
+  <p class="sub" id="v-sub">Moduli elementari → codice → testbench → simulazione animata. La simulazione esegue la stessa descrizione VHDL mostrata sotto (sottoinsieme del corso).</p>
+
+  <section class="card m-trace">
+    <h2>Traccia</h2>
+    <div class="row">
+      <label>Traccia <select id="v-design"></select></label>
+      <span id="v-params" class="row"></span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span>Tipi:
+        <label class="opt"><input type="radio" name="v-style" value="bit" checked> bit / bit_vector</label>
+        <label class="opt"><input type="radio" name="v-style" value="std"> std_logic / std_logic_vector</label></span>
+      <span>Interi:
+        <label class="opt"><input type="radio" name="v-repr" value="nat" checked> binario naturale</label>
+        <label class="opt"><input type="radio" name="v-repr" value="c2"> complemento a 2</label></span>
+    </div>
+    <p class="note" id="v-desc" style="margin:8px 0 0"></p>
+    <p class="note" id="v-src" style="margin:2px 0 0"></p>
+    <div class="row" style="margin-top:8px">
+      <button id="v-toggle-add">＋ Aggiungi o modifica una traccia</button>
+    </div>
+    <div class="err" id="v-err"></div>
+  </section>
+
+  <section class="card guide m-trace" id="v-add" hidden>
+    <h2>Aggiungere una traccia</h2>
+    <p>Una traccia è un piccolo file JSON: i moduli elementari (con il loro VHDL) e, se serve, un modulo che li collega. L'app genera tutto il resto (entity, architecture, testbench) e simula il circuito leggendo il tuo VHDL. Nessun codice JavaScript da scrivere.</p>
+    <ol class="plain">
+      <li>Parti dall'esempio qui sotto (full adder fatto con due half adder) e cambia nomi e righe VHDL.</li>
+      <li>Premi <b>Aggiungi / aggiorna</b>: la traccia compare nel menu. Resta salvata in questo browser; con <b>Esporta</b> la salvi in un file (utile per non perderla o per portarla altrove), con <b>Importa</b> la ricarichi.</li>
+    </ol>
+    <details>
+      <summary>Significato dei campi</summary>
+      <ul class="plain">
+        <li><code>top</code>: il modulo da testare. <code>params</code>: i parametri modificabili dalla pagina (es. <code>{"id":"N","label":"Bit","def":8,"min":1,"max":32,"step":1}</code>); devono avere lo stesso nome dei <code>generics</code> del top.</li>
+        <li><code>ports</code>: <code>["nome","in"|"out",larghezza]</code>. La larghezza è un numero oppure un'espressione dei generics, come <code>"N"</code>, <code>"N+1"</code>, <code>"N/2"</code>.</li>
+        <li><code>vhdl</code> (modulo elementare): le righe tra <code>begin</code> e <code>end</code>. Si simulano le assegnazioni concorrenti con <code>and or xor nand nor xnor not</code>, <code>when … else</code>, <code>&amp;</code>, indici e slice (<code>A(3 downto 0)</code>) e <code>for … generate</code>. Con <code>process</code>, <code>if</code>, <code>case</code> il codice viene mostrato ma non simulato.</li>
+        <li><code>signals</code>: segnali interni <code>["nome",larghezza]</code>. <code>generics</code>: <code>{"N":8}</code> (valore di default).</li>
+        <li><code>inst</code> (modulo composto): istanze <code>{"label","mod","map":{"portaDelModulo":"segnale"}}</code>. Per un <code>for generate</code> aggiungi <code>"gen":{"v":"i","from":"0","to":"N-1"}</code>; per passare un generic al sotto-modulo <code>"generic":{"N":"N/2"}</code>. Costanti: <code>"'0'"</code>, <code>"\"0101\""</code>; porta non usata: <code>"open"</code>.</li>
+        <li><code>assign</code>: collegamenti diretti tra segnali, es. <code>[["C(0)","Cin"]]</code> (in VHDL: <code>C(0) &lt;= Cin;</code>).</li>
+        <li><code>delay</code> (modulo elementare, default 1): ritardo di propagazione in unità, usato solo per l'animazione. <code>tests</code>: vettori di prova iniziali in decimale.</li>
+      </ul>
+    </details>
+    <textarea id="v-json" class="json" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="v-add-go">Aggiungi / aggiorna</button>
+      <button id="v-load-cur">Carica la traccia selezionata</button>
+      <button id="v-load-tpl">Ripristina esempio</button>
+      <button id="v-del">Elimina la traccia selezionata</button>
+      <button id="v-export">Esporta le mie tracce</button>
+      <label>Importa <input type="file" id="v-import" accept=".json,application/json"></label>
+    </div>
+    <div class="err" id="v-add-err"></div>
+    <div class="note" id="v-add-ok"></div>
+  </section>
+
+  <section class="card m-test vm-hide" id="m-code-card">
+    <h2>Il tuo codice</h2>
+    <p class="note" style="margin-top:0">Incolla le <code>entity</code> e le <code>architecture</code> (moduli elementari e top; un eventuale testbench viene ignorato). Si legge lo stesso sottoinsieme del corso: assegnazioni concorrenti, <code>component</code> / <code>port map</code> (per nome o per posizione), <code>for generate</code>. Con <code>process</code> o logica mista a istanze il codice si confronta ma non si simula.</p>
+    <textarea id="m-src" class="json" style="min-height:260px" spellcheck="false" placeholder="entity FA is&#10;  port (A, B, Cin : in bit; S, Cout : out bit);&#10;end FA;&#10;..."></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="m-go">Analizza e simula</button>
+      <button id="m-example">Carica un esempio</button>
+      <label>Modulo da testare <select id="m-top"></select></label>
+      <span id="m-gen" class="row"></span>
+    </div>
+    <div class="err" id="m-err"></div>
+    <div class="err" id="m-run-err"></div>
+    <div class="note" id="m-info"></div>
+  </section>
+
+  <section class="card m-trace">
+    <h2>Struttura e codice VHDL</h2>
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:1 1 220px"><h3 style="margin-top:0">Gerarchia</h3><ul class="tree" id="v-tree"></ul></div>
+    </div>
+    <h3>Codice</h3>
+    <div class="tabs" id="v-tabs"></div>
+    <div class="row" style="margin-bottom:6px"><button class="copy" id="v-copy">Copia</button><button class="copy" id="v-copy-all">Copia tutto</button><span class="note" id="v-code-note"></span></div>
+    <pre class="code" id="v-code"></pre>
+  </section>
+
+  <section class="card vm-shared" id="v-vecs-card">
+    <h2>Vettori di test</h2>
+    <div class="row">
+      <label class="opt"><input type="radio" name="v-tb" value="list" checked> Vettori scelti (assegnazioni con <code>wait for 10 ns</code>)</label>
+      <label class="opt"><input type="radio" name="v-tb" value="loops"> Cicli <code>for</code> su intervalli (pacchetti)</label>
+    </div>
+    <div id="v-vecs" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card vm-shared" id="v-sim-card">
+    <h2>Simulazione</h2>
+    <div id="v-sim"></div>
+  </section>
+
+  <section class="card m-test vm-hide vm-shared" id="m-cmp-card">
+    <h2>Confronto con il database</h2>
+    <div id="m-cmp"></div>
+  </section>
+</div>
+
+<!-- ===================== FUNZIONE 2 ===================== -->
+<div id="page-ic" hidden>
+  <a class="back" href="#">← Torna alla scelta</a>
+  <h1>Funzione → circuito integrato</h1>
+  <p class="sub">Rete di pull-up (interruttori di tipo 0, Z) e di pull-down (tipo 1, U) costruite con le regole degli appunti; inverter in uscita se la funzione è diretta.</p>
+
+  <section class="card">
+    <h2>Funzione</h2>
+    <div class="row">
+      <label>Esempio <select id="ic-preset"></select></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label>f = <input id="ic-expr" class="wide" value="e+d*(a+b*c)" spellcheck="false"></label>
+      <button class="primary" id="ic-go">Sintetizza</button>
+    </div>
+    <p class="note" style="margin:8px 0 0">Variabili: una lettera (max 6). OR: <code>+</code>; AND: <code>*</code> oppure giustapposizione (<code>ab</code>, <code>a(b+c)</code>); NOT: <code>!a</code> o <code>a'</code>. Una negazione sull'intera funzione, <code>!(…)</code>, dà una porta negata (NAND/NOR, niente inverter in uscita); le negazioni interne vengono portate sui letterali (De Morgan).</p>
+    <div class="err" id="ic-err"></div>
+    <div id="ic-info"></div>
+  </section>
+
+  <section class="card" id="ic-circuit-card">
+    <h2>Circuito</h2>
+    <div class="ctrl" id="ic-ctrl"></div>
+    <div class="sim-wrap"><div id="ic-svg"></div></div>
+    <div class="legend" id="ic-legend"></div>
+  </section>
+
+  <section class="card" id="ic-table-card">
+    <h2>Tabella degli stati</h2>
+    <div class="scroll" id="ic-table"></div>
+  </section>
+</div>
+</main>
+<!-- ===================== MOTORE: VHDL (interprete, elaborazione, generatore, catalogo) ===================== -->
+<script id="engine-vhdl">
+(function (root) {
+  "use strict";
+
+  // ---------- utilità sui bit ----------
+  const P2 = k => Math.pow(2, k);
+  function toBits(x, w) {
+    let v = x; if (v < 0) v = P2(w) + v;
+    const a = new Array(w);
+    for (let i = 0; i < w; i++) a[i] = Math.floor(v / P2(i)) % 2;
+    return a;
+  }
+  function fromBits(a) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * P2(i); return s; }
+  function toSigned(x, w) { return x >= P2(w - 1) ? x - P2(w) : x; }
+  const lc = s => String(s).toLowerCase();
+
+  function intEval(str, env) {
+    str = lc(str).replace(/\bmod\b/g, "%");
+    if (!/^[\w\s+\-*\/()%]*$/.test(str)) throw new Error("espressione non valida: " + str);
+    const names = Object.keys(env), vals = names.map(k => env[k]);
+    return Math.trunc(new Function(...names, "return (" + str + ");")(...vals));
+  }
+
+  // ---------- interprete del sottoinsieme VHDL del corso (solo assegnazioni concorrenti) ----------
+  function tokenize(s) {
+    const out = []; let i = 0, m;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === "'" && s[i + 2] === "'") { out.push({ k: "chr", v: s[i + 1] }); i += 3; continue; }
+      if (c === '"') { const j = s.indexOf('"', i + 1); out.push({ k: "str", v: s.slice(i + 1, j) }); i = j + 1; continue; }
+      const rest = s.slice(i);
+      if ((m = /^[A-Za-z_]\w*/.exec(rest))) { out.push({ k: "id", v: lc(m[0]) }); i += m[0].length; continue; }
+      if ((m = /^\d+/.exec(rest))) { out.push({ k: "num", v: m[0] }); i += m[0].length; continue; }
+      if ((m = /^(=>|\/=|<=|>=|[()&,=<>+\-*\/])/.exec(rest))) { out.push({ k: "op", v: m[1] }); i += m[1].length; continue; }
+      throw new Error("carattere non riconosciuto: " + c);
+    }
+    return out;
+  }
+
+  function splitTopWord(str, word) {
+    let d = 0; const re = new RegExp("^" + word + "\\b", "i");
+    for (let i = 0; i < str.length; i++) {
+      const c = str[i];
+      if (c === "(") d++; else if (c === ")") d--;
+      else if (d === 0 && (i === 0 || !/\w/.test(str[i - 1])) && re.test(str.slice(i))) return i;
+    }
+    return -1;
+  }
+
+  const BITF = {
+    and: (x, y) => x & y, or: (x, y) => x | y, xor: (x, y) => x ^ y,
+    nand: (x, y) => 1 - (x & y), nor: (x, y) => 1 - (x | y), xnor: (x, y) => 1 - (x ^ y)
+  };
+  function zip(f, A, B) {
+    if (A.length !== B.length && A.length !== 1 && B.length !== 1) throw new Error("operandi di larghezza diversa (" + A.length + " e " + B.length + ")");
+    const n = Math.max(A.length, B.length), r = new Array(n);
+    for (let i = 0; i < n; i++) r[i] = f(A[A.length === 1 ? 0 : i], B[B.length === 1 ? 0 : i]);
+    return r;
+  }
+  function parseRange(txt, env) {
+    let m;
+    if ((m = /^([\s\S]*)\bdownto\b([\s\S]*)$/.exec(txt))) { const hi = intEval(m[1], env), lo = intEval(m[2], env); return { hi, lo }; }
+    if ((m = /^([\s\S]*)\bto\b([\s\S]*)$/.exec(txt))) { const lo = intEval(m[1], env), hi = intEval(m[2], env); return { hi, lo }; }
+    return null;
+  }
+
+  function compileExprTokens(toks, env, ctx) {
+    let p = 0;
+    const peek = () => toks[p];
+    const LOG = new Set(["and", "or", "xor", "nand", "nor", "xnor"]);
+    function matching(from) {
+      let d = 1, q = from;
+      while (q < toks.length && d > 0) { const t = toks[q]; if (t.k === "op" && t.v === "(") d++; else if (t.k === "op" && t.v === ")") d--; q++; }
+      if (d !== 0) throw new Error("parentesi non bilanciate");
+      return q;
+    }
+    function parseLogic() {
+      let l = parseRel();
+      while (peek() && peek().k === "id" && LOG.has(peek().v)) {
+        const f = BITF[toks[p++].v], r = parseRel(), a = l;
+        l = vals => zip(f, a(vals), r(vals));
+      }
+      return l;
+    }
+    function parseRel() {
+      const l = parseCat();
+      const t = peek();
+      if (t && t.k === "op" && (t.v === "=" || t.v === "/=")) {
+        p++; const r = parseCat(), neg = t.v === "/=";
+        return vals => { const A = l(vals), B = r(vals); const n = Math.max(A.length, B.length); let eq = 1; for (let i = 0; i < n; i++) if ((A[i] || 0) !== (B[i] || 0)) eq = 0; return [neg ? 1 - eq : eq]; };
+      }
+      return l;
+    }
+    function parseCat() {
+      let l = parseUn();
+      while (peek() && peek().k === "op" && peek().v === "&") {
+        p++; const r = parseUn(), a = l;
+        l = vals => r(vals).concat(a(vals));
+      }
+      return l;
+    }
+    function parseUn() {
+      if (peek() && peek().k === "id" && peek().v === "not") { p++; const x = parseUn(); return vals => x(vals).map(b => 1 - b); }
+      return parsePrim();
+    }
+    function parsePrim() {
+      const t = toks[p++];
+      if (!t) throw new Error("espressione incompleta");
+      if (t.k === "chr") { const b = [t.v === "1" ? 1 : 0]; return () => b; }
+      if (t.k === "str") { const b = t.v.split("").reverse().map(ch => ch === "1" ? 1 : 0); return () => b; }
+      if (t.k === "op" && t.v === "(") {
+        const q = matching(p), inner = toks.slice(p, q - 1);
+        p = q;
+        let arrow = -1, dd = 0;
+        for (let k = 0; k < inner.length; k++) {
+          const x = inner[k];
+          if (x.k === "op") { if (x.v === "(") dd++; else if (x.v === ")") dd--; else if (x.v === "=>" && dd === 0) { arrow = k; break; } }
+        }
+        if (arrow >= 0) {
+          const ch = inner.slice(0, arrow), val = compileExprTokens(inner.slice(arrow + 1), env, ctx);
+          let w;
+          if (ch.length === 1 && ch[0].v === "others") { w = ctx.lhsW; if (!w) throw new Error("(others => ...) senza larghezza nota"); }
+          else { const r = parseRange(ch.map(x => x.v).join(" "), env); if (!r) throw new Error("aggregato non supportato"); w = Math.abs(r.hi - r.lo) + 1; }
+          return vals => new Array(w).fill(val(vals)[0]);
+        }
+        return compileExprTokens(inner, env, ctx);
+      }
+      if (t.k === "id") {
+        const name = t.v;
+        if (!ctx.has(name)) throw new Error("segnale sconosciuto: " + name);
+        const n = peek();
+        if (n && n.k === "op" && n.v === "(") {
+          p++;
+          const q = matching(p), txt = toks.slice(p, q - 1).map(x => x.v).join(" ");
+          p = q;
+          const r = parseRange(txt, env);
+          let pos = [];
+          if (r) { for (let i = r.lo; i <= r.hi; i++) pos.push(i); }
+          else pos = [intEval(txt, env)];
+          return vals => pos.map(i => { const b = vals[name][i]; if (b === undefined) throw new Error("indice fuori range: " + name + "(" + i + ")"); return b; });
+        }
+        return vals => vals[name];
+      }
+      throw new Error("elemento non riconosciuto: " + t.v);
+    }
+    const f = parseLogic();
+    if (p < toks.length) throw new Error("elemento inatteso: " + toks[p].v);
+    return f;
+  }
+
+  function compileCond(text, env, ctx) {
+    const w = splitTopWord(text, "when");
+    if (w < 0) return compileExprTokens(tokenize(text), env, ctx);
+    const val = compileExprTokens(tokenize(text.slice(0, w)), env, ctx);
+    const rest = text.slice(w + 4), e = splitTopWord(rest, "else");
+    if (e < 0) throw new Error("when senza else");
+    const cond = compileExprTokens(tokenize(rest.slice(0, e)), env, ctx);
+    const other = compileCond(rest.slice(e + 4), env, ctx);
+    return vals => cond(vals)[0] ? val(vals) : other(vals);
+  }
+
+  function parseBody(lines) {
+    const text = lines.join("\n").replace(/--[^\n]*/g, "");
+    if (/\b(process|component|port\s+map|if|case)\b/i.test(text)) throw new Error("costrutto non simulabile (process / component / if / case): il codice viene mostrato ma non simulato");
+    const chunks = text.split(";").map(s => s.trim()).filter(Boolean);
+    const root = [], stack = [{ body: root }];
+    for (let ch of chunks) {
+      while (ch) {
+        let m;
+        if ((m = /^end\s+generate(\s+\w+)?$/i.exec(ch))) { stack.pop(); ch = ""; break; }
+        if ((m = /^(?:\w+\s*:\s*)?for\s+(\w+)\s+in\s+([\s\S]+?)\s+(to|downto)\s+([\s\S]+?)\s+generate\s*([\s\S]*)$/i.exec(ch))) {
+          const node = { t: "gen", v: lc(m[1]), a: m[2], b: m[4], dir: lc(m[3]), body: [] };
+          stack[stack.length - 1].body.push(node); stack.push(node);
+          ch = m[5].trim(); continue;
+        }
+        break;
+      }
+      if (!ch) continue;
+      const m = /^([\s\S]+?)<=([\s\S]+)$/.exec(ch);
+      if (!m) throw new Error("istruzione non supportata: " + ch.slice(0, 40));
+      stack[stack.length - 1].body.push({ t: "asg", lhs: m[1].trim(), rhs: m[2].trim() });
+    }
+    return root;
+  }
+  function expandBody(tree, env, out) {
+    for (const n of tree) {
+      if (n.t === "asg") out.push({ lhs: n.lhs, rhs: n.rhs, env });
+      else {
+        const a = intEval(n.a, env), b = intEval(n.b, env);
+        if (n.dir === "to") for (let i = a; i <= b; i++) expandBody(n.body, Object.assign({}, env, { [n.v]: i }), out);
+        else for (let i = a; i >= b; i--) expandBody(n.body, Object.assign({}, env, { [n.v]: i }), out);
+      }
+    }
+  }
+
+  function buildLeaf(def, g, ports, sigs) {
+    const widths = {};
+    ports.forEach(p => widths[lc(p.n)] = p.w);
+    sigs.forEach(s => widths[lc(s.n)] = s.w);
+    const flat = []; expandBody(parseBody(def.vhdl), g, flat);
+    const comp = flat.map(s => {
+      const m = /^(\w+)\s*(?:\(([\s\S]*)\))?$/.exec(s.lhs);
+      if (!m) throw new Error("destinazione non supportata: " + s.lhs);
+      const name = lc(m[1]);
+      if (!(name in widths)) throw new Error("segnale sconosciuto: " + name);
+      let pos;
+      if (m[2] === undefined) { pos = []; for (let i = 0; i < widths[name]; i++) pos.push(i); }
+      else { const r = parseRange(lc(m[2]), s.env); pos = []; if (r) { for (let i = r.lo; i <= r.hi; i++) pos.push(i); } else pos = [intEval(m[2], s.env)]; }
+      pos.forEach(i => { if (i < 0 || i >= widths[name]) throw new Error("indice fuori range in " + s.lhs); });
+      const ctx = { lhsW: pos.length, has: n => n in widths };
+      return { name, pos, fn: compileCond(s.rhs, s.env, ctx) };
+    });
+    const mk = ins => {
+      const vals = {};
+      for (const n in widths) vals[n] = new Array(widths[n]).fill(0);
+      ports.forEach(p => { if (p.d === "in") vals[lc(p.n)] = toBits(ins[p.n] || 0, p.w); });
+      let changed = true, it = 0;
+      while (changed && it < comp.length + 3) {
+        changed = false; it++;
+        for (const c of comp) {
+          const r = c.fn(vals), tgt = vals[c.name];
+          for (let k = 0; k < c.pos.length; k++) {
+            const nv = r[k] === undefined ? 0 : r[k];
+            if (tgt[c.pos[k]] !== nv) { tgt[c.pos[k]] = nv; changed = true; }
+          }
+        }
+      }
+      const outs = {};
+      ports.forEach(p => { if (p.d === "out") outs[p.n] = fromBits(vals[lc(p.n)]); });
+      return outs;
+    };
+    mk(Object.fromEntries(ports.filter(p => p.d === "in").map(p => [p.n, 0]))); // prova a vuoto: segnala subito gli errori
+    return { run: mk };
+  }
+
+  // ---------- design: normalizzazione ----------
+  function normalizeDesign(raw) {
+    const d = { id: raw.id, title: raw.title, desc: raw.desc || "", src: raw.src || "", source: raw.source || "", params: raw.params || [], top: raw.top, tests: raw.tests || [], modules: {} };
+    for (const m of raw.modules) {
+      const mod = {
+        name: m.name, generics: m.generics || {}, delay: m.delay === undefined ? 1 : m.delay,
+        ports: m.ports.map(p => Array.isArray(p) ? { n: p[0], d: lc(p[1]), w: p[2] } : { n: p.n, d: lc(p.d), w: p.w }),
+        signals: (m.signals || []).map(s => Array.isArray(s) ? { n: s[0], w: s[1] } : s),
+        vhdl: m.vhdl, inst: m.inst, assign: m.assign || []
+      };
+      if (!mod.vhdl && !mod.inst) throw new Error("il modulo " + m.name + " non ha né 'vhdl' né 'inst'");
+      d.modules[m.name] = mod;
+    }
+    if (!d.modules[d.top]) throw new Error("modulo top '" + d.top + "' non trovato");
+    for (const m of Object.values(d.modules)) for (const i of (m.inst || [])) if (!d.modules[i.mod]) throw new Error("il modulo " + m.name + " usa '" + i.mod + "', che non è definito");
+    return d;
+  }
+
+  // ---------- elaborazione gerarchica ----------
+  function elaborate(design, modName, gOver, label) {
+    const def = design.modules[modName];
+    if (!def) throw new Error("modulo non definito: " + modName);
+    const g = {};
+    for (const k in def.generics) g[lc(k)] = gOver && gOver[lc(k)] !== undefined ? gOver[lc(k)] : def.generics[k];
+    const W = w => typeof w === "number" ? w : intEval(String(w), g);
+    const ports = def.ports.map(p => ({ n: p.n, d: p.d, w: W(p.w) }));
+    const node = { def, name: modName, label: label || modName, g, ports, delay: def.delay, children: [], st: [], sig: {}, nets: 0, leaf: null, err: null };
+    if (def.vhdl && !def.inst) {
+      const sigs = def.signals.map(s => ({ n: s.n, w: W(s.w) }));
+      try { node.leaf = buildLeaf(def, g, ports, sigs); } catch (e) { node.err = e.message; }
+      return node;
+    }
+    // composito: reti a livello di bit
+    let cnt = 2; const parent = [0, 1];
+    const fresh = w => { const a = []; for (let i = 0; i < w; i++) { a.push(cnt); parent[cnt] = cnt; cnt++; } return a; };
+    const find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    const union = (a, b) => { const ra = find(a), rb = find(b); if (ra === rb) return; if (ra < 2) parent[rb] = ra; else if (rb < 2) parent[ra] = rb; else parent[ra] = rb; };
+    ports.forEach(p => node.sig[lc(p.n)] = fresh(p.w));
+    def.signals.forEach(s => node.sig[lc(s.n)] = fresh(W(s.w)));
+    const widthOf = name => { const s = node.sig[lc(name)]; if (!s) throw new Error("segnale sconosciuto: " + name + " in " + modName); return s; };
+    const ref = (text, env, wantW) => {
+      text = text.trim();
+      if (lc(text) === "open") return fresh(wantW);
+      let m;
+      if ((m = /^'([01])'$/.exec(text))) return [+m[1]];
+      if ((m = /^"([01]+)"$/.exec(text))) return m[1].split("").reverse().map(Number);
+      if (!(m = /^(\w+)\s*(?:\(([\s\S]*)\))?$/.exec(text))) throw new Error("riferimento non valido: " + text);
+      const all = widthOf(m[1]);
+      if (m[2] === undefined) return all.slice();
+      const r = parseRange(lc(m[2]), env);
+      const out = [];
+      if (r) { for (let i = r.lo; i <= r.hi; i++) out.push(all[i]); } else out.push(all[intEval(m[2], env)]);
+      if (out.some(x => x === undefined)) throw new Error("indice fuori range: " + text + " in " + modName);
+      return out;
+    };
+    const addInst = (inst, env, lab) => {
+      const cg = {};
+      for (const k in (inst.generic || {})) cg[lc(k)] = intEval(inst.generic[k], env);
+      const child = elaborate(design, inst.mod, cg, lab);
+      const conn = {};
+      for (const p of child.ports) {
+        const key = Object.keys(inst.map || {}).find(k => lc(k) === lc(p.n));
+        if (key === undefined) { if (p.d === "in") throw new Error("porta " + p.n + " di " + lab + " non collegata"); conn[p.n] = fresh(p.w); continue; }
+        const bits = ref(inst.map[key], env, p.w);
+        if (bits.length !== p.w) throw new Error("larghezza errata su " + lab + "." + p.n + ": " + bits.length + " bit invece di " + p.w);
+        conn[p.n] = bits;
+      }
+      node.children.push({ label: lab, node: child, conn });
+    };
+    for (const inst of (def.inst || [])) {
+      if (inst.gen) {
+        const a = intEval(inst.gen.from, g), b = intEval(inst.gen.to, g), v = lc(inst.gen.v);
+        for (let i = a; i <= b; i++) addInst(inst, Object.assign({}, g, { [v]: i }), inst.label + "[" + i + "]");
+      } else addInst(inst, g, inst.label);
+    }
+    for (const a of def.assign) {
+      const l = Array.isArray(a) ? a[0] : a.l, r = Array.isArray(a) ? a[1] : a.r, gn = Array.isArray(a) ? null : a.gen;
+      const doOne = env => {
+        const L = ref(l, env), R = ref(r, env);
+        if (L.length !== R.length) throw new Error("assegnazione con larghezze diverse: " + l + " <= " + r);
+        L.forEach((x, i) => union(x, R[i]));
+      };
+      if (gn) { const x0 = intEval(gn.from, g), x1 = intEval(gn.to, g); for (let i = x0; i <= x1; i++) doOne(Object.assign({}, g, { [lc(gn.v)]: i })); }
+      else doOne(g);
+    }
+    // canonicalizzazione
+    for (const k in node.sig) node.sig[k] = node.sig[k].map(find);
+    node.children.forEach(c => { for (const k in c.conn) c.conn[k] = c.conn[k].map(find); });
+    node.nets = cnt;
+    return node;
+  }
+
+  function clearSt(node) { node.st = []; node.children.forEach(c => clearSt(c.node)); }
+  function firstError(node) { if (node.err) return node.name + ": " + node.err; for (const c of node.children) { const e = firstError(c.node); if (e) return e; } return null; }
+
+  function evalNode(node, ins, arrIn, k) {
+    if (node.err) throw new Error(node.name + ": " + node.err);
+    if (node.leaf) {
+      const outs = node.leaf.run(ins);
+      let t = 0; for (const p in arrIn) t = Math.max(t, arrIn[p]);
+      t += node.delay;
+      const arr = {}; node.ports.forEach(p => { if (p.d === "out") arr[p.n] = t; });
+      node.st[k] = { ins: Object.assign({}, ins), outs, tin: Object.assign({}, arrIn), tout: t };
+      return { outs, arr };
+    }
+    const val = new Array(node.nets), arr = new Array(node.nets);
+    val[0] = 0; val[1] = 1; arr[0] = arr[1] = 0;
+    node.ports.forEach(p => {
+      if (p.d !== "in") return;
+      const bits = toBits(ins[p.n] || 0, p.w), ids = node.sig[lc(p.n)];
+      ids.forEach((id, i) => { val[id] = bits[i]; arr[id] = arrIn[p.n] || 0; });
+    });
+    const pending = node.children.slice();
+    let progress = true;
+    while (pending.length && progress) {
+      progress = false;
+      for (let ci = 0; ci < pending.length; ci++) {
+        const c = pending[ci], inP = c.node.ports.filter(p => p.d === "in");
+        if (!inP.every(p => c.conn[p.n].every(id => val[id] !== undefined))) continue;
+        const cins = {}, carr = {};
+        inP.forEach(p => { const ids = c.conn[p.n]; cins[p.n] = fromBits(ids.map(id => val[id])); carr[p.n] = Math.max.apply(null, [0].concat(ids.map(id => arr[id]))); });
+        const r = evalNode(c.node, cins, carr, k);
+        c.node.ports.filter(p => p.d === "out").forEach(p => { const bits = toBits(r.outs[p.n], p.w); c.conn[p.n].forEach((id, i) => { val[id] = bits[i]; arr[id] = r.arr[p.n]; }); });
+        pending.splice(ci, 1); ci--; progress = true;
+      }
+    }
+    if (pending.length) throw new Error("ingresso non pilotato o anello combinatorio in " + node.name + " (" + pending[0].label + ")");
+    const outs = {}, oarr = {};
+    node.ports.forEach(p => {
+      if (p.d !== "out") return;
+      const ids = node.sig[lc(p.n)];
+      outs[p.n] = fromBits(ids.map(id => val[id] === undefined ? 0 : val[id]));
+      oarr[p.n] = Math.max.apply(null, [0].concat(ids.map(id => arr[id] || 0)));
+    });
+    node.st[k] = { val, arr };
+    return { outs, arr: oarr };
+  }
+
+  // ---------- generazione VHDL ----------
+  const isScalar = w => w === 1 || w === "1";
+  function vecRange(w) {
+    const s = String(w).trim(); let m;
+    if (/^\d+$/.test(s)) return (+s - 1) + " downto 0";
+    if (/^\w+$/.test(s)) return s + "-1 downto 0";
+    if ((m = /^(\w+)\s*\+\s*1$/.exec(s))) return m[1] + " downto 0";
+    return "(" + s + ")-1 downto 0";
+  }
+  function tyOf(w, style) {
+    const T = style === "std" ? ["std_logic", "std_logic_vector"] : ["bit", "bit_vector"];
+    return isScalar(w) ? T[0] : T[1] + "(" + vecRange(w) + ")";
+  }
+  function portLines(def, style) {
+    const groups = [];
+    for (const p of def.ports) {
+      const ty = tyOf(p.w, style), last = groups[groups.length - 1];
+      if (last && last.d === p.d && last.ty === ty) last.names.push(p.n); else groups.push({ d: p.d, ty, names: [p.n] });
+    }
+    return groups.map(g => g.names.join(", ") + " : " + g.d + " " + g.ty);
+  }
+  function genericText(def) {
+    const e = Object.entries(def.generics);
+    return e.length ? "generic (" + e.map(([k, v]) => k + " : integer := " + v).join("; ") + ");" : "";
+  }
+  function interfaceText(def, style, ind) {
+    let s = "";
+    const gt = genericText(def);
+    if (gt) s += ind + "\t" + gt + "\n";
+    s += ind + "\tport(\n" + portLines(def, style).map(l => ind + "\t\t" + l).join(";\n") + "\n" + ind + "\t);\n";
+    return s;
+  }
+  function entityText(def, style) { return "entity " + def.name + " is\n" + interfaceText(def, style, "") + "end " + def.name + ";"; }
+  function componentText(def, style) { return "\tcomponent " + def.name + " is\n" + interfaceText(def, style, "\t") + "\tend component;"; }
+  function sigDecls(def, style) {
+    const groups = [];
+    for (const s of def.signals) {
+      const ty = tyOf(s.w, style), last = groups[groups.length - 1];
+      if (last && last.ty === ty) last.names.push(s.n); else groups.push({ ty, names: [s.n] });
+    }
+    return groups.map(g => "\tsignal " + g.names.join(", ") + " : " + g.ty + ";");
+  }
+  function instText(inst, def, design, ind) {
+    const child = design.modules[inst.mod];
+    const gm = inst.generic ? " generic map (" + Object.entries(inst.generic).map(([k, v]) => k + " => " + v).join(", ") + ")" : "";
+    const pairs = child.ports.map(p => { const key = Object.keys(inst.map || {}).find(k => lc(k) === lc(p.n)); return p.n + " => " + (key === undefined ? "open" : inst.map[key]); });
+    const lines = [];
+    for (let i = 0; i < pairs.length; i += 3) lines.push(pairs.slice(i, i + 3).join(", "));
+    const head = ind + inst.label + ": " + inst.mod + gm + "\n" + ind + "\tport map (";
+    const pad = " ".repeat(10);
+    return head + lines.map((l, i) => (i ? "\n" + ind + "\t" + pad : "") + l).join(",") + ");";
+  }
+  function archText(def, design, style) {
+    const leaf = !!(def.vhdl && !def.inst);
+    let s = "architecture " + (leaf ? "Behavioral" : "Struct") + " of " + def.name + " is\n";
+    if (!leaf) {
+      const used = [...new Set(def.inst.map(i => i.mod))];
+      used.forEach(u => { s += componentText(design.modules[u], style) + "\n"; });
+    }
+    const sd = sigDecls(def, style);
+    if (sd.length) s += sd.join("\n") + "\n";
+    s += "begin\n";
+    if (leaf) s += def.vhdl.map(l => "\t" + l).join("\n") + "\n";
+    else {
+      for (const a of def.assign) {
+        const l = Array.isArray(a) ? a[0] : a.l, r = Array.isArray(a) ? a[1] : a.r, gn = Array.isArray(a) ? null : a.gen;
+        if (gn) s += "\tgen_as_" + gn.v + ": for " + gn.v + " in " + gn.from + " to " + gn.to + " generate\n\t\t" + l + " <= " + r + ";\n\tend generate;\n";
+        else s += "\t" + l + " <= " + r + ";\n";
+      }
+      for (const inst of def.inst) {
+        if (inst.gen) {
+          s += "\tgen_" + inst.label + ": for " + inst.gen.v + " in " + inst.gen.from + " to " + inst.gen.to + " generate\n";
+          s += instText(inst, def, design, "\t\t") + "\n\tend generate;\n";
+        } else s += instText(inst, def, design, "\t") + "\n";
+      }
+    }
+    return s + "end " + (leaf ? "Behavioral" : "Struct") + ";";
+  }
+  const STD_HDR = "library IEEE;\nuse IEEE.std_logic_1164.all;\n\n";
+  function moduleText(def, design, style) { return (style === "std" ? STD_HDR : "") + entityText(def, style) + "\n\n" + archText(def, design, style); }
+
+  function moduleOrder(design) {
+    const order = [], seen = new Set();
+    (function visit(n) {
+      if (seen.has(n)) return; seen.add(n);
+      (design.modules[n].inst || []).forEach(i => visit(i.mod));
+      order.push(n);
+    })(design.top);
+    return order;
+  }
+  function hierarchy(design, name, depth) {
+    const def = design.modules[name], kids = [];
+    const seen = {};
+    for (const i of (def.inst || [])) {
+      const key = i.mod + (i.gen ? "*" : "");
+      if (seen[key]) continue; seen[key] = 1;
+      kids.push({ mod: i.mod, gen: i.gen ? i.gen.from + ".." + i.gen.to : null, generic: i.generic, kids: depth > 6 ? [] : hierarchy(design, i.mod, depth + 1).kids });
+    }
+    return { mod: name, kids };
+  }
+
+  // ---------- vettori e testbench ----------
+  function makeVectors(ports, opts) {
+    const ins = ports.filter(p => p.d === "in");
+    if (opts.mode === "list") {
+      const rows = opts.rows;
+      return { count: rows.length, at: i => Object.fromEntries(ins.map(p => [p.n, rows[i][p.n] || 0])) };
+    }
+    const rg = ins.map(p => { const r = opts.ranges[p.n] || { from: 0, to: 0 }; return { n: p.n, from: r.from, n_: r.to - r.from + 1 }; });
+    let count = 1; rg.forEach(r => count *= Math.max(r.n_, 0));
+    return {
+      count, at: idx => {
+        const o = {}; let rem = idx;
+        for (let k = rg.length - 1; k >= 0; k--) { o[rg[k].n] = rg[k].from + (rem % rg[k].n_); rem = Math.floor(rem / rg[k].n_); }
+        return o;
+      }
+    };
+  }
+  function binLit(v, w, scalarOK) { const b = toBits(v, w).reverse().join(""); return scalarOK && w === 1 ? "'" + b + "'" : '"' + b + '"'; }
+
+  function testbenchText(design, topNode, opts) {
+    const style = opts.style, top = design.modules[design.top];
+    const ins = topNode.ports.filter(p => p.d === "in");
+    const vecPorts = topNode.ports.filter(p => p.w > 1);
+    let s = "";
+    const loops = opts.mode === "loops";
+    if (style === "std") s += STD_HDR.replace(/\n\n$/, "\n") + (loops && vecPorts.length ? "use IEEE.numeric_std.all;  -- al posto di std_logic_arith / conv_std_logic_vector degli appunti (libreria standard IEEE)\n" : "") + "\n";
+    else if (loops && vecPorts.length) s += "library IEEE;\nuse IEEE.numeric_bit.all;\n\n";
+    const tbName = "Sim" + top.name;
+    s += "entity " + tbName + " is\nend " + tbName + ";\n\n";
+    s += "architecture Sim of " + tbName + " is\n" + componentText(top, style) + "\n";
+    const T = style === "std" ? ["std_logic", "std_logic_vector"] : ["bit", "bit_vector"];
+    topNode.ports.forEach(p => { s += "\tsignal " + p.n + " : " + (p.w === 1 ? T[0] : T[1] + "(" + (p.w - 1) + " downto 0)") + ";\n"; });
+    const gm = Object.keys(top.generics).length ? " generic map (" + Object.keys(top.generics).map(k => k + " => " + topNode.g[lc(k)]).join(", ") + ")" : "";
+    s += "begin\n\tCUT: " + top.name + gm + "\n\t\tport map (" + topNode.ports.map(p => p.n + " => " + p.n).join(", ") + ");\n\n\tprocess begin\n";
+    const conv = opts.repr === "c2" ? "to_signed" : "to_unsigned";
+    if (!loops) {
+      const vec = makeVectors(topNode.ports, opts);
+      s += "\t\t-- t = 0 ns\n";
+      for (let i = 0; i < vec.count; i++) {
+        const v = vec.at(i);
+        if (i > 0) s += "\t\t-- t = " + (10 * i) + " ns\n";
+        ins.forEach(p => { s += "\t\t" + p.n + " <= " + binLit(v[p.n], p.w, true) + ";\n"; });
+        s += "\t\twait for 10 ns;\n";
+      }
+      s += "\t\twait;  -- fine della simulazione\n";
+    } else {
+      let ind = "\t\t";
+      ins.forEach(p => {
+        const r = opts.ranges[p.n] || { from: 0, to: 0 };
+        s += ind + "for i_" + p.n + " in " + r.from + " to " + r.to + " loop\n"; ind += "\t";
+        if (p.w === 1) s += ind + "if i_" + p.n + " = 1 then " + p.n + " <= '1'; else " + p.n + " <= '0'; end if;\n";
+        else s += ind + p.n + " <= " + T[1] + "(" + conv + "(i_" + p.n + ", " + p.w + "));\n";
+      });
+      s += ind + "wait for 10 ns;\n";
+      ins.forEach(() => { ind = ind.slice(1); s += ind + "end loop;\n"; });
+      s += "\t\twait;  -- fine della simulazione\n";
+    }
+    s += "\tend process;\nend Sim;";
+    return s;
+  }
+
+  // ---------- catalogo ----------
+  function cla4Lines() {
+    const L = ["P <= A xor B;", "G <= A and B;", "C(0) <= Cin;"];
+    for (let i = 1; i <= 4; i++) {
+      const terms = [];
+      for (let m = 0; m < i; m++) {
+        const f = []; for (let k = i - 1; k > i - 1 - m; k--) f.push("P(" + k + ")");
+        f.push("G(" + (i - 1 - m) + ")");
+        terms.push(f.length > 1 ? "(" + f.join(" and ") + ")" : f[0]);
+      }
+      const f = []; for (let k = i - 1; k >= 0; k--) f.push("P(" + k + ")"); f.push("C(0)");
+      terms.push("(" + f.join(" and ") + ")");
+      L.push("C(" + i + ") <= " + terms.join(" or ") + ";");
+    }
+    L.push("S <= P xor C(3 downto 0);", "Cout <= C(4);");
+    return L;
+  }
+  const M_FA = {
+    name: "FA", ports: [["A", "in", 1], ["B", "in", 1], ["Cin", "in", 1], ["S", "out", 1], ["Cout", "out", 1]],
+    signals: [["p", 1], ["g", 1]],
+    vhdl: ["p <= A xor B;", "g <= A and B;", "S <= p xor Cin;", "Cout <= g or (p and Cin);"]
+  };
+  const M_RCA = {
+    name: "RCA", generics: { N: 8 },
+    ports: [["A", "in", "N"], ["B", "in", "N"], ["Cin", "in", 1], ["S", "out", "N"], ["Cout", "out", 1]],
+    signals: [["C", "N+1"]],
+    assign: [["C(0)", "Cin"], ["Cout", "C(N)"]],
+    inst: [{ label: "FAi", mod: "FA", gen: { v: "i", from: "0", to: "N-1" }, map: { A: "A(i)", B: "B(i)", Cin: "C(i)", S: "S(i)", Cout: "C(i+1)" } }]
+  };
+  const M_MUX = {
+    name: "MUX", generics: { N: 8 }, ports: [["A", "in", "N"], ["B", "in", "N"], ["Sel", "in", 1], ["Y", "out", "N"]],
+    vhdl: ["Y <= A when Sel = '0' else B;"]
+  };
+  const M_MUXB = {
+    name: "MUXb", ports: [["A", "in", 1], ["B", "in", 1], ["Sel", "in", 1], ["Y", "out", 1]],
+    vhdl: ["Y <= A when Sel = '0' else B;"]
+  };
+  const CATALOG_RAW = [
+    {
+      id: "fa", title: "Full adder (1 bit)", src: "DA_STAMPARE.pdf, p. 1 (Ripple-carry con Full Adder)",
+      desc: "Somma di tre bit con propagate p = A xor B e generate g = A and B.",
+      params: [], top: "FA", modules: [M_FA],
+      tests: [{ A: 0, B: 0, Cin: 0 }, { A: 1, B: 0, Cin: 0 }, { A: 1, B: 1, Cin: 0 }, { A: 0, B: 1, Cin: 1 }, { A: 1, B: 1, Cin: 1 }]
+    },
+    {
+      id: "rca", title: "Ripple-carry adder a N bit", src: "DA_STAMPARE.pdf, p. 1-2 (RCA con FA) · Esercitazioni.md (RCA8) · Progetto 1.md (RCA8)",
+      desc: "N full adder in cascata con un for generate: il riporto attraversa tutta la catena.",
+      params: [{ id: "N", label: "Bit", def: 8, min: 1, max: 32, step: 1 }], top: "RCA", modules: [M_FA, M_RCA],
+      tests: [{ A: 0, B: 0, Cin: 0 }, { A: 15, B: 1, Cin: 0 }, { A: 255, B: 1, Cin: 0 }, { A: 100, B: 27, Cin: 1 }, { A: 255, B: 255, Cin: 1 }]
+    },
+    {
+      id: "cla", title: "Carry-lookahead adder a N bit (blocchi CLA4b)", src: "relazione_progetto_elettronica_digitale_cla16b.pdf (CLA4b ×4 in cascata) · DA_STAMPARE.pdf p. 1 (ADD_CLA)",
+      desc: "Blocchi CLA4b con riporti interni calcolati in parallelo (lookahead), collegati in cascata come nel progetto CLA16b. N deve essere multiplo di 4.",
+      params: [{ id: "N", label: "Bit (multiplo di 4)", def: 16, min: 4, max: 32, step: 4 }], top: "CLA",
+      modules: [
+        { name: "CLA4b", delay: 3, ports: [["A", "in", 4], ["B", "in", 4], ["Cin", "in", 1], ["S", "out", 4], ["Cout", "out", 1]], signals: [["P", 4], ["G", 4], ["C", 5]], vhdl: cla4Lines() },
+        {
+          name: "CLA", generics: { N: 16 }, ports: [["A", "in", "N"], ["B", "in", "N"], ["Cin", "in", 1], ["S", "out", "N"], ["Cout", "out", 1]],
+          signals: [["C", "N/4+1"]], assign: [["C(0)", "Cin"], ["Cout", "C(N/4)"]],
+          inst: [{ label: "CLA4b_i", mod: "CLA4b", gen: { v: "i", from: "0", to: "N/4-1" }, map: { A: "A(4*i+3 downto 4*i)", B: "B(4*i+3 downto 4*i)", Cin: "C(i)", S: "S(4*i+3 downto 4*i)", Cout: "C(i+1)" } }]
+        }],
+      tests: [{ A: 15, B: 1, Cin: 0 }, { A: 255, B: 1, Cin: 0 }, { A: 4660, B: 22136, Cin: 1 }, { A: 65535, B: 1, Cin: 0 }, { A: 65535, B: 65535, Cin: 1 }]
+    },
+    {
+      id: "csa", title: "Carry-select adder a N bit", src: "DA_STAMPARE.pdf, p. 3 (ADD_CSA) · Progetto 1.md (CSA 16 bit con 3 RCA8 e mux)",
+      desc: "La metà bassa è un RCA; la metà alta è calcolata due volte (con Cin = 0 e Cin = 1) e un mux sceglie il risultato con il carry della metà bassa. N deve essere pari.",
+      params: [{ id: "N", label: "Bit (pari)", def: 16, min: 2, max: 32, step: 2 }], top: "CSA",
+      modules: [M_FA, M_RCA, M_MUX, M_MUXB, {
+        name: "CSA", generics: { N: 16 }, ports: [["A", "in", "N"], ["B", "in", "N"], ["Cin", "in", 1], ["S", "out", "N"], ["Cout", "out", 1]],
+        signals: [["S0", "N/2"], ["S1", "N/2"], ["c_mid", 1], ["c0", 1], ["c1", 1]],
+        inst: [
+          { label: "RCA_lo", mod: "RCA", generic: { N: "N/2" }, map: { A: "A(N/2-1 downto 0)", B: "B(N/2-1 downto 0)", Cin: "Cin", S: "S(N/2-1 downto 0)", Cout: "c_mid" } },
+          { label: "RCA_hi0", mod: "RCA", generic: { N: "N/2" }, map: { A: "A(N-1 downto N/2)", B: "B(N-1 downto N/2)", Cin: "'0'", S: "S0", Cout: "c0" } },
+          { label: "RCA_hi1", mod: "RCA", generic: { N: "N/2" }, map: { A: "A(N-1 downto N/2)", B: "B(N-1 downto N/2)", Cin: "'1'", S: "S1", Cout: "c1" } },
+          { label: "MUX_S", mod: "MUX", generic: { N: "N/2" }, map: { A: "S0", B: "S1", Sel: "c_mid", Y: "S(N-1 downto N/2)" } },
+          { label: "MUX_C", mod: "MUXb", map: { A: "c0", B: "c1", Sel: "c_mid", Y: "Cout" } }]
+      }],
+      tests: [{ A: 0, B: 0, Cin: 0 }, { A: 255, B: 1, Cin: 0 }, { A: 4660, B: 22136, Cin: 1 }, { A: 65535, B: 1, Cin: 0 }, { A: 65535, B: 65535, Cin: 1 }]
+    },
+    {
+      id: "addsub", title: "Sommatore/sottrattore a N bit (C = 0 somma, C = 1 sottrae)", src: "DA_STAMPARE.pdf, p. 4 (sottrattore in complemento a 2)",
+      desc: "A − B = A + (not B) + 1: le XOR con C invertono B e C entra come riporto iniziale. ATTENZIONE: nel PDF il sottrattore calcola p(i) = A(i) xor B(i) senza invertire B (sarebbe A + B + 1): qui B viene invertito. Da verificare.",
+      params: [{ id: "N", label: "Bit", def: 8, min: 1, max: 32, step: 1 }], top: "AddSub",
+      modules: [M_FA, M_RCA, {
+        name: "XORC", generics: { N: 8 }, ports: [["B", "in", "N"], ["C", "in", 1], ["Bx", "out", "N"]],
+        vhdl: ["gen_x: for i in 0 to N-1 generate", "\tBx(i) <= B(i) xor C;", "end generate;"]
+      }, {
+        name: "AddSub", generics: { N: 8 }, ports: [["A", "in", "N"], ["B", "in", "N"], ["C", "in", 1], ["S", "out", "N"], ["Cout", "out", 1]],
+        signals: [["Bx", "N"]],
+        inst: [
+          { label: "XC", mod: "XORC", generic: { N: "N" }, map: { B: "B", C: "C", Bx: "Bx" } },
+          { label: "ADD", mod: "RCA", generic: { N: "N" }, map: { A: "A", B: "Bx", Cin: "C", S: "S", Cout: "Cout" } }]
+      }],
+      tests: [{ A: 10, B: 3, C: 0 }, { A: 10, B: 3, C: 1 }, { A: 3, B: 10, C: 1 }, { A: 0, B: 1, C: 1 }, { A: 100, B: 100, C: 1 }]
+    },
+    {
+      id: "mux", title: "Multiplexer 2:1 a N bit", src: "DA_STAMPARE.pdf, p. 3 (MULTIPLEXER)",
+      desc: "Y = A se Sel = '0', altrimenti B (when … else).", params: [{ id: "N", label: "Bit", def: 8, min: 1, max: 32, step: 1 }], top: "MUX", modules: [M_MUX],
+      tests: [{ A: 10, B: 200, Sel: 0 }, { A: 10, B: 200, Sel: 1 }, { A: 0, B: 255, Sel: 0 }, { A: 0, B: 255, Sel: 1 }]
+    },
+    {
+      id: "mult2", title: "Moltiplicatore a 2 bit", src: "DA_STAMPARE.pdf, p. 6 (MOLTIPLICATORE A 2 BIT)",
+      desc: "P = A · B con A, B su 2 bit e P su 4 bit, descritto con le equazioni dei prodotti parziali.", params: [], top: "Mult2Bit",
+      modules: [{
+        name: "Mult2Bit", ports: [["A", "in", 2], ["B", "in", 2], ["P", "out", 4]],
+        signals: [["p0", 1], ["p1", 1], ["p2", 1], ["p3", 1], ["carry1", 1], ["carry2", 1]],
+        vhdl: ["p0 <= A(0) and B(0);", "carry1 <= (A(1) and B(0)) and (A(0) and B(1));", "p1 <= (A(1) and B(0)) xor (A(0) and B(1));",
+          "carry2 <= (A(1) and B(1)) and carry1;", "p2 <= (A(1) and B(1)) xor carry1;", "p3 <= carry2;",
+          "P(0) <= p0;", "P(1) <= p1;", "P(2) <= p2;", "P(3) <= p3;"]
+      }],
+      tests: [{ A: 0, B: 3 }, { A: 1, B: 1 }, { A: 2, B: 3 }, { A: 3, B: 3 }]
+    }
+  ];
+
+
+  // ---------- lettura del codice VHDL dell'utente (entity / architecture / component / port map) ----------
+  function splitTop(str, sep) {
+    const out = []; let d = 0, cur = "";
+    for (const c of str) { if (c === "(") d++; else if (c === ")") d--; if (c === sep && d === 0) { out.push(cur); cur = ""; } else cur += c; }
+    if (cur.trim()) out.push(cur);
+    return out;
+  }
+  function grab(body, kw) {
+    const m = new RegExp("\\b" + kw + "\\s*\\(", "i").exec(body);
+    if (!m) return null;
+    let i = m.index + m[0].length, d = 1; const s0 = i;
+    while (i < body.length && d > 0) { if (body[i] === "(") d++; else if (body[i] === ")") d--; i++; }
+    return body.slice(s0, i - 1);
+  }
+  function widthFromType(ty) {
+    ty = ty.trim(); let m;
+    if (/^(bit|std_logic|std_ulogic)$/i.test(ty)) return 1;
+    if ((m = /^(?:bit_vector|std_logic_vector|std_ulogic_vector)\s*\(\s*([\s\S]+?)\s+downto\s+([\s\S]+?)\s*\)$/i.exec(ty))) {
+      if (m[2].trim() !== "0") throw new Error('sono supportati solo vettori "… downto 0": ' + ty);
+      const hi = m[1].trim();
+      if (/^\d+$/.test(hi)) return +hi + 1;
+      const mm = /^(.*?)\s*-\s*1$/.exec(hi);
+      return mm ? mm[1].trim() : "(" + hi + ")+1";
+    }
+    throw new Error("tipo non supportato: " + ty);
+  }
+  function parseBodyV(body) {
+    if (/\bprocess\b/i.test(body)) return { process: true };
+    const chunks = splitTop(body, ";").map(s => s.trim()).filter(Boolean);
+    const root = [], stack = [{ body: root }];
+    for (let ch of chunks) {
+      while (ch) {
+        let m;
+        if ((m = /^end\s+generate(\s+\w+)?$/i.exec(ch))) { stack.pop(); ch = ""; break; }
+        if ((m = /^(?:\w+\s*:\s*)?for\s+(\w+)\s+in\s+([\s\S]+?)\s+(to|downto)\s+([\s\S]+?)\s+generate\s*([\s\S]*)$/i.exec(ch))) {
+          const node = { t: "gen", v: m[1], a: m[2].trim(), b: m[4].trim(), dir: lc(m[3]), body: [] };
+          stack[stack.length - 1].body.push(node); stack.push(node);
+          ch = m[5].trim(); continue;
+        }
+        break;
+      }
+      if (!ch) continue;
+      let m;
+      if ((m = /^(\w+)\s*:\s*(?:entity\s+\w+\.)?(\w+)\s*([\s\S]*?)\bport\s+map\s*\(([\s\S]*)\)\s*$/i.exec(ch))) {
+        const gm = grab(m[3], "generic\\s+map");
+        const pairs = txt => splitTop(txt, ",").map(p => { const i = p.indexOf("=>"); return i < 0 ? { pos: p.trim() } : { f: p.slice(0, i).trim(), a: p.slice(i + 2).trim() }; });
+        stack[stack.length - 1].body.push({ t: "inst", label: m[1], mod: m[2], gmap: gm ? pairs(gm) : [], pmap: pairs(m[4]) });
+        continue;
+      }
+      if ((m = /^([\s\S]+?)<=([\s\S]+)$/.exec(ch))) { stack[stack.length - 1].body.push({ t: "asg", l: m[1].trim(), r: m[2].trim() }); continue; }
+      if (/^component\b/i.test(ch) || /^end\s+component/i.test(ch)) continue;
+      throw new Error("istruzione non supportata: " + ch.slice(0, 50));
+    }
+    return { nodes: root };
+  }
+  const PURE_REF = /^(\w+(\s*\([^()]*\))?|'[01]'|"[01]+")$/;
+
+  function parseVhdl(text0) {
+    const text = text0.replace(/--[^\n]*/g, "").replace(/\r/g, "");
+    const ents = {}, order = []; let m;
+    const reE = /\bentity\s+(\w+)\s+is\b/gi;
+    while ((m = reE.exec(text))) {
+      const name = m[1], rest = text.slice(reE.lastIndex);
+      const e = new RegExp("\\bend\\s+(?:entity\\s+)?" + name + "\\s*;", "i").exec(rest);
+      if (!e) throw new Error("entity " + name + ": non trovo 'end " + name + ";'");
+      const body = rest.slice(0, e.index), gen = {}, ports = [];
+      const gb = grab(body, "generic");
+      if (gb) splitTop(gb, ";").forEach(g => {
+        const mm = /^\s*([\w\s,]+?)\s*:\s*integer\s*(?::=\s*([\s\S]+?))?\s*$/i.exec(g);
+        if (!mm) throw new Error("generic non supportato (solo integer): " + g.trim());
+        mm[1].split(",").forEach(n => { let v = 8; if (mm[2] !== undefined) { try { v = intEval(mm[2], {}); } catch (er) { } } gen[n.trim()] = v; });
+      });
+      const pb = grab(body, "port");
+      if (pb) splitTop(pb, ";").forEach(g => {
+        const mm = /^\s*([\w\s,]+?)\s*:\s*(in|out|inout|buffer)\s+([\s\S]+?)\s*(?::=[\s\S]*)?$/i.exec(g);
+        if (!mm) throw new Error("porta non supportata in " + name + ": " + g.trim());
+        let d = lc(mm[2]); if (d === "buffer") d = "out";
+        if (d === "inout") throw new Error("porte inout non supportate (" + name + ")");
+        const w = widthFromType(mm[3]);
+        mm[1].split(",").forEach(n => ports.push([n.trim(), d, w]));
+      });
+      ents[lc(name)] = { name, generics: gen, ports };
+      order.push(lc(name));
+      reE.lastIndex += e.index + e[0].length;
+    }
+    if (!order.length) throw new Error("non trovo nessuna entity: incolla anche le entity oltre alle architecture");
+    const archs = []; const reA = /\barchitecture\s+(\w+)\s+of\s+(\w+)\s+is\b/gi;
+    while ((m = reA.exec(text))) {
+      const an = m[1], en = m[2], base = reA.lastIndex, rest = text.slice(base);
+      const e = new RegExp("\\bend\\s+(?:architecture\\s+)?" + an + "\\s*;", "i").exec(rest);
+      if (!e) throw new Error("architecture " + an + ": non trovo 'end " + an + ";'");
+      const inner = rest.slice(0, e.index), bi = inner.search(/\bbegin\b/i);
+      if (bi < 0) throw new Error("architecture " + an + ": manca 'begin'");
+      archs.push({ name: an, ent: lc(en), decl: inner.slice(0, bi), body: inner.slice(bi + 5) });
+      reA.lastIndex = base + e.index + e[0].length;
+    }
+    const withPorts = order.filter(k => ents[k].ports.length);
+    const ignored = order.filter(k => !ents[k].ports.length).map(k => ents[k].name);
+    const bodies = archs.filter(a => ents[a.ent] && ents[a.ent].ports.length).map(a => a.body).join("\n");
+    let tops = withPorts.filter(k => !new RegExp(":\\s*(?:entity\\s+\\w+\\.)?" + ents[k].name + "\\s*(?:generic\\s+map|port\\s+map)", "i").test(bodies));
+    if (!tops.length) tops = withPorts;
+    tops = tops.map(k => ents[k].name);
+    if (!tops.length) throw new Error("nessuna entity con porte");
+
+    function buildModule(key) {
+      const en = ents[key], ar = archs.find(a => a.ent === key);
+      if (!ar) throw new Error("manca l'architecture di " + en.name);
+      const signals = [];
+      const reS = /\bsignal\s+([\w\s,]+?)\s*:\s*([^;]+?)\s*(?::=[^;]*)?;/gi; let ms;
+      while ((ms = reS.exec(ar.decl))) { const w = widthFromType(ms[2]); ms[1].split(",").forEach(n => signals.push([n.trim(), w])); }
+      const mod = { name: en.name, generics: en.generics, ports: en.ports, signals };
+      const parsed = parseBodyV(ar.body);
+      const hasInst = !parsed.process && (function has(ns) { return ns.some(n => n.t === "inst" || (n.t === "gen" && has(n.body))); })(parsed.nodes);
+      if (!hasInst) {
+        const lines = ar.body.split("\n").map(l => l.replace(/\s+$/, "")).filter(l => l.trim());
+        const ind = Math.min.apply(null, lines.map(l => l.match(/^\s*/)[0].length).concat([99]));
+        mod.vhdl = lines.map(l => l.slice(ind));
+        return mod;
+      }
+      mod.inst = []; mod.assign = [];
+      (function walk(ns, gn) {
+        for (const n of ns) {
+          if (n.t === "gen") {
+            if (gn) throw new Error("for generate annidati non supportati in " + en.name);
+            const asc = n.dir === "to"; walk(n.body, { v: n.v, from: asc ? n.a : n.b, to: asc ? n.b : n.a });
+          } else if (n.t === "asg") {
+            if (!PURE_REF.test(n.l) || !PURE_REF.test(n.r)) throw new Error("architecture mista in " + en.name + ": '" + n.l + " <= " + n.r.slice(0, 30) + "…' è logica insieme a delle istanze. Sposta la logica in un modulo a parte.");
+            mod.assign.push(gn ? { l: n.l, r: n.r, gen: gn } : [n.l, n.r]);
+          } else {
+            const ce = ents[lc(n.mod)];
+            if (!ce) throw new Error("manca l'entity '" + n.mod + "' (usata in " + en.name + "): incolla anche il suo codice");
+            const map = {};
+            n.pmap.forEach((p, i) => {
+              if (p.pos !== undefined) { if (!ce.ports[i]) throw new Error("troppi collegamenti nella port map di " + n.label); map[ce.ports[i][0]] = p.pos; }
+              else map[p.f] = p.a;
+            });
+            const inst = { label: n.label, mod: ce.name, map };
+            const gk = Object.keys(ce.generics);
+            if (n.gmap.length) { inst.generic = {}; n.gmap.forEach((p, i) => { if (p.pos !== undefined) inst.generic[gk[i]] = p.pos; else inst.generic[p.f] = p.a; }); }
+            if (gn) inst.gen = gn;
+            mod.inst.push(inst);
+          }
+        }
+      })(parsed.nodes, null);
+      return mod;
+    }
+    return {
+      entities: withPorts.map(k => ents[k].name), tops, defaultTop: tops[tops.length - 1], ignored,
+      build(top) {
+        const out = [], seen = new Set();
+        (function add(name) {
+          const k = lc(name); if (seen.has(k)) return; seen.add(k);
+          if (!ents[k]) throw new Error("manca l'entity " + name);
+          const mod = buildModule(k); out.push(mod);
+          (mod.inst || []).forEach(i => add(i.mod));
+        })(top);
+        return { top: ents[lc(top)].name, modules: out };
+      }
+    };
+  }
+
+  // ---------- confronto del comportamento con i problemi del database ----------
+  const lcg = seed => { let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
+  function matchInterface(uNode, d) {
+    const td = d.modules[d.top];
+    if (td.ports.length !== uNode.ports.length) return null;
+    const p0 = d.params[0], cands = [];
+    if (p0) for (let v = p0.min; v <= p0.max; v += (p0.step || 1)) cands.push(v); else cands.push(null);
+    for (const v of cands) {
+      let node; try { node = elaborate(d, d.top, v === null ? {} : { [lc(p0.id)]: v }); } catch (e) { continue; }
+      const byName = {}; node.ports.forEach(p => byName[lc(p.n)] = p);
+      let map = {}, ok = true;
+      for (const up of uNode.ports) { const dp = byName[lc(up.n)]; if (!dp || dp.d !== up.d || dp.w !== up.w) { ok = false; break; } map[up.n] = dp.n; }
+      if (ok) return { node, param: v, positional: false, map };
+      map = {}; ok = true;
+      uNode.ports.forEach((up, i) => { const dp = node.ports[i]; if (dp.d !== up.d || dp.w !== up.w) ok = false; else map[up.n] = dp.n; });
+      if (ok) return { node, param: v, positional: true, map };
+    }
+    return null;
+  }
+  function equivalence(uNode, m) {
+    const ins = uNode.ports.filter(p => p.d === "in"), outs = uNode.ports.filter(p => p.d === "out");
+    const total = ins.reduce((s, p) => s + p.w, 0), vecs = [];
+    const exhaustive = total <= 12;
+    if (exhaustive) {
+      for (let i = 0; i < P2(total); i++) { let r = i; const v = {}; for (let k = ins.length - 1; k >= 0; k--) { v[ins[k].n] = r % P2(ins[k].w); r = Math.floor(r / P2(ins[k].w)); } vecs.push(v); }
+    } else {
+      [0, 1, -1, 0x55555555].forEach(c => { const v = {}; ins.forEach(p => { v[p.n] = c === -1 ? P2(p.w) - 1 : c % P2(p.w); }); vecs.push(v); });
+      const rnd = lcg(12345);
+      for (let i = 0; i < 1500; i++) { const v = {}; ins.forEach(p => v[p.n] = Math.floor(rnd() * P2(p.w))); vecs.push(v); }
+    }
+    let bad = 0; const mism = [];
+    for (const v of vecs) {
+      const gu = evalNode(uNode, v, {}, 0).outs, dv = {};
+      ins.forEach(p => dv[m.map[p.n]] = v[p.n]);
+      const gd = evalNode(m.node, dv, {}, 0).outs;
+      if (outs.some(o => gu[o.n] !== gd[m.map[o.n]])) {
+        bad++;
+        if (mism.length < 8) { const exp = {}; outs.forEach(o => exp[o.n] = gd[m.map[o.n]]); mism.push({ ins: v, exp, got: gu }); }
+      }
+    }
+    return { equivalent: bad === 0, tested: vecs.length, exhaustive, nMismatch: bad, mismatches: mism };
+  }
+  function compareWithDb(uNode, dbs) {
+    return dbs.map(d => {
+      let m; try { m = matchInterface(uNode, d); } catch (e) { m = null; }
+      if (!m) return { design: d, iface: false };
+      try { return Object.assign({ design: d, iface: true, param: m.param, positional: m.positional }, equivalence(uNode, m)); }
+      catch (e) { return { design: d, iface: true, param: m.param, positional: m.positional, error: e.message }; }
+    });
+  }
+
+  root.ED = Object.assign(root.ED || {}, {
+    parseVhdl, compareWithDb,
+    toBits, fromBits, toSigned, lc, intEval, normalizeDesign, elaborate, evalNode, clearSt, firstError,
+    moduleText, moduleOrder, hierarchy, testbenchText, makeVectors, entityText, archText, binLit,
+    catalog: () => CATALOG_RAW.map(normalizeDesign), CATALOG_RAW
+  });
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<!-- ===================== MOTORE: reti pull-up / pull-down ===================== -->
+<script id="engine-ic">
+(function (root) {
+  "use strict";
+
+  // ---------- parser delle espressioni booleane ----------
+  // variabili = una lettera; OR: + |  AND: * & · . oppure giustapposizione; NOT: ! ~ ¬ prima, oppure ' dopo
+  function parseBool(src) {
+    const s = src.trim(); let i = 0;
+    const skip = () => { while (s[i] === " ") i++; };
+    function expr() {
+      const ts = [term()]; skip();
+      while (s[i] === "+" || s[i] === "|") { i++; ts.push(term()); skip(); }
+      return ts.length > 1 ? { t: "or", xs: ts } : ts[0];
+    }
+    function term() {
+      const fs = [factor()];
+      for (;;) {
+        skip(); const c = s[i];
+        if (c === "*" || c === "&" || c === "·" || c === ".") { i++; fs.push(factor()); }
+        else if (c && /[A-Za-z(!~¬]/.test(c)) fs.push(factor());
+        else break;
+      }
+      return fs.length > 1 ? { t: "and", xs: fs } : fs[0];
+    }
+    function factor() {
+      skip(); const c = s[i];
+      if (c === "!" || c === "~" || c === "¬") { i++; return { t: "not", x: factor() }; }
+      let a;
+      if (c === "(") { i++; a = expr(); skip(); if (s[i] !== ")") throw new Error("manca una parentesi chiusa"); i++; }
+      else if (c && /[A-Za-z]/.test(c)) { a = { t: "var", v: c.toLowerCase() }; i++; }
+      else throw new Error(c ? "carattere non valido: '" + c + "'" : "espressione incompleta");
+      while (s[i] === "'") { i++; a = { t: "not", x: a }; }
+      return a;
+    }
+    if (!s) throw new Error("scrivi una funzione, ad esempio  a*(b+c)*(d+e)");
+    const a = expr(); skip();
+    if (i < s.length) throw new Error("carattere inatteso: '" + s[i] + "'");
+    return a;
+  }
+  function evalAst(a, asg) {
+    switch (a.t) {
+      case "var": return asg[a.v];
+      case "not": return 1 - evalAst(a.x, asg);
+      case "and": return a.xs.every(x => evalAst(x, asg)) ? 1 : 0;
+      case "or": return a.xs.some(x => evalAst(x, asg)) ? 1 : 0;
+    }
+  }
+  function varsOf(a, set) {
+    if (a.t === "var") set.add(a.v); else if (a.x) varsOf(a.x, set); else a.xs.forEach(x => varsOf(x, set));
+    return set;
+  }
+  // forma con negazioni solo sui letterali (De Morgan sulle negazioni interne)
+  function nnf(a, neg) {
+    switch (a.t) {
+      case "var": return { t: "lit", v: a.v, neg };
+      case "not": return nnf(a.x, !neg);
+      default: {
+        const t = neg ? (a.t === "and" ? "or" : "and") : a.t;
+        const xs = []; a.xs.forEach(x => { const n = nnf(x, neg); if (n.t === t) xs.push(...n.xs); else xs.push(n); });
+        return { t, xs };
+      }
+    }
+  }
+  const litLabel = l => l.neg ? l.v + "̄" : l.v;
+  function show(a, top) {
+    switch (a.t) {
+      case "var": return a.v;
+      case "not": return a.x.t === "var" ? a.x.v + "̄" : "¬(" + show(a.x, true) + ")";
+      case "and": return a.xs.map(x => x.t === "or" ? "(" + show(x, true) + ")" : show(x)).join("·");
+      case "or": { const r = a.xs.map(x => show(x)).join(" + "); return top ? r : r; }
+    }
+  }
+  function build(n, mode) {
+    if (n.t === "lit") return { t: "sw", k: n.k, type: mode === "pdn" ? "U" : "Z", lit: n };
+    const ser = (n.t === "and") === (mode === "pdn");
+    return { t: ser ? "ser" : "par", xs: n.xs.map(x => build(x, mode)) };
+  }
+  function cond(net, on) {
+    if (net.t === "sw") return on[net.type][net.k - 1];
+    return net.t === "ser" ? net.xs.every(x => cond(x, on)) : net.xs.some(x => cond(x, on));
+  }
+
+  function analyze(src) {
+    const ast = parseBool(src);
+    let core = ast, neg = false;
+    while (core.t === "not") { neg = !neg; core = core.x; }
+    const vars = [...varsOf(ast, new Set())].sort();
+    if (vars.length > 6) throw new Error("massimo 6 variabili");
+    const nn = nnf(core, false), lits = [];
+    (function num(n) { if (n.t === "lit") { n.k = lits.length + 1; lits.push(n); } else n.xs.forEach(num); })(nn);
+    const pdn = build(nn, "pdn"), pun = build(nn, "pun");
+    const invVars = [...new Set(lits.filter(l => l.neg).map(l => l.v))];
+    const cost = { network: 2 * lits.length, inputInv: 2 * invVars.length, outInv: neg ? 0 : 2 };
+    cost.total = cost.network + cost.inputInv + cost.outInv;
+    const rows = []; let allOk = true, exclusive = true;
+    for (let m = 0; m < (1 << vars.length); m++) {
+      const asg = {}; vars.forEach((v, i) => asg[v] = (m >> (vars.length - 1 - i)) & 1);
+      const lv = lits.map(l => asg[l.v] ^ (l.neg ? 1 : 0));
+      const on = { U: lv.map(x => x === 1), Z: lv.map(x => x === 0) };
+      const dn = cond(pdn, on), up = cond(pun, on);
+      const out = dn && !up ? 0 : up && !dn ? 1 : null;
+      const f = out === null ? null : (neg ? out : 1 - out);
+      const ok = out !== null && f === evalAst(ast, asg);
+      if (out === null) exclusive = false;
+      if (!ok) allOk = false;
+      rows.push({ asg, litVal: lv, U: on.U, Z: on.Z, pdn: dn, pun: up, out, f, ok });
+    }
+    return { src, ast, vars, lits, pdn, pun, neg, invVars, cost, rows, allOk, exclusive, text: show(ast, true), coreText: show(core, true) };
+  }
+
+  root.ED = Object.assign(root.ED || {}, { analyzeIC: analyze, litLabel, evalAst });
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<!-- ===================== INTERFACCIA ===================== -->
+<script>
+(function () {
+  "use strict";
+  const ED = window.ED, lc = ED.lc;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const P2 = k => Math.pow(2, k);
+  function copyText(text, btn) {
+    const done = () => { const o = btn.textContent; btn.textContent = "Copiato ✓"; setTimeout(() => btn.textContent = o, 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback());
+    else fallback();
+    function fallback() { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) { } t.remove(); }
+  }
+  function hl(code) {
+    const kws = "entity|is|port|generic|map|end|architecture|of|begin|signal|component|in|out|inout|for|generate|loop|process|wait|when|else|library|use|all|to|downto|if|then|and|or|xor|nand|nor|xnor|not|open|integer|bit|bit_vector|std_logic|std_logic_vector|others";
+    const re = new RegExp("(--[^\\n]*)|(\"[01]*\"|'[01UXZ]')|\\b(" + kws + ")\\b", "gi");
+    return esc(code).replace(re, (m, c, s, k) => c ? '<span class="cm">' + c + "</span>" : s ? '<span class="st">' + s + "</span>" : '<span class="kw">' + k + "</span>");
+  }
+
+  // ---------- router ----------
+  function route() {
+    const h = location.hash.slice(1);
+    const m = h === "ic" ? "ic" : h === "vhdl-trace" ? "vtrace" : h === "vhdl-test" ? "vtest" : h === "vhdl" ? "vchoose" : "home";
+    $("home").hidden = m !== "home"; $("page-vchoose").hidden = m !== "vchoose";
+    $("page-vhdl").hidden = !(m === "vtrace" || m === "vtest"); $("page-ic").hidden = m !== "ic";
+    stopPlay(); stopIcPlay();
+    document.title = m === "vtrace" ? "Da traccia a VHDL" : m === "vtest" ? "Testa il mio codice" : m === "vchoose" ? "Funzione 1 · VHDL" : m === "ic" ? "Funzione → circuito integrato" : "Elettronica Digitale";
+    if (m === "vtrace" || m === "vtest") { if (!V.init) initVhdl(); setVMode(m === "vtest" ? "test" : "trace"); }
+    if (m === "ic" && !I.init) initIC();
+    window.scrollTo(0, 0);
+  }
+
+  // =====================================================================
+  //  FUNZIONE 1 — traccia → VHDL
+  // =====================================================================
+  const V = { mode: "trace", traceId: "rca", init: false, designs: [], cur: null, pv: {}, style: "bit", repr: "nat", tbMode: "list", rows: [], ranges: {}, start: 0, top: null, err: null, W: 0, res: [], unit: 1, k: 0, t: 0, play: false, speed: 1, tab: "", view: null, lay: null, stateCache: {} };
+  const LS = "ed-tracce-v1";
+  const customLoad = () => { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } };
+  const customSave = a => { try { localStorage.setItem(LS, JSON.stringify(a)); } catch (e) { } };
+  function allDesigns() {
+    const out = ED.catalog().map(d => Object.assign(d, { custom: false }));
+    customLoad().forEach(raw => { try { const d = ED.normalizeDesign(raw); d.custom = true; d.raw = raw; d.id = "u:" + raw.id; out.push(d); } catch (e) { } });
+    return out;
+  }
+  const TEMPLATE = {
+    id: "fa-da-ha", title: "Full adder da due half adder", src: "esempio dell'app", desc: "FA costruito con due half adder e una OR.",
+    params: [], top: "FA2",
+    modules: [
+      { name: "HA", ports: [["A", "in", 1], ["B", "in", 1], ["S", "out", 1], ["C", "out", 1]], vhdl: ["S <= A xor B;", "C <= A and B;"] },
+      { name: "OR2", ports: [["A", "in", 1], ["B", "in", 1], ["Y", "out", 1]], vhdl: ["Y <= A or B;"] },
+      {
+        name: "FA2", ports: [["A", "in", 1], ["B", "in", 1], ["Cin", "in", 1], ["S", "out", 1], ["Cout", "out", 1]],
+        signals: [["s1", 1], ["c1", 1], ["c2", 1]],
+        inst: [
+          { label: "HA0", mod: "HA", map: { A: "A", B: "B", S: "s1", C: "c1" } },
+          { label: "HA1", mod: "HA", map: { A: "s1", B: "Cin", S: "S", C: "c2" } },
+          { label: "OR0", mod: "OR2", map: { A: "c1", B: "c2", Y: "Cout" } }]
+      }],
+    tests: [{ A: 0, B: 1, Cin: 1 }, { A: 1, B: 1, Cin: 1 }, { A: 1, B: 0, Cin: 0 }]
+  };
+  const tplText = () => {
+    let s = JSON.stringify(TEMPLATE, null, 1);
+    s = s.replace(/\[([^\[\]{}]*?)\]/g, (m, a) => "[" + a.replace(/\s*\n\s*/g, " ").trim() + "]");
+    s = s.replace(/\{([^{}\[\]]*?)\}/g, (m, a) => "{ " + a.replace(/\s*\n\s*/g, " ").trim() + " }");
+    return s;
+  };
+
+  const fit = (x, w, repr) => {
+    x = Math.trunc(+x || 0); const mod = P2(w); let u = ((x % mod) + mod) % mod;
+    return repr === "c2" && w > 1 && u >= mod / 2 ? u - mod : u;
+  };
+  const inPorts = () => V.top ? V.top.ports.filter(p => p.d === "in") : [];
+  function autoRows() {
+    const ins = inPorts(), mk = f => { const r = {}; ins.forEach(p => r[p.n] = fit(f(p), p.w, V.repr)); return r; };
+    return [mk(() => 0), mk(() => 1), mk(p => P2(p.w) - 1), mk(p => Math.floor(P2(p.w) / 3)), mk(p => Math.floor(P2(p.w) * 2 / 3)), mk(p => Math.floor(P2(p.w) / 2) + 1)];
+  }
+  function defaultRows() {
+    if (!V.cur.tests.length) return autoRows();
+    const rows = V.cur.tests.map(t => { const r = {}; inPorts().forEach(p => r[p.n] = fit(t[p.n] || 0, p.w, V.repr)); return r; });
+    if (!rows.length) { const r = {}; inPorts().forEach(p => r[p.n] = 0); rows.push(r); }
+    return rows;
+  }
+  function defaultRanges() {
+    const r = {};
+    inPorts().forEach(p => {
+      if (p.w === 1) r[p.n] = { from: 0, to: 1 };
+      else if (p.w <= 3) r[p.n] = V.repr === "c2" ? { from: -P2(p.w - 1), to: P2(p.w - 1) - 1 } : { from: 0, to: P2(p.w) - 1 };
+      else r[p.n] = V.repr === "c2" ? { from: -8, to: 7 } : { from: 0, to: 15 };
+    });
+    return r;
+  }
+
+  function initVhdl() {
+    V.init = true;
+    V.designs = allDesigns();
+    fillDesignSelect();
+    $("v-json").value = tplText();
+    $("v-design").addEventListener("change", () => selectDesign($("v-design").value));
+    document.querySelectorAll("input[name=v-style]").forEach(r => r.addEventListener("change", e => { V.style = e.target.value; renderCode(); }));
+    document.querySelectorAll("input[name=v-repr]").forEach(r => r.addEventListener("change", e => { V.repr = e.target.value; V.rows = V.top ? defaultRows() : []; V.ranges = V.top ? defaultRanges() : {}; renderVecs(); renderCode(); resim(); }));
+    document.querySelectorAll("input[name=v-tb]").forEach(r => r.addEventListener("change", e => { V.tbMode = e.target.value; V.start = 0; renderVecs(); renderCode(); resim(); }));
+    $("v-toggle-add").addEventListener("click", () => { $("v-add").hidden = !$("v-add").hidden; });
+    $("v-copy").addEventListener("click", e => copyText(currentCodeText(), e.target));
+    $("v-copy-all").addEventListener("click", e => copyText(allCodeText(), e.target));
+    $("v-add-go").addEventListener("click", addCustom);
+    $("v-load-tpl").addEventListener("click", () => { $("v-json").value = tplText(); });
+    $("v-load-cur").addEventListener("click", () => { $("v-json").value = JSON.stringify(V.cur.raw || ED.CATALOG_RAW.find(r => r.id === V.cur.id) || {}, null, 1); });
+    $("v-del").addEventListener("click", delCustom);
+    $("v-export").addEventListener("click", exportCustom);
+    $("v-import").addEventListener("change", importCustom);
+    $("v-vecs").addEventListener("input", onVecInput);
+    $("v-vecs").addEventListener("click", onVecClick);
+    initMine();
+    selectDesign("rca");
+  }
+  function fillDesignSelect(sel) {
+    const cat = V.designs.filter(d => !d.custom), cu = V.designs.filter(d => d.custom);
+    $("v-design").innerHTML = '<optgroup label="Dagli appunti">' + cat.map(d => '<option value="' + d.id + '">' + esc(d.title) + "</option>").join("") + "</optgroup>" +
+      (cu.length ? '<optgroup label="Le tue tracce">' + cu.map(d => '<option value="' + d.id + '">' + esc(d.title) + "</option>").join("") + "</optgroup>" : "");
+    if (sel) $("v-design").value = sel;
+  }
+  function selectDesign(id) {
+    V.cur = V.designs.find(d => d.id === id) || V.designs[0]; V.traceId = V.cur.id;
+    $("v-design").value = V.cur.id;
+    V.pv = {}; V.cur.params.forEach(p => V.pv[p.id] = p.def);
+    $("v-desc").textContent = V.cur.desc;
+    $("v-src").textContent = V.cur.src ? "Fonte: " + V.cur.src + (V.cur.custom ? "" : " (in archivio ci sono le soluzioni scritte a mano, non i testi delle tracce: la traccia è ricostruita dal codice)") : "";
+    $("v-params").innerHTML = V.cur.params.map(p => '<label>' + esc(p.label) + ' <input class="num" type="number" data-p="' + p.id + '" min="' + p.min + '" max="' + p.max + '" step="' + (p.step || 1) + '" value="' + p.def + '"></label>').join("");
+    $("v-params").querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => {
+      const p = V.cur.params.find(q => q.id === inp.dataset.p); let v = Math.round(+inp.value || p.def);
+      v = Math.max(p.min, Math.min(p.max, v)); const st = p.step || 1; if (st > 1) v = Math.max(p.min, Math.round(v / st) * st);
+      inp.value = v; V.pv[p.id] = v; rebuild(true);
+    }));
+    V.tab = ""; rebuild(true);
+  }
+  function rebuild(reset) {
+    const g = {}; V.cur.params.forEach(p => g[lc(p.id)] = V.pv[p.id]);
+    V.err = null;
+    try { V.top = ED.elaborate(V.cur, V.cur.top, g); V.err = ED.firstError(V.top); } catch (e) { V.top = null; V.err = e.message; }
+    if (V.top && reset) { V.rows = defaultRows(); V.ranges = defaultRanges(); V.start = 0; }
+    $("v-err").textContent = V.err ? "⚠ " + V.err : ""; $("m-run-err").textContent = V.err && V.mode === "test" ? "⚠ " + V.err : "";
+    try { renderTree(); renderCode(); } catch (e) { }
+    renderVecs(); resim();
+  }
+
+  function renderTree() {
+    const g = {}; V.cur.params.forEach(p => g[lc(p.id)] = V.pv[p.id]);
+    const gl = {}; for (const k in V.cur.modules[V.cur.top].generics) gl[lc(k)] = V.pv[k] !== undefined ? V.pv[k] : V.cur.modules[V.cur.top].generics[k];
+    const li = (h, env) => {
+      const def = V.cur.modules[h.mod], leaf = !(def.inst);
+      let extra = leaf ? "comportamentale" : "strutturale";
+      if (h.gen) { try { const [a, b] = h.gen.split(".."); extra += " · " + (ED.intEval(b, env) - ED.intEval(a, env) + 1) + " istanze (for generate)"; } catch (e) { extra += " · for generate"; } }
+      let childEnv = env;
+      if (h.generic) { childEnv = Object.assign({}, env); for (const k in h.generic) { try { childEnv[lc(k)] = ED.intEval(h.generic[k], env); } catch (e) { } } }
+      else if (!h.generic && h.mod !== V.cur.top) { const d2 = {}; for (const k in def.generics) d2[lc(k)] = def.generics[k]; childEnv = Object.assign({}, d2); }
+      return "<li><b>" + esc(h.mod) + '</b> <span class="note">' + extra + "</span>" + (h.kids.length ? "<ul>" + h.kids.map(k => li(k, childEnv)).join("") + "</ul>" : "") + "</li>";
+    };
+    $("v-tree").innerHTML = li(ED.hierarchy(V.cur, V.cur.top, 0), Object.assign({}, gl));
+  }
+
+  function moduleTexts() { return ED.moduleOrder(V.cur).map(n => ({ name: n, text: ED.moduleText(V.cur.modules[n], V.cur, V.style) })); }
+  function tbText() {
+    if (!V.top) return "-- traccia non valida";
+    return ED.testbenchText(V.cur, V.top, { style: V.style, repr: V.repr, mode: V.tbMode === "list" ? "list" : "loops", rows: V.rows, ranges: V.ranges });
+  }
+  function currentCodeText() { return V.tab === "__tb" ? tbText() : V.tab === "__orig" ? V.cur.source : (moduleTexts().find(m => m.name === V.tab) || {}).text || ""; }
+  function allCodeText() { return moduleTexts().map(m => m.text).join("\n\n") + "\n\n" + tbText(); }
+  function renderCode() {
+    const mods = moduleTexts();
+    if (!V.tab || (V.tab !== "__tb" && V.tab !== "__orig" && !mods.some(m => m.name === V.tab))) V.tab = V.cur.top;
+    $("v-tabs").innerHTML = mods.map(m => '<button class="pill' + (V.tab === m.name ? " on" : "") + '" data-t="' + esc(m.name) + '">' + esc(m.name) + (m.name === V.cur.top ? " (top)" : "") + "</button>").join("") +
+      '<button class="pill' + (V.tab === "__tb" ? " on" : "") + '" data-t="__tb">Testbench</button>' +
+      (V.cur.source ? '<button class="pill' + (V.tab === "__orig" ? " on" : "") + '" data-t="__orig">Il tuo codice originale</button>' : "");
+    $("v-tabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { V.tab = b.dataset.t; renderCode(); }));
+    $("v-code").innerHTML = hl(currentCodeText());
+    $("v-code-note").textContent = V.tab === "__tb" ? "Il testbench non ha porte: istanzia il circuito (CUT) e pilota i segnali." : "I moduli sono in ordine dal più elementare al top.";
+  }
+
+  // ---------- vettori ----------
+  function renderVecs() {
+    const box = $("v-vecs");
+    if (!V.top) { box.innerHTML = ""; return; }
+    const ins = inPorts();
+    if (V.tbMode === "list") {
+      box.innerHTML = '<div class="scroll vecs"><table class="tab"><tr><th>#</th>' + ins.map(p => "<th>" + esc(p.n) + "<br><small>" + p.w + " bit</small></th>").join("") + "<th></th></tr>" +
+        V.rows.map((r, i) => "<tr><td>" + i + "</td>" + ins.map(p => '<td><input class="num" type="number" data-r="' + i + '" data-p="' + esc(p.n) + '" value="' + r[p.n] + '"></td>').join("") + '<td><button data-del="' + i + '" title="Elimina riga">✕</button></td></tr>').join("") +
+        '</table></div><div class="row" style="margin-top:6px"><button data-add="1">＋ Aggiungi riga</button><button data-reset="1">Ripristina esempio</button><span class="note">Valori decimali (' + (V.repr === "c2" ? "complemento a 2: negativi ammessi" : "binario naturale") + "), troncati al numero di bit della porta.</span></div>";
+    } else {
+      const vec = ED.makeVectors(V.top.ports, { mode: "loops", ranges: V.ranges });
+      box.innerHTML = '<div class="scroll"><table class="tab"><tr><th>Porta</th><th>da</th><th>a</th><th>valori</th></tr>' +
+        ins.map(p => { const r = V.ranges[p.n]; return "<tr><td>" + esc(p.n) + ' <small class="note">' + p.w + " bit</small></td>" + '<td><input class="num" type="number" data-rg="from" data-p="' + esc(p.n) + '" value="' + r.from + '"></td><td><input class="num" type="number" data-rg="to" data-p="' + esc(p.n) + '" value="' + r.to + '"></td><td>' + (r.to - r.from + 1) + "</td></tr>"; }).join("") +
+        '</table></div><div class="row" style="margin-top:6px"><span><b>' + vec.count.toLocaleString("it-IT") + '</b> combinazioni (cicli annidati: la prima porta è il ciclo più esterno).</span>' +
+        '<label>Animazione dal vettore # <input class="num" type="number" data-start="1" min="0" value="' + V.start + '"></label><span class="note">si animano al massimo 256 vettori consecutivi: per un esaustivo grande si spezza in pacchetti da 256, cambiando il vettore di partenza.</span></div>' +
+        '<div class="row" style="margin-top:4px"><button data-defrg="1">Intervalli predefiniti</button></div>';
+    }
+  }
+  let vecTimer = null;
+  function onVecInput(e) {
+    const t = e.target, p = V.top.ports.find(q => q.n === t.dataset.p);
+    if (t.dataset.r !== undefined) { V.rows[+t.dataset.r][t.dataset.p] = fit(t.value, p.w, V.repr); }
+    else if (t.dataset.rg) { const r = V.ranges[t.dataset.p]; const lo = V.repr === "c2" && p.w > 1 ? -P2(p.w - 1) : 0, hi = (V.repr === "c2" && p.w > 1 ? P2(p.w - 1) : P2(p.w)) - 1; let v = Math.max(lo, Math.min(hi, Math.trunc(+t.value || 0))); r[t.dataset.rg] = v; if (r.to < r.from) { if (t.dataset.rg === "from") r.to = r.from; else r.from = r.to; } }
+    else if (t.dataset.start) { V.start = Math.max(0, Math.trunc(+t.value || 0)); }
+    clearTimeout(vecTimer); vecTimer = setTimeout(() => { if (t.dataset.rg) renderVecs(); renderCode(); resim(); }, 400);
+  }
+  function onVecClick(e) {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.del !== undefined) { V.rows.splice(+t.dataset.del, 1); if (!V.rows.length) V.rows = defaultRows().slice(0, 1); }
+    else if (t.dataset.add) { const r = {}; inPorts().forEach(p => r[p.n] = 0); V.rows.push(r); }
+    else if (t.dataset.reset) V.rows = defaultRows();
+    else if (t.dataset.defrg) { V.ranges = defaultRanges(); V.start = 0; }
+    else return;
+    renderVecs(); renderCode(); resim();
+  }
+
+  // ---------- gestione tracce personalizzate ----------
+  function addCustom() {
+    const eo = $("v-add-err"), ok = $("v-add-ok"); eo.textContent = ""; ok.textContent = "";
+    try {
+      const raw = JSON.parse($("v-json").value);
+      if (!raw.id) throw new Error("manca il campo \"id\"");
+      if (!raw.title) raw.title = raw.id;
+      const d = ED.normalizeDesign(raw);
+      const g = {}; (d.params || []).forEach(p => g[lc(p.id)] = p.def);
+      const top = ED.elaborate(d, d.top, g); const fe = ED.firstError(top);
+      const warn = fe ? "Attenzione: " + fe : "";
+      const list = customLoad(); const i = list.findIndex(r => r.id === raw.id);
+      if (i >= 0) list[i] = raw; else list.push(raw);
+      customSave(list);
+      V.designs = allDesigns(); fillDesignSelect("u:" + raw.id); selectDesign("u:" + raw.id);
+      ok.textContent = (i >= 0 ? "Traccia aggiornata. " : "Traccia aggiunta. ") + warn;
+    } catch (e) { eo.textContent = "⚠ " + e.message; }
+  }
+  function delCustom() {
+    const eo = $("v-add-err"); eo.textContent = "";
+    if (!V.cur.custom) { eo.textContent = "Si possono eliminare solo le tracce aggiunte da te."; return; }
+    if (!confirm("Eliminare la traccia \"" + V.cur.title + "\"?")) return;
+    customSave(customLoad().filter(r => "u:" + r.id !== V.cur.id));
+    V.designs = allDesigns(); fillDesignSelect(); selectDesign("rca");
+  }
+  function exportCustom() {
+    const blob = new Blob([JSON.stringify(customLoad(), null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "mie-tracce-elettronica.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function importCustom(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const eo = $("v-add-err"); eo.textContent = "";
+      try {
+        let arr = JSON.parse(rd.result); if (!Array.isArray(arr)) arr = [arr];
+        const list = customLoad();
+        arr.forEach(raw => { ED.normalizeDesign(raw); const i = list.findIndex(r => r.id === raw.id); if (i >= 0) list[i] = raw; else list.push(raw); });
+        customSave(list); V.designs = allDesigns(); fillDesignSelect(); selectDesign(V.cur.id);
+        $("v-add-ok").textContent = "Importate " + arr.length + " tracce.";
+      } catch (err) { eo.textContent = "⚠ file non valido: " + err.message; }
+      e.target.value = "";
+    };
+    rd.readAsText(f);
+  }
+
+  // ---------- simulazione ----------
+  function resim() {
+    stopPlay(); V.res = []; V.W = 0; V.view = null; V.lay = null; V.stateCache = {};
+    if (!V.top || V.err) { renderSim(); return; }
+    const vec = ED.makeVectors(V.top.ports, { mode: V.tbMode === "list" ? "list" : "loops", rows: V.rows, ranges: V.ranges });
+    const start = Math.min(V.start, Math.max(0, vec.count - 1)); V.start = start;
+    V.W = Math.min(256, vec.count - start);
+    if (V.W <= 0) { renderSim(); return; }
+    ED.clearSt(V.top);
+    try {
+      for (let j = 0; j < V.W; j++) { const ins = vec.at(start + j); const r = ED.evalNode(V.top, ins, {}, j); V.res.push({ ins, outs: r.outs, arr: r.arr }); }
+    } catch (e) { V.err = e.message; $("v-err").textContent = "⚠ " + e.message; V.W = 0; renderSim(); return; }
+    const maxArr = Math.max.apply(null, [0].concat(Object.values(V.res[0].arr)));
+    V.unit = maxArr > 8 ? 8 / maxArr : 1; V.maxArr = maxArr;
+    V.view = viewOf(V.top); V.lay = layoutView(V.view);
+    V.k = 0; V.t = 0;
+    renderSim();
+  }
+  function viewOf(node) {
+    if (!node.leaf) return { ports: node.ports, sig: node.sig, children: node.children, nets: node.nets, node };
+    let cnt = 2; const sig = {}, conn = {};
+    node.ports.forEach(p => { const a = []; for (let i = 0; i < p.w; i++) a.push(cnt++); sig[lc(p.n)] = a; conn[p.n] = a.slice(); });
+    return { ports: node.ports, sig, children: [{ label: node.name, node, conn }], nets: cnt, node, leafWrap: true };
+  }
+  function stateOf(k) {
+    const view = V.view;
+    if (!view.leafWrap) return view.node.st[k];
+    if (V.stateCache[k]) return V.stateCache[k];
+    const st = view.node.st[k], val = new Array(view.nets), arr = new Array(view.nets); val[0] = 0; val[1] = 1; arr[0] = arr[1] = 0;
+    view.node.ports.forEach(p => {
+      const bits = ED.toBits((p.d === "in" ? st.ins[p.n] : st.outs[p.n]) || 0, p.w);
+      view.sig[lc(p.n)].forEach((id, i) => { val[id] = bits[i]; arr[id] = p.d === "in" ? 0 : st.tout; });
+    });
+    return (V.stateCache[k] = { val, arr });
+  }
+
+  // ---- layout del diagramma a blocchi ----
+  const PILLW = 100, BOXW = 140, GAPX = 90, PORTH = 18, PILLH = 26;
+  function layoutView(view) {
+    const ch = view.children, n = ch.length;
+    const drv = new Map();
+    view.ports.forEach(p => { if (p.d === "in") view.sig[lc(p.n)].forEach((id, i) => { if (id > 1 && !drv.has(id)) drv.set(id, { k: "in", port: p.n, bit: i }); }); });
+    ch.forEach((c, ci) => c.node.ports.forEach(p => { if (p.d === "out") c.conn[p.n].forEach((id, i) => drv.set(id, { k: "ch", ci, port: p.n, bit: i })); }));
+    const emap = new Map(), edges = [];
+    const addEdge = (id, to, tb) => {
+      if (id < 2) return; const d = drv.get(id); if (!d) return;
+      const key = (d.k === "in" ? "in:" + d.port : "ch" + d.ci + ":" + d.port) + ">" + (to.k === "out" ? "out:" + to.port : "ch" + to.ci + ":" + to.port);
+      let e = emap.get(key);
+      if (!e) { e = { from: d.k === "in" ? { k: "in", port: d.port } : { k: "ch", ci: d.ci, port: d.port }, to, bits: [] }; emap.set(key, e); edges.push(e); }
+      e.bits.push({ id, tb });
+    };
+    ch.forEach((c, ci) => c.node.ports.forEach(p => { if (p.d === "in") c.conn[p.n].forEach((id, i) => addEdge(id, { k: "ch", ci, port: p.n }, i)); }));
+    view.ports.forEach(p => { if (p.d === "out") view.sig[lc(p.n)].forEach((id, i) => addEdge(id, { k: "out", port: p.n }, i)); });
+    edges.forEach(e => e.bits.sort((a, b) => a.tb - b.tb));
+    const layer = new Array(n).fill(1);
+    for (let it = 0; it <= n; it++) edges.forEach(e => { if (e.from.k === "ch" && e.to.k === "ch" && layer[e.to.ci] <= layer[e.from.ci]) layer[e.to.ci] = layer[e.from.ci] + 1; });
+    const maxL = Math.max(1, ...layer);
+    const colX = l => l === 0 ? 8 : l === maxL + 1 ? 8 + PILLW + GAPX + maxL * (BOXW + GAPX) - (BOXW + GAPX) + (BOXW + GAPX) : 8 + PILLW + GAPX + (l - 1) * (BOXW + GAPX);
+    const items = {};
+    for (let l = 0; l <= maxL + 1; l++) items[l] = [];
+    view.ports.forEach(p => items[p.d === "in" ? 0 : maxL + 1].push({ kind: "pill", port: p, h: PILLH }));
+    ch.forEach((c, ci) => { const nin = c.node.ports.filter(p => p.d === "in").length, nout = c.node.ports.filter(p => p.d === "out").length; items[layer[ci]].push({ kind: "box", ci, h: 32 + Math.max(nin, nout) * PORTH }); });
+    let H = 0; const GAPY = 14;
+    for (const l in items) H = Math.max(H, items[l].reduce((s, it) => s + it.h, 0) + GAPY * (items[l].length - 1));
+    H += 30;
+    const boxes = {}, pills = {};
+    for (const l in items) {
+      const tot = items[l].reduce((s, it) => s + it.h, 0) + GAPY * (items[l].length - 1);
+      let y = (H - tot) / 2;
+      items[l].forEach(it => {
+        const x = colX(+l);
+        if (it.kind === "pill") pills[it.port.n] = { x, y, w: PILLW, h: it.h, port: it.port, dir: it.port.d };
+        else {
+          const c = ch[it.ci], ins = c.node.ports.filter(p => p.d === "in"), outs = c.node.ports.filter(p => p.d === "out");
+          boxes[it.ci] = { x, y, w: BOXW, h: it.h, ci: it.ci, ins, outs };
+        }
+        y += it.h + GAPY;
+      });
+    }
+    const W = colX(maxL + 1) + PILLW + 8;
+    const pin = (end, dirOut) => {
+      if (end.k === "in") { const b = pills[end.port]; return { x: b.x + b.w, y: b.y + b.h / 2 }; }
+      if (end.k === "out") { const b = pills[end.port]; return { x: b.x, y: b.y + b.h / 2 }; }
+      const b = boxes[end.ci];
+      if (dirOut) { const i = b.outs.findIndex(p => p.n === end.port); return { x: b.x + b.w, y: b.y + 36 + i * PORTH }; }
+      const i = b.ins.findIndex(p => p.n === end.port); return { x: b.x, y: b.y + 36 + i * PORTH };
+    };
+    edges.forEach(e => { e.p1 = pin(e.from, true); e.p2 = pin(e.to, false); });
+    // costanti sui pin dei blocchi
+    const consts = {};
+    ch.forEach((c, ci) => c.node.ports.forEach(p => { if (p.d === "in" && c.conn[p.n].every(id => id < 2)) consts[ci + ":" + p.n] = c.conn[p.n].slice().reverse().join(""); }));
+    return { edges, boxes, pills, W, H, consts };
+  }
+
+  function fmtVal(v, w) {
+    if (V.repr === "c2" && w > 1) return String(ED.toSigned(v, w));
+    return String(v);
+  }
+  function drawDiagram(k, tns) {
+    const view = V.view, lay = V.lay, st = stateOf(k), pst = k > 0 ? stateOf(k - 1) : null;
+    const tu = tns / V.unit; V.anyMoving = false; V.activeX = null;
+    const shown = id => { const a = st.arr[id] || 0, v = st.val[id] || 0; if (tu >= a) return v; return pst ? (pst.val[id] || 0) : 0; };
+    const inTransit = id => tu < (st.arr[id] || 0) && (st.val[id] || 0) !== (pst ? (pst.val[id] || 0) : 0);
+    let s = '<svg width="' + lay.W + '" height="' + lay.H + '" viewBox="0 0 ' + lay.W + " " + lay.H + '">';
+    lay.edges.forEach(e => {
+      const bits = e.bits.map(b => shown(b.id)), w = bits.length, val = bits.reduce((a, b, i) => a + b * P2(i), 0);
+      const moving = e.bits.some(b => inTransit(b.id)); if (moving) V.anyMoving = true;
+      const col = moving ? "var(--orange)" : w === 1 ? (val ? "var(--blue)" : "var(--line)") : (val ? "var(--purple)" : "var(--line)");
+      const sw = w > 1 ? 3 : (val ? 2.4 : 1.2), dx = Math.max(30, (e.p2.x - e.p1.x) / 2);
+      s += '<path d="M' + e.p1.x + " " + e.p1.y + " C" + (e.p1.x + dx) + " " + e.p1.y + "," + (e.p2.x - dx) + " " + e.p2.y + "," + e.p2.x + " " + e.p2.y + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '"' + (moving ? ' stroke-dasharray="5 4"' : "") + (w === 1 && !val && !moving ? ' opacity=".6"' : "") + "/>";
+      if (w > 1) { const mx = (e.p1.x + e.p2.x) / 2, my = (e.p1.y + e.p2.y) / 2; s += '<rect x="' + (mx - 22) + '" y="' + (my - 8) + '" width="44" height="16" rx="4" fill="var(--panel)" stroke="var(--border)"/><text x="' + mx + '" y="' + (my + 4) + '" font-size="10.5" text-anchor="middle">' + fmtVal(val, w) + "</text>"; }
+    });
+    for (const ci in lay.boxes) {
+      const b = lay.boxes[ci], c = view.children[ci];
+      let tin = 0, tout = 0;
+      b.ins.forEach(p => c.conn[p.n].forEach(id => { tin = Math.max(tin, st.arr[id] || 0); }));
+      b.outs.forEach(p => c.conn[p.n].forEach(id => { tout = Math.max(tout, st.arr[id] || 0); }));
+      const active = tu >= tin && tu < tout; if (active && V.activeX === null) V.activeX = b.x;
+      s += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="7" fill="var(--panel)" stroke="' + (active ? "var(--orange)" : "var(--line)") + '" stroke-width="' + (active ? 2.6 : 1.3) + '"/>';
+      s += '<text x="' + (b.x + b.w / 2) + '" y="' + (b.y + 16) + '" font-size="12.5" font-weight="600" text-anchor="middle">' + esc(c.label) + "</text>";
+      if (c.node.name !== c.label) s += '<text class="mut" x="' + (b.x + b.w / 2) + '" y="' + (b.y + 28) + '" font-size="10" text-anchor="middle">' + esc(c.node.name) + "</text>";
+      b.ins.forEach((p, i) => { const cs = lay.consts[ci + ":" + p.n]; s += '<text x="' + (b.x + 7) + '" y="' + (b.y + 40 + i * PORTH) + '" font-size="11">' + esc(p.n) + (cs !== undefined ? ' <tspan class="mut">= ' + (p.w === 1 ? "'" + cs + "'" : '"' + cs + '"') + "</tspan>" : "") + "</text>"; });
+      b.outs.forEach((p, i) => { s += '<text x="' + (b.x + b.w - 7) + '" y="' + (b.y + 40 + i * PORTH) + '" font-size="11" text-anchor="end">' + esc(p.n) + "</text>"; });
+    }
+    for (const n in lay.pills) {
+      const b = lay.pills[n], p = b.port, ids = view.sig[lc(p.n)];
+      const val = ids.reduce((a, id, i) => a + shown(id) * P2(i), 0), moving = p.d === "out" && ids.some(inTransit);
+      s += '<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="13" fill="var(--panel)" stroke="' + (moving ? "var(--orange)" : p.d === "in" ? "var(--green)" : "var(--blue)") + '" stroke-width="1.6"/>';
+      s += '<text x="' + (b.x + 9) + '" y="' + (b.y + 17) + '" font-size="12" font-weight="600">' + esc(p.n) + '</text><text x="' + (b.x + b.w - 9) + '" y="' + (b.y + 17) + '" font-size="12" text-anchor="end" fill="' + (val ? "var(--blue)" : "var(--muted)") + '">' + fmtVal(val, p.w) + "</text>";
+    }
+    return s + "</svg>";
+  }
+
+  // ---- forme d'onda ----
+  const PXNS = 4.8, WLAB = 96, ROWH = 34;
+  function waveSVG() {
+    const ports = V.top.ports, W = V.W, total = W * 10, width = WLAB + total * PXNS + 12;
+    let s = '<svg id="wsvg" width="' + width + '" height="' + (ports.length * ROWH + 26) + '">';
+    for (let k = 0; k <= W; k += W > 40 ? 10 : 1) { const x = WLAB + k * 10 * PXNS; s += '<line x1="' + x + '" y1="16" x2="' + x + '" y2="' + (ports.length * ROWH + 22) + '" stroke="var(--grid)"/><text class="mut" x="' + x + '" y="11" font-size="10" text-anchor="middle">' + (k * 10) + "</text>"; }
+    s += '<text class="mut" x="4" y="11" font-size="10">ns (vettore #' + V.start + ")</text>";
+    ports.forEach((p, pi) => {
+      const y0 = 22 + pi * ROWH, yh = y0 + 6, yl = y0 + ROWH - 8;
+      s += '<text x="6" y="' + (y0 + ROWH / 2 + 3) + '" font-size="12" font-weight="600">' + esc(p.n) + '</text><text class="mut" x="' + (WLAB - 6) + '" y="' + (y0 + ROWH / 2 + 3) + '" font-size="9.5" text-anchor="end">' + (p.w > 1 ? p.w + " bit" : "") + "</text>";
+      const ev = []; let prev = 0;
+      for (let k = 0; k < W; k++) { const v = p.d === "in" ? V.res[k].ins[p.n] : V.res[k].outs[p.n], u = v < 0 ? v + P2(p.w) : v; const t = k * 10 + (p.d === "out" ? V.res[k].arr[p.n] * V.unit : 0); if (k === 0 || u !== prev || true) ev.push({ t, v: u }); prev = u; }
+      // segmenti costanti: valore v da ev[i].t fino a ev[i+1].t (il primo parte da 0 con valore iniziale 0 per le uscite)
+      const segs = []; let cur = { t: 0, v: 0 };
+      ev.forEach(e => { if (e.v !== cur.v) { segs.push({ a: cur.t, b: e.t, v: cur.v }); cur = { t: e.t, v: e.v }; } });
+      segs.push({ a: cur.t, b: total, v: cur.v });
+      const X = t => WLAB + t * PXNS;
+      if (p.w === 1) {
+        let d = "";
+        segs.forEach((g, i) => { const y = g.v ? yh : yl; d += (i === 0 ? "M" + X(g.a) + " " + y : "L" + X(g.a) + " " + y) + "L" + X(g.b) + " " + y; });
+        s += '<path d="' + d + '" fill="none" stroke="var(--blue)" stroke-width="1.8"/>';
+      } else {
+        segs.forEach(g => {
+          const x1 = X(g.a), x2 = X(g.b), ym = (yh + yl) / 2, sl = Math.min(4, (x2 - x1) / 3);
+          s += '<path d="M' + x1 + " " + ym + "L" + (x1 + sl) + " " + yh + "L" + (x2 - sl) + " " + yh + "L" + x2 + " " + ym + "L" + (x2 - sl) + " " + yl + "L" + (x1 + sl) + " " + yl + 'Z" fill="' + (p.d === "in" ? "var(--hl2)" : "rgba(160,82,196,.12)") + '" stroke="' + (p.d === "in" ? "var(--green)" : "var(--purple)") + '" stroke-width="1.2"/>';
+          if (x2 - x1 > 30) s += '<text x="' + ((x1 + x2) / 2) + '" y="' + (ym + 4) + '" font-size="11" text-anchor="middle">' + fmtVal(g.v, p.w) + "</text>";
+        });
+      }
+    });
+    s += '<line id="wcur" x1="' + WLAB + '" y1="14" x2="' + WLAB + '" y2="' + (ports.length * ROWH + 24) + '" stroke="var(--red)" stroke-width="1.8"/>';
+    return s + "</svg>";
+  }
+
+  function renderSim() {
+    const box = $("v-sim");
+    if (!V.top || V.err || !V.W) {
+      box.innerHTML = '<div class="note">' + (V.err ? "Simulazione non disponibile: " + esc(V.err) : "Nessun vettore di test.") + "</div>";
+      return;
+    }
+    const maxT = V.W * 100;
+    box.innerHTML = '<div class="ctrl"><button id="sb-reset" title="Dall\'inizio">⏮</button><button id="sb-prev" title="Vettore precedente">◀</button><button id="sb-play" class="primary" style="min-width:90px">▶ Avvia</button><button id="sb-next" title="Vettore successivo">▶|</button>' +
+      '<label>Velocità <select id="sb-speed"><option value="0.25">×0,25</option><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option></select></label>' +
+      '<input type="range" id="sb-slider" min="0" max="' + maxT + '" value="0"></div>' +
+      '<div class="read" id="sb-read"></div><div class="sim-wrap" id="sb-diag"></div>' +
+      '<div class="legend"><span><i style="background:var(--blue)"></i>bit = 1</span><span><i style="background:var(--line)"></i>bit = 0</span><span><i style="background:var(--purple)"></i>bus ≠ 0 (valore sul filo)</span><span><i style="background:var(--orange)"></i>segnale in propagazione</span><span>blocco con bordo arancione = sta calcolando</span></div>' +
+      '<h3>Forme d\'onda</h3><div class="sim-wrap" id="sb-wave">' + waveSVG() + "</div>" +
+      '<p class="note" id="sb-note"></p>';
+    $("sb-speed").value = String(V.speed);
+    $("sb-reset").onclick = () => { stopPlay(); V.k = 0; V.t = 0; frame(); };
+    $("sb-prev").onclick = () => { stopPlay(); if (V.t > 0.05) V.t = 0; else V.k = Math.max(0, V.k - 1); frame(); };
+    $("sb-next").onclick = () => { stopPlay(); if (V.k < V.W - 1) V.k++; V.t = 10; frame(); };
+    $("sb-play").onclick = () => { if (V.play) stopPlay(); else startPlay(); };
+    $("sb-speed").onchange = e => { V.speed = +e.target.value; };
+    $("sb-slider").oninput = e => { stopPlay(); const v = +e.target.value / 10; V.k = Math.min(V.W - 1, Math.floor(v / 10)); V.t = v - V.k * 10; frame(); };
+    const ua = V.unit < 1 ? "1 unità di ritardo = " + V.unit.toFixed(2).replace(".", ",") + " ns (scalato perché il percorso critico di " + V.maxArr + " unità non entra in 10 ns)" : "1 unità di ritardo (una porta/FA) = 1 ns";
+    $("sb-note").textContent = "Ritardi dell'animazione: " + ua + ". È un modello semplificato (ritardo costante per modulo elementare): serve a vedere come si propaga il riporto, non a prevedere i tempi reali.";
+    frame();
+  }
+  function frame() {
+    if (!V.W || !V.view) return;
+    const k = V.k, r = V.res[k], tns = Math.min(V.t, 10);
+    $("sb-diag").innerHTML = drawDiagram(k, tns);
+    { const dw = $("sb-diag"); if (V.play && V.activeX !== null && (V.activeX < dw.scrollLeft + 10 || V.activeX + BOXW > dw.scrollLeft + dw.clientWidth - 10)) dw.scrollLeft = Math.max(0, V.activeX - 60); }
+    const f = (p, v) => p.n + " = " + fmtVal(v < 0 ? v + P2(p.w) : v, p.w) + (p.w > 1 ? " (" + ED.toBits(v, p.w).reverse().join("") + ")" : "");
+    $("sb-read").innerHTML = "t = " + (k * 10 + tns).toFixed(1).replace(".", ",") + " ns · vettore #" + (V.start + k) + "<br>" + V.top.ports.filter(p => p.d === "in").map(p => f(p, r.ins[p.n])).join(", ") + " &nbsp;→&nbsp; " + V.top.ports.filter(p => p.d === "out").map(p => f(p, r.outs[p.n])).join(", ") + (V.anyMoving ? ' <span class="badge b-orange">in propagazione</span>' : "");
+    const cur = $("wcur"); if (cur) { const x = WLAB + (k * 10 + tns) * PXNS; cur.setAttribute("x1", x); cur.setAttribute("x2", x); const wrap = $("sb-wave"); if (wrap && V.play && (x < wrap.scrollLeft + WLAB || x > wrap.scrollLeft + wrap.clientWidth - 40)) wrap.scrollLeft = x - WLAB - 40; }
+    $("sb-slider").value = Math.round((k * 10 + tns) * 10);
+    $("sb-play").textContent = V.play ? "⏸ Pausa" : "▶ Avvia";
+  }
+  let lastTs = 0;
+  function tick(ts) {
+    if (!V.play) return;
+    const dt = Math.min(0.1, (ts - lastTs) / 1000); lastTs = ts;
+    V.t += dt * 20 * V.speed;
+    while (V.t >= 10) { if (V.k >= V.W - 1) { V.t = 10; V.play = false; break; } V.t -= 10; V.k++; }
+    frame();
+    if (V.play) requestAnimationFrame(tick);
+  }
+  function startPlay() { if (V.k >= V.W - 1 && V.t >= 10) { V.k = 0; V.t = 0; } V.play = true; lastTs = performance.now(); requestAnimationFrame(tick); frame(); }
+  function stopPlay() { V.play = false; const b = $("sb-play"); if (b) b.textContent = "▶ Avvia"; }
+
+
+  // =====================================================================
+  //  FUNZIONE 1 — testa il mio codice
+  // =====================================================================
+  const M = { src: "", P: null, top: "", design: null, raw: null, gv: {}, res: null, cmpSel: "", formName: "", formDesc: "" };
+  const EXAMPLE = `-- Esempio: ripple-carry con generic (modificalo o incolla il tuo)
+entity FA is
+	port (A, B, Cin : in bit;
+	      S, Cout   : out bit);
+end FA;
+architecture ArcFA of FA is
+	signal p, g : bit;
+begin
+	p <= A xor B;
+	g <= A and B;
+	S <= p xor Cin;
+	Cout <= g or (p and Cin);
+end ArcFA;
+
+entity RCA is
+	generic (N : integer := 4);
+	port (A, B : in bit_vector(N-1 downto 0);
+	      Cin  : in bit;
+	      S    : out bit_vector(N-1 downto 0);
+	      Cout : out bit);
+end RCA;
+architecture myADD of RCA is
+	component FA is
+		port (A, B, Cin : in bit; S, Cout : out bit);
+	end component;
+	signal C : bit_vector(N downto 0);
+begin
+	C(0) <= Cin;
+	gen_for: for i in 0 to N-1 generate
+		FA_inst: FA port map (A => A(i), B => B(i), Cin => C(i), S => S(i), Cout => C(i+1));
+	end generate;
+	Cout <= C(N);
+end myADD;`;
+
+  function setVMode(mode) {
+    V.mode = mode;
+    document.querySelectorAll(".m-trace").forEach(e => e.classList.toggle("vm-hide", mode !== "trace"));
+    document.querySelectorAll(".m-test").forEach(e => { if (e.id !== "m-cmp-card") e.classList.toggle("vm-hide", mode !== "test"); });
+    $("v-h1").textContent = mode === "test" ? "Testa il mio codice" : "Da traccia a VHDL";
+    $("v-sub").textContent = mode === "test" ? "Incolla il tuo VHDL: lo simula con i vettori che scegli e lo confronta con i problemi del database." : "Moduli elementari → codice → testbench → simulazione animata. La simulazione esegue la stessa descrizione VHDL mostrata sotto (sottoinsieme del corso).";
+    $("v-switch").innerHTML = mode === "test" ? '· <a class="back" href="#vhdl-trace">vai a "Da traccia a VHDL"</a>' : '· <a class="back" href="#vhdl-test">vai a "Testa il mio codice"</a>';
+    if (mode === "trace") { selectDesign(V.traceId && V.designs.some(d => d.id === V.traceId) ? V.traceId : "rca"); showShared(true); }
+    else if (M.design) { useMine(); showShared(true); }
+    else { V.cur = null; V.top = null; V.err = null; showShared(false); $("m-cmp-card").classList.add("vm-hide"); }
+  }
+  function showShared(on) { document.querySelectorAll(".vm-shared").forEach(e => e.classList.toggle("vm-hide", !on)); if (on) $("m-cmp-card").classList.toggle("vm-hide", V.mode !== "test"); }
+
+  function initMine() {
+    $("m-go").addEventListener("click", mineAnalyze);
+    $("m-example").addEventListener("click", () => { $("m-src").value = EXAMPLE; });
+    $("m-top").addEventListener("change", () => { M.cmpSel = ""; applyTop(); });
+    $("m-cmp").addEventListener("click", onCmpClick);
+    $("m-cmp").addEventListener("change", e => { if (e.target.id === "m-cmp-sel") { M.cmpSel = e.target.value; renderCompare(); } });
+    $("m-cmp").addEventListener("input", e => { if (e.target.id === "m-name") M.formName = e.target.value; if (e.target.id === "m-desc") M.formDesc = e.target.value; });
+  }
+  function mineAnalyze() {
+    M.src = $("m-src").value; $("m-err").textContent = ""; $("m-run-err").textContent = ""; M.cmpSel = "";
+    try { M.P = ED.parseVhdl(M.src); }
+    catch (e) { M.P = null; M.design = null; $("m-err").textContent = "⚠ " + e.message; $("m-top").innerHTML = ""; $("m-gen").innerHTML = ""; $("m-info").textContent = ""; V.cur = null; V.top = null; showShared(false); $("m-cmp-card").classList.add("vm-hide"); return; }
+    $("m-top").innerHTML = M.P.tops.map(t => "<option" + (t === M.P.defaultTop ? " selected" : "") + ">" + esc(t) + "</option>").join("");
+    applyTop();
+  }
+  function applyTop() {
+    M.top = $("m-top").value;
+    try {
+      const raw = M.P.build(M.top); M.raw = raw;
+      const d = ED.normalizeDesign(Object.assign({ id: "mine", title: "Il tuo codice", params: [] }, raw));
+      const tg = d.modules[d.top].generics;
+      d.params = Object.keys(tg).map(k => ({ id: k, label: k, def: tg[k], min: 1, max: 64, step: 1 }));
+      M.design = d; M.gv = {}; d.params.forEach(p => M.gv[p.id] = p.def);
+    } catch (e) { M.design = null; V.cur = null; V.top = null; $("m-err").textContent = "⚠ " + e.message; showShared(false); $("m-cmp-card").classList.add("vm-hide"); return; }
+    $("m-err").textContent = "";
+    $("m-gen").innerHTML = M.design.params.map(p => "<label>" + esc(p.id) + ' <input class="num" type="number" data-g="' + esc(p.id) + '" value="' + p.def + '" min="1"></label>').join("");
+    $("m-gen").querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => { const v = Math.max(1, Math.min(64, Math.round(+inp.value || 1))); inp.value = v; M.gv[inp.dataset.g] = v; V.pv = Object.assign({}, M.gv); rebuild(true); renderCompare(); }));
+    $("m-info").textContent = "Moduli letti: " + M.P.entities.join(", ") + (M.P.ignored.length ? " · ignorati (senza porte, testbench): " + M.P.ignored.join(", ") : "") + ".";
+    useMine(); showShared(true);
+  }
+  function useMine() { V.cur = M.design; V.pv = Object.assign({}, M.gv); V.tab = ""; rebuild(true); renderCompare(); }
+
+  // ---- confronto testuale ----
+  const normLine = l => l.replace(/--.*$/, "").trim().replace(/\s+/g, " ").toLowerCase();
+  const prep = text => text.split("\n").map(l => ({ raw: l.replace(/\s+$/, ""), n: normLine(l) })).filter(x => x.n);
+  function lcsDiff(A, B) {
+    const n = A.length, m = B.length, dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = A[i].n === B[j].n ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const ca = new Array(n).fill(false), cb = new Array(m).fill(false); let i = 0, j = 0;
+    while (i < n && j < m) { if (A[i].n === B[j].n) { ca[i] = cb[j] = true; i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
+    return { ca, cb, ratio: dp[0][0] / Math.max(n, m, 1) };
+  }
+  function dbCode(d, style) {
+    const gset = {}; return ED.moduleOrder(d).map(n => ED.moduleText(d.modules[n], d, style)).join("\n\n");
+  }
+  function onCmpClick(e) {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "m-save") saveMine();
+  }
+  function renderCompare() {
+    const box = $("m-cmp");
+    if (!M.design || !V.top || V.err) { box.innerHTML = '<p class="note">Il confronto parte quando il codice è stato letto e simulato senza errori.</p>'; return; }
+    const dbs = allDesigns().filter(d => d.id !== "mine");
+    let res; try { res = ED.compareWithDb(V.top, dbs); } catch (e) { box.innerHTML = '<div class="err">⚠ ' + esc(e.message) + "</div>"; return; }
+    M.res = res;
+    const style = /std_logic/i.test(M.src) ? "std" : "bit", mine = prep(M.src);
+    const diffs = {};
+    res.forEach(r => { try { const dd = prep(dbCode(r.design, style)); diffs[r.design.id] = Object.assign(lcsDiff(mine, dd), { dd }); } catch (e) { diffs[r.design.id] = null; } });
+    const eq = res.filter(r => r.equivalent).sort((a, b) => (diffs[b.design.id] ? diffs[b.design.id].ratio : 0) - (diffs[a.design.id] ? diffs[a.design.id].ratio : 0));
+    const same = res.filter(r => r.iface && !r.equivalent && !r.error);
+    const sel = M.cmpSel && res.some(r => r.design.id === M.cmpSel) ? M.cmpSel
+      : (eq[0] || same[0] || res.slice().sort((a, b) => (diffs[b.design.id] ? diffs[b.design.id].ratio : 0) - (diffs[a.design.id] ? diffs[a.design.id].ratio : 0))[0] || {}).design?.id;
+    const cov = r => (r.exhaustive ? "esaustivo su " : "campione di ") + r.tested + " vettori";
+    const fmt = (v, ports) => ports.map(p => esc(p.n) + " = " + (v[p.n] === undefined ? "?" : v[p.n])).join(", ");
+    const uIn = V.top.ports.filter(p => p.d === "in"), uOut = V.top.ports.filter(p => p.d === "out");
+    let h = "";
+    if (eq.length) {
+      h += '<div class="vbox ok"><span class="badge b-ok">Già presente nel database</span> Il tuo codice si comporta come:<ul class="plain">' +
+        eq.map(r => "<li><b>" + esc(r.design.title) + "</b>" + (r.design.custom ? ' <span class="badge b-blue">tua</span>' : "") + (r.param !== null && r.param !== undefined ? " (N = " + r.param + ")" : "") + ' <span class="note">· ' + cov(r) + (r.positional ? " · porte abbinate per posizione, non per nome" : "") + "</span>" +
+          (r.design.desc ? '<div class="note">' + esc(r.design.desc) + "</div>" : "") + (r.design.src ? '<div class="note">Fonte: ' + esc(r.design.src) + "</div>" : "") + "</li>").join("") + "</ul></div>";
+    } else if (same.length) {
+      const r = same[0];
+      h += '<div class="vbox ko"><span class="badge b-red">Comportamento diverso</span> L\'interfaccia coincide con <b>' + esc(r.design.title) + "</b>" + (r.param !== null && r.param !== undefined ? " (N = " + r.param + ")" : "") + ' ma il tuo codice dà risultati diversi su ' + r.nMismatch + " vettori su " + r.tested + " (" + cov(r) + "). I primi:" +
+        '<div class="scroll"><table class="tab"><tr><th class="l">Ingressi</th><th class="l">Atteso (database)</th><th class="l">Ottenuto (tuo)</th></tr>' +
+        r.mismatches.map(x => '<tr><td class="l">' + fmt(x.ins, uIn) + '</td><td class="l">' + fmt(x.exp, uOut) + '</td><td class="l" style="color:var(--red)">' + fmt(x.got, uOut) + "</td></tr>").join("") + "</table></div>" +
+        (same.length > 1 ? '<div class="note">Altre interfacce uguali: ' + same.slice(1).map(x => esc(x.design.title)).join(", ") + ".</div>" : "") + "</div>";
+    } else {
+      h += '<div class="vbox mid"><span class="badge b-orange">Non presente</span> Nel database nessun problema ha la stessa interfaccia del tuo modulo <b>' + esc(M.top) + "</b> (" + V.top.ports.map(p => esc(p.n) + ": " + p.d + " " + p.w + " bit").join("; ") + "). Probabilmente è un problema nuovo: puoi aggiungerlo qui sotto.</div>";
+    }
+    const errs = res.filter(r => r.error);
+    if (errs.length) h += '<p class="note">Non confrontabili: ' + errs.map(r => esc(r.design.title) + " (" + esc(r.error) + ")").join("; ") + ".</p>";
+    // confronto affiancato
+    h += '<h3>Codice a confronto</h3><div class="row" style="margin-bottom:8px"><label>Confronta con <select id="m-cmp-sel">' +
+      res.map(r => '<option value="' + esc(r.design.id) + '"' + (r.design.id === sel ? " selected" : "") + ">" + esc(r.design.title) + (r.equivalent ? " ✓ equivalente" : r.iface ? " · stessa interfaccia" : "") + "</option>").join("") + "</select></label>" +
+      '<span class="note">verde = righe presenti solo nel database, rosso = solo nel tuo codice (confronto riga per riga, ignorando spazi e commenti)</span></div>';
+    const dsel = diffs[sel];
+    if (dsel) {
+      const col = (lines, flags, cls) => lines.map((l, i) => '<div class="dl' + (flags[i] ? "" : " " + cls) + '">' + esc(l.raw) + "</div>").join("");
+      h += '<div class="cmp2"><div><div class="note">Il tuo codice (' + Math.round(dsel.ratio * 100) + '% di righe in comune)</div><pre class="code">' + col(mine, dsel.ca, "del") + '</pre></div><div><div class="note">Nel database: ' + esc((res.find(r => r.design.id === sel) || { design: { title: "" } }).design.title) + '</div><pre class="code">' + col(dsel.dd, dsel.cb, "add") + "</pre></div></div>";
+    }
+    // salvataggio
+    h += '<h3>' + (eq.length ? "Aggiungi comunque come problema a parte" : "Aggiungi al database") + '</h3><p class="note" style="margin-top:0">Scrivi cosa è (la traccia, in breve): il codice viene salvato in questo browser tra <b>Le tue tracce</b> e la prossima volta il confronto lo riconosce e te lo mostra. Con "Esporta" nella pagina "Da traccia a VHDL" lo salvi in un file.</p>' +
+      '<div class="row"><label>Nome <input id="m-name" style="width:260px" value="' + esc(M.formName) + '" placeholder="es. Sommatore 6 operandi"></label></div>' +
+      '<div style="margin-top:6px"><textarea id="m-desc" style="width:100%;min-height:70px" placeholder="Cosa è / testo della traccia / appello e anno">' + esc(M.formDesc) + '</textarea></div>' +
+      '<div class="row" style="margin-top:6px"><button class="primary" id="m-save">Salva nel database</button><span class="err" id="m-save-err" style="margin:0"></span><span class="note" id="m-save-ok"></span></div>';
+    box.innerHTML = h;
+  }
+  function saveMine() {
+    const name = ($("m-name").value || "").trim(), desc = ($("m-desc").value || "").trim();
+    if (!name) { $("m-save-err").textContent = "Scrivi un nome."; return; }
+    const id = (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "codice") + "-" + Date.now().toString(36);
+    const raw = {
+      id, title: name, desc: desc || "(nessuna descrizione)", src: "il tuo codice, salvato il " + new Date().toLocaleDateString("it-IT"),
+      params: M.design.params.map(p => ({ id: p.id, label: p.id, def: M.gv[p.id], min: 1, max: 64, step: 1 })),
+      top: M.raw.top, modules: M.raw.modules, tests: V.rows, source: M.src
+    };
+    const list = customLoad(); list.push(raw); customSave(list);
+    V.designs = allDesigns(); fillDesignSelect();
+    M.formName = ""; M.formDesc = "";
+    renderCompare();
+    $("m-save-ok").textContent = "Salvato come «" + name + "»: lo trovi in \"Da traccia a VHDL\" tra Le tue tracce.";
+  }
+
+  // =====================================================================
+  //  FUNZIONE 2 — funzione → rete di pull-up / pull-down
+  // =====================================================================
+  const I = { init: false, res: null, row: 0, play: false, timer: null, err: null };
+  const PRESETS = [
+    ["f = e + d·(a + b·c)", "e+d*(a+b*c)", "SIMULAZIONI MIE.pdf, p. 1 (Esercizio d'appello)"],
+    ["f = ā + b·c̄", "!a+b*!c", "SIMULAZIONI MIE.pdf, p. 1"],
+    ["f = ¬(d·e + b·c + a)", "!(d*e+b*c+a)", "SIMULAZIONI MIE.pdf, p. 1 (disegno → funzione)"],
+    ["f = a + (b + c·(d + e))", "a+(b+c*(d+e))", "SIMULAZIONI MIE.pdf, p. 2"],
+    ["f = e + ((a + b·c)·d)", "e+((a+b*c)*d)", "SIMULAZIONI MIE.pdf, appello 02/2020 e p. 3"],
+    ["f = a·(b + c)·(e + f)", "a*(b+c)*(e+f)", "SIMULAZIONI MIE.pdf, appello 09/2019"],
+    ["f = a·b + c·d·e + f", "a*b+c*d*e+f", "SIMULAZIONI MIE.pdf, appello 07/2019"],
+    ["f = a·(b + c)·(d + e)", "a*(b+c)*(d+e)", "Esercitazioni.md, esercizio 1"],
+    ["f = a·b + c·d + e", "a*b+c*d+e", "Esercitazioni.md, esercizio 2"],
+    ["NAND: f = ¬(a·b)", "!(a*b)", "Circuiti Integrati Digitali.md"],
+    ["XOR: f = ¬(ā·b̄ + a·b)", "!(!a*!b+a*b)", "Circuiti Integrati Digitali.md (12 interruttori)"],
+    ["MUX: f = c̄·a + c·b", "!c*a+c*b", "Circuiti Integrati Digitali.md (12 interruttori)"]
+  ];
+  function initIC() {
+    I.init = true;
+    $("ic-preset").innerHTML = '<option value="">— scegli —</option>' + PRESETS.map((p, i) => '<option value="' + i + '">' + esc(p[0]) + "</option>").join("");
+    $("ic-preset").addEventListener("change", e => { if (e.target.value === "") return; const p = PRESETS[+e.target.value]; $("ic-expr").value = p[1]; icRun(p[2]); });
+    $("ic-go").addEventListener("click", () => icRun());
+    $("ic-expr").addEventListener("keydown", e => { if (e.key === "Enter") icRun(); });
+    $("ic-ctrl").addEventListener("click", onIcClick);
+    $("ic-table").addEventListener("click", e => { const tr = e.target.closest("tr[data-r]"); if (tr) { stopIcPlay(); I.row = +tr.dataset.r; renderIcState(); } });
+    icRun();
+  }
+  function icRun(src) {
+    stopIcPlay(); I.err = null; I.src = src || "";
+    try { I.res = ED.analyzeIC($("ic-expr").value); } catch (e) { I.err = e.message; I.res = null; }
+    I.row = 0;
+    $("ic-err").textContent = I.err ? "⚠ " + I.err : "";
+    $("ic-circuit-card").hidden = $("ic-table-card").hidden = !I.res;
+    $("ic-info").innerHTML = "";
+    if (!I.res) return;
+    const r = I.res, c = r.cost;
+    $("ic-info").innerHTML = '<p style="margin:10px 0 4px">f = <b>' + esc(r.text) + "</b></p>" +
+      "<p class=\"note\" style=\"margin:0\">" + (r.neg ? "Funzione <b>negata</b>: la rete realizza direttamente f (nessun inverter in uscita). La rete è costruita sull'espressione " + esc(r.coreText) + "." : "Funzione <b>diretta</b>: la rete realizza f′ = ¬f e un inverter in uscita restituisce f.") +
+      " Pull-down: AND in serie, OR in parallelo (interruttori U, tipo 1). Pull-up: duale (interruttori Z, tipo 0).</p>" +
+      '<p style="margin:8px 0 0"><span class="badge b-blue">' + r.lits.length + " Z + " + r.lits.length + " U = " + c.network + " interruttori</span>" +
+      (c.inputInv ? '<span class="badge b-orange">+' + c.inputInv + " per inverter sugli ingressi (" + r.invVars.map(v => v + "̄").join(", ") + ")</span>" : "") +
+      (c.outInv ? '<span class="badge b-orange">+' + c.outInv + " inverter in uscita</span>" : "") +
+      '<span class="badge b-ok">totale ' + c.total + " interruttori</span>" +
+      (r.exclusive ? '<span class="badge b-ok">mutua esclusione verificata su tutte le ' + r.rows.length + " combinazioni</span>" : '<span class="badge b-red">mutua esclusione NON rispettata</span>') +
+      (r.allOk ? '<span class="badge b-ok">f realizzata = f data</span>' : '<span class="badge b-red">f realizzata ≠ f data</span>') + "</p>" +
+      (I.src ? '<p class="note" style="margin:4px 0 0">Fonte dell\'esempio: ' + esc(I.src) + "</p>" : "");
+    $("ic-legend").innerHTML = '<span><i style="background:var(--red)"></i>percorso verso V<sub>DD</sub> (pull-up conduce)</span><span><i style="background:var(--blue)"></i>percorso verso massa (pull-down conduce)</span><span>Z = tipo 0 (ON con gate a 0), U = tipo 1 (ON con gate a 1)</span>';
+    renderIcCtrl(); renderIcState(); renderIcTable();
+  }
+  function renderIcCtrl() {
+    const r = I.res, row = r.rows[I.row];
+    $("ic-ctrl").innerHTML = r.vars.map(v => '<button class="tog' + (row.asg[v] ? " one" : "") + '" data-v="' + v + '" title="Cambia il valore di ' + v + '">' + v + " = " + row.asg[v] + "</button>").join("") +
+      '<button data-step="-1">◀</button><button data-step="1">▶</button><button id="ic-play" class="primary" data-play="1">' + (I.play ? "⏸ Pausa" : "▶ Scorri la tabella") + "</button>" +
+      '<span class="note">riga ' + (I.row + 1) + " di " + r.rows.length + "</span>";
+  }
+  function onIcClick(e) {
+    const b = e.target.closest("button"); if (!b || !I.res) return;
+    const r = I.res;
+    if (b.dataset.v) { stopIcPlay(); const i = r.vars.indexOf(b.dataset.v); I.row ^= 1 << (r.vars.length - 1 - i); }
+    else if (b.dataset.step) { stopIcPlay(); I.row = (I.row + +b.dataset.step + r.rows.length) % r.rows.length; }
+    else if (b.dataset.play) { if (I.play) stopIcPlay(); else { I.play = true; I.timer = setInterval(() => { I.row = (I.row + 1) % r.rows.length; renderIcState(); }, 1000); } }
+    renderIcState();
+  }
+  function stopIcPlay() { I.play = false; clearInterval(I.timer); I.timer = null; }
+
+  // ---- layout rete serie/parallelo ----
+  const SWW = 84, SWH = 46, PAD = 12;
+  function lay(net) {
+    if (net.t === "sw") return { w: SWW, h: SWH, pin: SWW / 2 };
+    const cs = net.xs.map(lay);
+    if (net.t === "ser") { const L = Math.max(...cs.map(c => c.pin)), R = Math.max(...cs.map(c => c.w - c.pin)); return { w: L + R, h: cs.reduce((s, c) => s + c.h, 0), pin: L, cs }; }
+    let x = 0; const offs = cs.map(c => { const o = x; x += c.w; return o; });
+    return { w: x, h: Math.max(...cs.map(c => c.h)) + 2 * PAD, pin: (offs[0] + cs[0].pin + offs[offs.length - 1] + cs[cs.length - 1].pin) / 2, cs, offs };
+  }
+  function condOf(net, on) { return net.t === "sw" ? on[net.type][net.k - 1] : net.t === "ser" ? net.xs.every(x => condOf(x, on)) : net.xs.some(x => condOf(x, on)); }
+  function ln(x1, y1, x2, y2, c, w) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="' + (w || 2) + '" stroke-linecap="round"/>'; }
+  function drawNet(net, L, x, y, on, active, col) {
+    const idle = "var(--line)", c = active ? col : idle;
+    if (net.t === "sw") {
+      const cx = x + L.pin, isOn = on[net.type][net.k - 1], zt = net.type === "Z";
+      let s = ln(cx, y, cx, y + 13, c) + ln(cx, y + 33, cx, y + SWH, c);
+      s += ln(cx, y + 13, isOn ? cx : cx + 10, y + 33, isOn ? (active ? col : "var(--text)") : "var(--muted)", 2.2);
+      s += '<circle cx="' + cx + '" cy="' + (y + 13) + '" r="2.6" fill="' + c + '"/><circle cx="' + cx + '" cy="' + (y + 33) + '" r="2.6" fill="' + c + '"/>';
+      if (zt) s += '<circle cx="' + (cx - 7) + '" cy="' + (y + 23) + '" r="3" fill="var(--panel)" stroke="var(--muted)"/>';
+      s += '<text x="' + (cx - 13) + '" y="' + (y + 27) + '" font-size="13" text-anchor="end" font-weight="600">' + esc(ED.litLabel(net.lit)) + "</text>";
+      s += '<text class="mut" x="' + (cx + 17) + '" y="' + (y + 27) + '" font-size="11.5" fill="' + (isOn ? "var(--green)" : "var(--muted)") + '">' + net.type + net.k + "</text>";
+      return s;
+    }
+    const cx = x + L.pin;
+    if (net.t === "ser") {
+      let s = "", yy = y;
+      net.xs.forEach((n, i) => { const cl = L.cs[i]; s += drawNet(n, cl, cx - cl.pin, yy, on, active, col); yy += cl.h; });
+      return s;
+    }
+    const y1 = y + PAD, y2 = y + L.h - PAD; let s = "";
+    const acts = net.xs.map(n => active && condOf(n, on));
+    s += ln(cx, y, cx, y1, c) + ln(cx, y2, cx, y + L.h, c);
+    const px = net.xs.map((n, i) => x + L.offs[i] + L.cs[i].pin);
+    s += ln(px[0], y1, px[px.length - 1], y1, idle, 2) + ln(px[0], y2, px[px.length - 1], y2, idle, 2);
+    net.xs.forEach((n, i) => {
+      const cl = L.cs[i];
+      s += ln(px[i], y1 + cl.h, px[i], y2, acts[i] ? col : idle);
+      if (acts[i]) s += ln(Math.min(cx, px[i]), y1, Math.max(cx, px[i]), y1, col) + ln(Math.min(cx, px[i]), y2, Math.max(cx, px[i]), y2, col);
+    });
+    net.xs.forEach((n, i) => { s += drawNet(n, L.cs[i], x + L.offs[i], y1, on, acts[i], col); });
+    return s;
+  }
+  function icSVG(r, row) {
+    const on = { U: row.U, Z: row.Z };
+    const Lp = lay(r.pun), Ld = lay(r.pdn), RED = "var(--red)", BLUE = "var(--blue)";
+    const xP = 40, vy = 30, outY = vy + Lp.h + 22, xD = xP + Lp.w + 90;
+    const pinP = xP + Lp.pin, pinD = xD + Ld.pin, gy = outY + Ld.h;
+    const xInv = xD + Ld.w + 40, xEnd = xInv + (r.neg ? 70 : 130), H = gy + 56;
+    const punA = row.pun, pdnA = row.pdn;
+    let s = '<svg width="' + (xEnd + 20) + '" height="' + H + '" viewBox="0 0 ' + (xEnd + 20) + " " + H + '">';
+    s += ln(pinP - 34, vy, pinP + 34, vy, "var(--text)", 3) + '<text x="' + (pinP - 40) + '" y="' + (vy + 4) + '" font-size="12" text-anchor="end" font-weight="600">V<tspan font-size="9" dy="3">DD</tspan></text>';
+    s += drawNet(r.pun, Lp, xP, vy, on, punA, RED);
+    s += ln(pinP, vy + Lp.h, pinP, outY, punA ? RED : "var(--line)");
+    s += drawNet(r.pdn, Ld, xD, outY, on, pdnA, BLUE);
+    const outCol = row.out === 1 ? RED : row.out === 0 ? BLUE : "var(--line)";
+    s += ln(pinP, outY, xInv, outY, outCol);
+    s += '<circle cx="' + pinP + '" cy="' + outY + '" r="3.4" fill="' + outCol + '"/><circle cx="' + pinD + '" cy="' + outY + '" r="3.4" fill="' + outCol + '"/>';
+    s += ln(pinD, gy, pinD, gy + 12, pdnA ? BLUE : "var(--line)") + ln(pinD - 16, gy + 12, pinD + 16, gy + 12, "var(--text)", 2.2) + ln(pinD - 10, gy + 18, pinD + 10, gy + 18, "var(--text)", 2.2) + ln(pinD - 4, gy + 24, pinD + 4, gy + 24, "var(--text)", 2.2);
+    const lab = (x, y, t, v, c) => '<text x="' + x + '" y="' + y + '" font-size="12.5" font-weight="600" text-anchor="middle">' + t + '</text><text x="' + x + '" y="' + (y + 15) + '" font-size="11.5" text-anchor="middle" fill="' + c + '">' + v + "</text>";
+    const vs = v => v === null ? "?" : v ? "V<tspan font-size='9' dy='3'>DD</tspan>" : "0 V";
+    const fv = row.f;
+    if (r.neg) {
+      s += ln(xInv, outY, xEnd, outY, outCol);
+      s += lab(xEnd - 20, outY - 22, "f", fv === null ? "?" : fv ? "1" : "0", fv ? RED : BLUE).replace("<text", "<text");
+    } else {
+      s += lab(pinD + 8, outY - 36, "f′", row.out === null ? "?" : row.out ? "1" : "0", outCol);
+      s += '<path d="M' + xInv + " " + (outY - 14) + " L" + xInv + " " + (outY + 14) + " L" + (xInv + 28) + " " + outY + ' Z" fill="var(--panel)" stroke="var(--text)" stroke-width="1.8"/><circle cx="' + (xInv + 32) + '" cy="' + outY + '" r="4" fill="var(--panel)" stroke="var(--text)" stroke-width="1.8"/>';
+      const fc = fv ? RED : BLUE; s += ln(xInv + 36, outY, xEnd, outY, fc);
+      s += lab(xEnd - 20, outY - 22, "f", fv === null ? "?" : fv ? "1" : "0", fc);
+    }
+    return s + "</svg>";
+  }
+  function renderIcState() {
+    if (!I.res) return;
+    $("ic-svg").innerHTML = icSVG(I.res, I.res.rows[I.row]);
+    renderIcCtrl();
+    document.querySelectorAll("#ic-table tr[data-r]").forEach(tr => tr.classList.toggle("sel", +tr.dataset.r === I.row));
+    const sel = document.querySelector("#ic-table tr.sel"); if (sel && I.play) sel.scrollIntoView({ block: "nearest" });
+  }
+  function renderIcTable() {
+    const r = I.res, n = r.lits.length;
+    let h = '<table class="tab"><tr>' + r.vars.map(v => "<th>" + v + "</th>").join("") + '<th class="vl">' + r.lits.map(() => "").join("") + "</th>";
+    h = '<table class="tab"><tr>' + r.vars.map(v => "<th>" + v + "</th>").join("") + r.lits.map((l, i) => "<th" + (i === 0 ? ' class="vl"' : "") + ">Z<sub>" + l.k + "</sub><br><small>" + esc(ED.litLabel(l)) + "</small></th>").join("") + r.lits.map((l, i) => "<th" + (i === 0 ? ' class="vl"' : "") + ">U<sub>" + l.k + "</sub><br><small>" + esc(ED.litLabel(l)) + "</small></th>").join("") +
+      '<th class="vl">' + (r.neg ? "f" : "f′") + "</th>" + (r.neg ? "" : "<th>f</th>") + "</tr>";
+    r.rows.forEach((row, i) => {
+      const t = v => v === null ? "?" : v ? "V<sub>DD</sub>" : "0";
+      h += '<tr class="clk" data-r="' + i + '">' + r.vars.map(v => "<td>" + row.asg[v] + "</td>").join("") +
+        row.Z.map((x, j) => '<td class="' + (x ? "on" : "off") + (j === 0 ? " vl" : "") + '">' + (x ? "ON" : "OFF") + "</td>").join("") +
+        row.U.map((x, j) => '<td class="' + (x ? "on" : "off") + (j === 0 ? " vl" : "") + '">' + (x ? "ON" : "OFF") + "</td>").join("") +
+        '<td class="vl">' + t(row.out) + "</td>" + (r.neg ? "" : "<td>" + t(row.f) + "</td>") + "</tr>";
+    });
+    $("ic-table").innerHTML = h + "</table>";
+    renderIcState();
+  }
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tester algebra relazionale</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+:root {
+  --bg: #f6f6f3; --panel: #ffffff; --fg: #1d1d1f; --muted: #6b6b70; --border: #dcdcd5;
+  --accent: #2f5fd0; --th: #f0f0eb; --res: #eef3ff; --resb: #b9cbf5;
+  --err: #b3261e; --errbg: #fdecea; --warn: #8a5300; --warnbg: #fff3dc; --ok: #1e7d3a; --okbg: #e5f4e9;
+  --mark: #ffd7d3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161618; --panel: #1f1f22; --fg: #e8e8ea; --muted: #9a9aa2; --border: #34343a;
+    --accent: #7ea2ff; --th: #28282d; --res: #1c2540; --resb: #34467a;
+    --err: #ff8a80; --errbg: #3a1d1b; --warn: #ffc56b; --warnbg: #352a17; --ok: #7bd88f; --okbg: #17301e;
+    --mark: #6b2a25;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161618; --panel: #1f1f22; --fg: #e8e8ea; --muted: #9a9aa2; --border: #34343a;
+  --accent: #7ea2ff; --th: #28282d; --res: #1c2540; --resb: #34467a;
+  --err: #ff8a80; --errbg: #3a1d1b; --warn: #ffc56b; --warnbg: #352a17; --ok: #7bd88f; --okbg: #17301e;
+  --mark: #6b2a25;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+header.top { padding: 14px 16px 4px; max-width: 1500px; margin: 0 auto; }
+header.top h1 { font-size: 20px; margin: 0; }
+header.top p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+main { max-width: 1500px; margin: 0 auto; padding: 8px 16px 40px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 0; }
+.panel h2 { font-size: 15px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.panel h2 .sp { flex: 1; }
+button, .btn { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid var(--border); background: var(--th);
+  color: var(--fg); border-radius: 6px; cursor: pointer; }
+button:hover, .btn:hover { border-color: var(--accent); }
+textarea { width: 100%; min-height: 260px; resize: vertical; font: 13px/1.45 ui-monospace, "JetBrains Mono", monospace;
+  background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+details > summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 8px; }
+.help { font-size: 13px; }
+.help code, .reading code { font-family: ui-monospace, monospace; font-size: 12px; background: var(--th); padding: 0 3px; border-radius: 3px; }
+.help ul { margin: 4px 0; padding-left: 18px; }
+#results { margin-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+.stmt { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 0; }
+.stmt.error { border-color: var(--err); }
+.stmt > h3 { margin: 0 0 6px; font-size: 15px; }
+.tex { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.understood { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.understood .tex { color: var(--fg); }
+.msg { border-radius: 6px; padding: 6px 10px; margin: 6px 0; font-size: 13px; }
+.msg.err { background: var(--errbg); color: var(--err); }
+.msg.warn { background: var(--warnbg); color: var(--warn); }
+.msg.ok { background: var(--okbg); color: var(--ok); }
+pre.src { white-space: pre-wrap; word-break: break-word; font: 12px/1.4 ui-monospace, monospace; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin: 6px 0 0; }
+pre.src mark { background: var(--mark); color: inherit; border-radius: 2px; }
+.steps { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.step { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.step.final { background: var(--res); border-color: var(--resb); }
+.step .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.step .lbl { font-weight: 600; font-size: 13px; white-space: nowrap; }
+.step .head .tex { flex: 1; min-width: 0; }
+.reading { font-size: 12.5px; color: var(--muted); margin: 2px 0 6px; }
+.side { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; padding: 0 4px; border-radius: 3px; background: var(--th); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; font-size: 13px; }
+th, td { border: 1px solid var(--border); padding: 3px 9px; text-align: left; white-space: nowrap; }
+th { background: var(--th); font-weight: 500; vertical-align: bottom; }
+th .pos { display: block; font: 11px ui-monospace, monospace; color: var(--accent); }
+th .src { display: block; font-size: 10.5px; color: var(--muted); }
+td { background: var(--panel); }
+.meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.empty { font-size: 13px; color: var(--muted); font-style: italic; margin: 4px 0; }
+.sidehdr { font-weight: 600; font-size: 13px; margin-top: 10px; }
+.datarel { margin: 8px 0; }
+.datarel .name { font-weight: 600; font-size: 13px; }
+.toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
+.hidden { display: none; }
+.fixes { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+button.fix { border-color: var(--accent); color: var(--accent); background: var(--panel); font-family: ui-monospace, monospace; font-size: 12px; }
+button.fix:hover { background: var(--accent); color: var(--panel); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Tester algebra relazionale</h1>
+  <p>Incolla le query in LaTeX (notazione posizionale <code>\$i</code>) e controlla tutte le tabelle intermedie. Si aggiorna mentre scrivi.</p>
+</header>
+<main>
+  <div class="grid">
+    <section class="panel">
+      <h2>Dati <span class="sp"></span>
+        <span class="toolbar">
+          <button id="exData">Esempio Furfaro</button>
+          <label class="btn">Apri…<input type="file" id="openData" accept=".txt,text/plain" class="hidden"></label>
+          <button id="saveData">Salva</button>
+        </span>
+      </h2>
+      <textarea id="data" spellcheck="false"></textarea>
+      <div id="dataMsgs"></div>
+      <details id="dataPrevBox"><summary>Tabelle caricate</summary><div id="dataPrev"></div></details>
+    </section>
+    <section class="panel">
+      <h2>Query <span class="sp"></span>
+        <span class="toolbar">
+          <button id="exQuery">Esempio</button>
+          <label class="btn">Apri…<input type="file" id="openQuery" accept=".txt,.md,.tex,text/plain" class="hidden"></label>
+          <button id="saveQuery">Salva</button>
+        </span>
+      </h2>
+      <textarea id="query" spellcheck="false"></textarea>
+      <details class="help"><summary>Sintassi</summary>
+        <ul>
+          <li>Puoi incollare direttamente un pezzo di nota Obsidian: se ci sono blocchi <code>$$…$$</code> leggo solo quelli e ignoro il resto del testo.</li>
+          <li>Gli spazi non contano, nemmeno dentro le costanti: <code>'M 2'</code> vale <code>'M2'</code>.</li>
+          <li><code>\sigma_{cond}(R)</code>, <code>\Pi_{\$1, \$3}(R)</code>, <code>R \underset{cond}{\bowtie} S</code> (oppure <code>\bowtie_{cond}</code>), <code>\times</code>, <code>\cup</code>, <code>-</code>, <code>\cap</code>.</li>
+          <li>Condizioni: <code>= \neq &lt; &gt; \leq \geq</code>, <code>\wedge \vee \neg</code>. Costanti: <code>'CS'</code>, <code>10</code>, <code>\alpha</code>.</li>
+          <li>Colonne anche con <code>\mathdollar 1</code> o <code>\text{\$1}</code>, oppure per nome: <code>\sigma_{\text{città = 'CS'}}</code>, <code>\Pi_{\text{nome}}</code>, <code>\underset{\text{fornitore = piva}}{\bowtie}</code>. Se il nome è ambiguo (es. <code>nome</code> dopo una join) usa <code>\$n</code> o <code>Fornitore.nome</code>. Un nome che non è un attributo viene trattato come costante, con un avviso.</li>
+          <li>Anche <code>\jn{cond}</code> (macro di Claudia) e <code>\underbrace{…}_{…}</code>, di cui conto solo il contenuto.</li>
+          <li><b>Condizione di join</b>: il <code>\$i</code> a sinistra dell'operatore indica la colonna i dell'operando sinistro, quello a destra la colonna i dell'operando destro. Dopo la join le colonne si rinumerano in sequenza.</li>
+          <li>Parentesi: <code>( )</code>, <code>[ ]</code>, <code>\{ \}</code>, con o senza <code>\left</code>/<code>\right</code>. σ e Π si applicano solo all'operando che segue subito.</li>
+          <li>Viste: <code>\text{Nome} = …</code>, separate da <code>\\</code> (anche dentro <code>\displaylines{…}</code>), da blocchi <code>$$</code> diversi o da un a capo. Ogni vista si può riusare nelle query successive.</li>
+          <li><code>A \quad \equiv \quad B</code> calcola entrambe e controlla se danno lo stesso risultato su questa istanza.</li>
+          <li>Semantica a insiemi: i duplicati vengono eliminati.</li>
+        </ul>
+        <p><b>Formato dati</b>: una riga <code>Nome(attr1, attr2, …)</code> seguita dalle righe <code>v1, v2, …</code>. Righe vuote e righe che iniziano con <code>#</code> o <code>%</code> vengono ignorate. <code>\alpha</code> diventa α. Le virgolette <code>"…"</code> servono per valori che contengono virgole.</p>
+      </details>
+    </section>
+  </div>
+  <div id="results"></div>
+</main>
+
+<script id="core">
+// ======================= CORE (parser + valutatore) =======================
+const GREEK = { alpha:'α', beta:'β', gamma:'γ', delta:'δ', epsilon:'ε', varepsilon:'ε', zeta:'ζ', eta:'η', theta:'θ',
+  iota:'ι', kappa:'κ', lambda:'λ', mu:'μ', nu:'ν', xi:'ξ', rho:'ρ', tau:'τ', upsilon:'υ', phi:'φ', varphi:'φ',
+  chi:'χ', psi:'ψ', omega:'ω', Gamma:'Γ', Delta:'Δ', Theta:'Θ', Lambda:'Λ', Xi:'Ξ', Sigma:'Σ', Phi:'Φ', Psi:'Ψ', Omega:'Ω' };
+const GREEK_TEX = Object.fromEntries(Object.entries(GREEK).map(([k, v]) => [v, '\\' + k]));
+
+class RAError extends Error {
+  // fixes: correzioni proposte [{ label, pos, end, text }], posizioni nel blocco
+  constructor(msg, pos, end, fixes = []) { super(msg); this.pos = pos; this.end = end ?? (pos != null ? pos + 1 : null); this.fixes = fixes; }
+}
+
+// \text{x} -> x, \alpha -> α, toglie $ e graffe
+function latexToPlain(s) {
+  return String(s)
+    .replace(/\\_/g, '_')
+    .replace(/\\(?:text|textrm|mathrm|mathit|textit|textbf|mathbf|mathsf|texttt|underline|operatorname)\s*\{([^{}]*)\}/g, '$1')
+    .replace(/\\([A-Za-z]+)/g, (m, c) => GREEK[c] ?? m)
+    .replace(/\\[ ,;:!]/g, ' ')
+    .replace(/[${}]/g, '')
+    .trim();
+}
+const cmpKey = v => String(v).replace(/\s+/g, '');
+function toNum(v) { const s = cmpKey(v); return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null; }
+function valKey(v) { const n = toNum(v); return n !== null ? 'n' + n : 's' + cmpKey(v); }
+const rowKey = row => row.map(valKey).join('\u0001');
+
+function matchBrace(s, open) {
+  let d = 0;
+  for (let j = open; j < s.length; j++) {
+    if (s[j] === '\\') { j++; continue; }
+    if (s[j] === '{') d++;
+    else if (s[j] === '}') { d--; if (d === 0) return j; }
+  }
+  return -1;
+}
+
+// ---------- dati ----------
+function splitRow(line) {
+  if (line.startsWith('|')) return line.replace(/^\||\|$/g, '').split('|').map(s => s.trim());
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out.map(s => s.trim());
+}
+
+function parseData(text) {
+  const rels = new Map(), errors = [], warnings = [];
+  let cur = null;
+  const finish = () => {
+    if (!cur) return;
+    const seen = new Set(), rows = [];
+    for (const r of cur.rows) { const k = rowKey(r); if (seen.has(k)) { warnings.push(`${cur.name}: riga duplicata (${r.join(', ')}) rimossa, le relazioni sono insiemi`); continue; } seen.add(k); rows.push(r); }
+    cur.rows = rows;
+  };
+  text.split('\n').forEach((raw, idx) => {
+    const line = raw.trim(), ln = idx + 1;
+    if (!line || line.startsWith('#') || line.startsWith('%') || line.startsWith('//')) return;
+    if (/^\|[\s:|-]+\|?$/.test(line)) return;
+    const h = line.match(/^([\p{L}_][\p{L}\p{N}_\-]*)\s*\(([^()]*)\)\s*:?$/u);
+    if (h) {
+      finish();
+      const name = h[1];
+      const cols = h[2].split(',').map(a => latexToPlain(a).replace(/[*_`]/g, '').trim());
+      if (cols.some(c => !c)) { errors.push(`riga ${ln}: attributo vuoto nello schema di ${name}`); }
+      if (rels.has(name)) { errors.push(`riga ${ln}: la relazione ${name} è definita due volte`); }
+      cur = { name, cols: cols.map(c => ({ name: c, src: name })), rows: [] };
+      rels.set(name, cur);
+      return;
+    }
+    if (!cur) { errors.push(`riga ${ln}: «${line}» è prima di qualsiasi intestazione Nome(attr, …)`); return; }
+    const vals = splitRow(line).map(latexToPlain);
+    if (vals.length !== cur.cols.length) { errors.push(`riga ${ln}: ${cur.name} ha ${cur.cols.length} attributi ma la riga ha ${vals.length} valori («${line}»)`); return; }
+    cur.rows.push(vals);
+  });
+  finish();
+  return { rels, errors, warnings };
+}
+
+// ---------- estrazione blocchi e tokenizer ----------
+// restituisce [{ text, offset }]; le lunghezze restano invariate così le correzioni si applicano al testo originale
+function extractBlocks(text) {
+  text = text.split('\n').map(l => l.replace(/^\s*(>\s*)+/, m => ' '.repeat(m.length))).join('\n');
+  if (/(?<!\\)\$\$/.test(text)) {
+    const blocks = [], re = /(?<!\\)\$\$([\s\S]*?)(?<!\\)\$\$/g; let m;
+    while ((m = re.exec(text))) blocks.push({ text: m[1], offset: m.index + 2 });
+    return blocks;
+  }
+  // senza $$: le righe senza comandi LaTeX né "=" sono testo (es. la consegna) e le salto
+  return [{ text: text.split('\n').map(l => /\\|=/.test(l) ? l : ' '.repeat(l.length)).join('\n').replace(/(?<!\\)\$/g, ' '), offset: 0 }];
+}
+
+function closestNames(name, names, max = 2) {
+  const d = [...new Set(names)].map(n => [n, n.toLowerCase() === name.toLowerCase() ? 0 : lev(n.toLowerCase(), name.toLowerCase())]).filter(([, x]) => x <= max);
+  const best = Math.min(...d.map(([, x]) => x));
+  return d.filter(([, x]) => x === best).map(([n]) => n);
+}
+
+function preprocess(s) {
+  const blank = m => m.replace(/[^\n]/g, ' ');
+  s = s.replace(/(?<!\\)%.*$/gm, blank);
+  let i;
+  while ((i = s.search(/\\displaylines\s*\{/)) >= 0) {
+    const open = s.indexOf('{', i), close = matchBrace(s, open);
+    if (close < 0) { s = s.slice(0, i) + blank(s.slice(i, open + 1)) + s.slice(open + 1); continue; }
+    s = s.slice(0, i) + blank(s.slice(i, open + 1)) + s.slice(open + 1, close) + ' ' + s.slice(close + 1);
+  }
+  // \underbrace{X}_{nota} -> X
+  while ((i = s.search(/\\(underbrace|overbrace)\s*\{/)) >= 0) {
+    const open = s.indexOf('{', i), close = matchBrace(s, open);
+    if (close < 0) { s = s.slice(0, i) + blank(s.slice(i, open + 1)) + s.slice(open + 1); continue; }
+    let k = close + 1; while (k < s.length && /\s/.test(s[k])) k++;
+    let endSub = close + 1;
+    if (s[k] === '_' || s[k] === '^') {
+      let q = k + 1; while (q < s.length && /\s/.test(s[q])) q++;
+      endSub = s[q] === '{' ? (matchBrace(s, q) + 1 || s.length) : q + 1;
+    }
+    s = s.slice(0, i) + blank(s.slice(i, open + 1)) + s.slice(open + 1, close) + blank(s.slice(close, endSub)) + s.slice(endSub);
+  }
+  // \text{città = 'CS'}, \text{\$9}, \text{'}: se dentro c'è più di un nome tolgo \text{ } e leggo il contenuto
+  const reText = /\\(?:text|textrm|mathrm|mbox)\s*\{/g; let m;
+  while ((m = reText.exec(s))) {
+    const open = m.index + m[0].length - 1, close = matchBrace(s, open);
+    if (close < 0) break;
+    if (/[=<>'’"\\,]/.test(s.slice(open + 1, close).replace(/\\_/g, ''))) {
+      s = s.slice(0, m.index) + blank(m[0]) + s.slice(open + 1, close) + ' ' + s.slice(close + 1);
+      reText.lastIndex = m.index;
+    }
+  }
+  return s.replace(/\\begin\s*\{[^}]*\}(\s*\{[^}]*\})?|\\end\s*\{[^}]*\}/g, blank);
+}
+
+const CMDS = { sigma:'SIGMA', Pi:'PI', pi:'PI', bowtie:'JOIN', Join:'JOIN', underset:'UNDERSET', jn:'JN',
+  cup:'CUP', cap:'CAP', setminus:'MINUS', smallsetminus:'MINUS', times:'TIMES',
+  wedge:'AND', land:'AND', vee:'OR', lor:'OR', neg:'NOT', lnot:'NOT', equiv:'EQUIV' };
+const CMP_CMDS = { neq:'≠', ne:'≠', leq:'≤', le:'≤', leqslant:'≤', geq:'≥', ge:'≥', geqslant:'≥', lt:'<', gt:'>' };
+const TEXT_CMDS = new Set(['text','textrm','mathrm','mathit','textit','textbf','mathbf','mathsf','textsf','texttt','mathtt','operatorname','mbox']);
+const DELIM_SKIP = new Set(['left','right','bigl','bigr','Bigl','Bigr','biggl','biggr','Biggl','Biggr','big','Big','bigg','Bigg','middle']);
+const SKIP_CMDS = new Set(['quad','qquad','displaystyle','textstyle','limits','nolimits','enspace','thinspace','medspace','thickspace','negthinspace','mathop','nonumber','notag']);
+const SKIP_ARG_CMDS = new Set(['hspace','vspace','label','tag']);
+const DELIM_CMDS = { lbrace:['LP','{'], rbrace:['RP','{'], lbrack:['LP','['], rbrack:['RP','['] };
+const UNI_OPS = { '∪':'CUP', '∩':'CAP', '×':'TIMES', '⋈':'JOIN', 'σ':'SIGMA', 'π':'PI', 'Π':'PI', '∧':'AND', '∨':'OR', '¬':'NOT', '≡':'EQUIV', '−':'MINUS', '∖':'MINUS' };
+const UNKNOWN_HINT = { div: 'la divisione non è supportata', rho: 'la ridenominazione non è supportata',
+  ltimes: 'la semi-join non è supportata', rtimes: 'la semi-join non è supportata' };
+const COMMENT_CMDS = new Set(['leftarrow', 'longleftarrow', 'Leftarrow', 'Longleftarrow', 'rightarrow', 'longrightarrow', 'implies', 'Rightarrow', 'Longrightarrow', 'to', 'gets']);
+
+function tokenize(s) {
+  const T = []; let i = 0; const n = s.length;
+  const push = (t, v, p, e, extra) => T.push({ t, v, pos: p, end: e, raw: s.slice(p, e), ...extra });
+  const QUOTES = "'‘’\"`", CLOSE = "'’\"";
+  while (i < n) {
+    const c = s[i];
+    if (c === '\n') { push('NL', null, i, i + 1); i++; continue; }
+    if (/\s/.test(c) || c === '&' || c === '~' || c === '$') { i++; continue; }
+    if (c === '\\') {
+      const d = s[i + 1];
+      if (d === '\\') { push('SEP', null, i, i + 2); i += 2; continue; }
+      if (d === '$') {
+        let j = i + 2; while (j < n && /[ \t]/.test(s[j])) j++;
+        let k = j; while (k < n && /\d/.test(s[k])) k++;
+        if (k === j) throw new RAError('dopo \\$ mi aspettavo il numero della colonna (es. \\$1)', i, i + 2);
+        push('ATTR', parseInt(s.slice(j, k), 10), i, k); i = k; continue;
+      }
+      if (d === '{') { push('LP', '{', i, i + 2); i += 2; continue; }
+      if (d === '}') { push('RP', '{', i, i + 2); i += 2; continue; }
+      if (d !== undefined && /[ ,;:!>\n\t]/.test(d)) { i += 2; continue; }
+      if (d !== undefined && /[A-Za-z]/.test(d)) {
+        let j = i + 1; while (j < n && /[A-Za-z]/.test(s[j])) j++;
+        const name = s.slice(i + 1, j);
+        if (name === 'mathdollar' || name === 'textdollar') {
+          let a = j; while (a < n && /[ \t]/.test(s[a])) a++;
+          let k = a; while (k < n && /\d/.test(s[k])) k++;
+          if (k === a) throw new RAError(`dopo \\${name} mi aspettavo il numero della colonna`, i, j);
+          push('ATTR', parseInt(s.slice(a, k), 10), i, k); i = k; continue;
+        }
+        if (CMDS[name]) { push(CMDS[name], name, i, j); i = j; continue; }
+        if (CMP_CMDS[name]) { push('CMP', CMP_CMDS[name], i, j); i = j; continue; }
+        if (TEXT_CMDS.has(name)) {
+          let k = j; while (k < n && /\s/.test(s[k])) k++;
+          if (s[k] !== '{') throw new RAError(`dopo \\${name} mi aspettavo {…}`, i, j);
+          const close = matchBrace(s, k);
+          if (close < 0) throw new RAError(`graffa di \\${name}{ mai chiusa`, i, k + 1);
+          const content = latexToPlain(s.slice(k + 1, close)).trim();
+          if (content && QUOTES.includes(content[0])) push('STR', content.slice(1).replace(/['’"]$/, '').replace(/\s+/g, ''), i, close + 1);
+          else if (content) push('IDENT', content, i, close + 1);
+          i = close + 1; continue;
+        }
+        if (DELIM_SKIP.has(name)) { i = j; while (i < n && /[ \t]/.test(s[i])) i++; if (s[i] === '.') i++; continue; }
+        if (SKIP_CMDS.has(name)) { i = j; continue; }
+        if (SKIP_ARG_CMDS.has(name)) { i = j; while (i < n && /\s/.test(s[i])) i++; if (s[i] === '{') { const cl = matchBrace(s, i); i = cl < 0 ? n : cl + 1; } continue; }
+        if (DELIM_CMDS[name]) { push(DELIM_CMDS[name][0], DELIM_CMDS[name][1], i, j); i = j; continue; }
+        if (GREEK[name] && name !== 'rho') { push('CONST', GREEK[name], i, j, { disp: '\\' + name }); i = j; continue; }
+        // "\leftarrow commento", "\implies \text{...}": il resto della riga è un commento
+        if (COMMENT_CMDS.has(name)) { i = j; while (i < n && s[i] !== '\n' && !(s[i] === '\\' && s[i + 1] === '\\')) i++; continue; }
+        if (UNKNOWN_HINT[name]) throw new RAError(`\\${name}: ${UNKNOWN_HINT[name]}`, i, j);
+        const known = [...Object.keys(CMDS), ...Object.keys(CMP_CMDS), ...TEXT_CMDS, ...DELIM_SKIP, ...SKIP_CMDS, ...Object.keys(GREEK)];
+        const sug = name.length >= 3 ? closestNames(name, known, name.length <= 4 ? 1 : 2).slice(0, 3) : [];
+        throw new RAError(`comando \\${name} non riconosciuto` + (sug.length ? `. Forse intendevi ${sug.map(x => '\\' + x).join(' o ')}?` : ''), i, j,
+          sug.map(x => ({ label: `\\${name} → \\${x}`, pos: i + 1, end: j, text: x })));
+      }
+      throw new RAError(`sequenza «\\${d ?? ''}» non riconosciuta`, i, i + 2);
+    }
+    if (QUOTES.includes(c)) {
+      // una costante non può contenere } ) ] = < > , \$ né operatori: lì l'apice di chiusura manca
+      let j = i + 1, open = true;
+      while (j < n) {
+        const ch = s[j];
+        if (CLOSE.includes(ch)) { open = false; break; }
+        if (ch === '\n' || '})]=<>,'.includes(ch) || (ch === '\\' && !/[A-Za-z ]/.test(s[j + 1] ?? ''))) break;
+        if (ch === '\\' && /[A-Za-z]/.test(s[j + 1])) {
+          let k = j + 1; while (k < n && /[A-Za-z]/.test(s[k])) k++;
+          const cmd = s.slice(j + 1, k);
+          if (CMDS[cmd] || CMP_CMDS[cmd] || DELIM_SKIP.has(cmd)) break;
+          if (TEXT_CMDS.has(cmd) && s[k] === '{') { const cl = matchBrace(s, k); if (cl > 0) k = cl + 1; }
+          j = k; continue;
+        }
+        j++;
+      }
+      if (open) {
+        const word = s.slice(i + 1, j).replace(/\s+$/, '');
+        const k = i + 1 + word.length, q = CLOSE.includes(c) ? c : "'";
+        throw new RAError('apice non chiuso: manca l\'apice di chiusura della costante', i, i + 1,
+          word ? [{ label: `${c}${word} → ${c}${word}${q}`, pos: k, end: k, text: q }] : []);
+      }
+      push('STR', latexToPlain(s.slice(i + 1, j)).replace(/\s+/g, ''), i, j + 1); i = j + 1; continue;
+    }
+    if (/\d/.test(c)) { const m = s.slice(i).match(/^\d+(\.\d+)?/)[0]; push('NUM', m, i, i + m.length); i += m.length; continue; }
+    if (UNI_OPS[c]) { push(UNI_OPS[c], c, i, i + 1); i++; continue; }
+    if ('≠≤≥'.includes(c)) { push('CMP', c, i, i + 1); i++; continue; }
+    if (/\p{L}/u.test(c)) { const m = s.slice(i).match(/^[\p{L}\p{N}]+(?:\.[\p{L}\p{N}]+)*/u)[0]; push('IDENT', m, i, i + m.length); i += m.length; continue; }
+    const two = s.slice(i, i + 2);
+    if (two === '<=') { push('CMP', '≤', i, i + 2); i += 2; continue; }
+    if (two === '>=') { push('CMP', '≥', i, i + 2); i += 2; continue; }
+    if (two === '<>' || two === '!=') { push('CMP', '≠', i, i + 2); i += 2; continue; }
+    const single = { '(': ['LP', '('], ')': ['RP', '('], '[': ['LP', '['], ']': ['RP', '['], '{': ['LB'], '}': ['RB'],
+      '_': ['US'], ',': ['COMMA'], '=': ['CMP', '='], '<': ['CMP', '<'], '>': ['CMP', '>'], '-': ['MINUS'] }[c];
+    if (single) { push(single[0], single[1] ?? c, i, i + 1); i++; continue; }
+    throw new RAError(`carattere «${c}» non riconosciuto`, i, i + 1);
+  }
+  // \text{merci}\alpha -> un solo nome «merciα»; \text{Sbagliate}_1 o _{12} -> «Sbagliate_1»
+  const out = [];
+  for (let k = 0; k < T.length; k++) {
+    const tk = T[k], prev = out[out.length - 1];
+    const sub = tk.t === 'US' && prev?.t === 'IDENT' && (['NUM', 'IDENT'].includes(T[k + 1]?.t) ? 1
+      : T[k + 1]?.t === 'LB' && ['NUM', 'IDENT'].includes(T[k + 2]?.t) && T[k + 3]?.t === 'RB' ? 2 : 0);
+    if (sub) {
+      const last = T[k + (sub === 1 ? 1 : 3)];
+      prev.v += '_' + T[k + sub].v; prev.end = last.end; prev.raw = s.slice(prev.pos, last.end);
+      k += sub === 1 ? 1 : 3;
+    } else if (prev && prev.t === 'IDENT' && (tk.t === 'IDENT' || tk.t === 'CONST') && prev.end === tk.pos) {
+      prev.v += tk.v; prev.end = tk.end; prev.raw = s.slice(prev.pos, tk.end);
+    } else out.push(tk);
+  }
+  return out;
+}
+
+// separa le istruzioni: \\ sempre; a capo solo se lì inizia chiaramente un'altra istruzione
+function splitStatements(tokens) {
+  const chunks = [[]];
+  for (const tk of tokens) tk.t === 'SEP' ? chunks.push([]) : chunks[chunks.length - 1].push(tk);
+  const out = [];
+  for (const ch of chunks) {
+    let cur = [], depth = 0;
+    for (let k = 0; k < ch.length; k++) {
+      const tk = ch[k];
+      if (tk.t === 'NL') {
+        if (depth === 0 && cur.length) {
+          const rest = ch.slice(k + 1).filter(x => x.t !== 'NL');
+          const nx = rest[0], prev = cur[cur.length - 1];
+          const isAssign = nx && nx.t === 'IDENT' && rest[1] && rest[1].t === 'CMP' && rest[1].v === '=';
+          const juxt = nx && ['IDENT', 'RP'].includes(prev.t) && ['IDENT', 'SIGMA', 'PI', 'LP'].includes(nx.t);
+          if (isAssign || juxt) { out.push(cur); cur = []; }
+        }
+        continue;
+      }
+      if (tk.t === 'LP' || tk.t === 'LB') depth++;
+      if (tk.t === 'RP' || tk.t === 'RB') depth--;
+      cur.push(tk);
+    }
+    if (cur.length) out.push(cur);
+  }
+  return out;
+}
+
+// ---------- parser ----------
+const BR_NAME = { '(': '(', '[': '[', '{': '\\{' };
+const BR_CLOSE = { '(': ')', '[': ']', '{': '\\}' };
+
+function parseStatement(toks, warnings) {
+  let p = 0;
+  const last = toks[toks.length - 1];
+  const EOF = { t: 'EOF', pos: last.end, end: last.end + 1, raw: '' };
+  const peek = (o = 0) => toks[p + o] || EOF;
+  const at = (t, v) => peek().t === t && (v === undefined || peek().v === v);
+  const next = () => toks[p++] || EOF;
+  const describe = tk => tk.t === 'EOF' ? 'la fine della query' : `«${tk.raw}»`;
+  const fail = (msg, tk = peek()) => { throw new RAError(`${msg}, ma ho trovato ${describe(tk)}`, tk.pos, tk.end); };
+  const expect = (t, what) => { if (!at(t)) fail(`mi aspettavo ${what}`); return next(); };
+
+  function parseExpr() { return parseLevel1(); }
+  function parseLevel1() {
+    let l = parseLevel2();
+    while (at('CUP') || at('MINUS')) { const op = next(); const r = parseLevel2(); l = { k: 'bin', op: op.t === 'CUP' ? '∪' : '−', l, r, pos: op.pos, end: op.end }; }
+    return l;
+  }
+  function parseLevel2() {
+    let l = parseLevel3();
+    while (at('CAP')) { const op = next(); const r = parseLevel3(); l = { k: 'bin', op: '∩', l, r, pos: op.pos, end: op.end }; }
+    return l;
+  }
+  function parseJoinOp() {
+    const st = peek();
+    if (at('TIMES')) { next(); return { k: 'times', pos: st.pos, end: st.end }; }
+    if (at('UNDERSET')) {
+      next(); expect('LB', '{ dopo \\underset');
+      const cond = parseCond(); expect('RB', '} per chiudere la condizione di \\underset');
+      const br = at('LB'); if (br) next();
+      if (!at('JOIN')) fail('in \\underset{…}{…} mi aspettavo \\bowtie come secondo argomento');
+      const jt = next(); if (br) expect('RB', '} dopo \\bowtie');
+      return { k: 'join', cond, pos: st.pos, end: jt.end };
+    }
+    if (at('JN')) {
+      next(); expect('LB', '{ dopo \\jn');
+      const cond = parseCond(); const e = expect('RB', '} per chiudere la condizione di \\jn');
+      return { k: 'join', cond, pos: st.pos, end: e.end };
+    }
+    if (at('LB') && peek(1).t === 'JOIN' && peek(2).t === 'RB') { p += 3; return afterJoin(st); }
+    if (at('JOIN')) { next(); return afterJoin(st); }
+    return null;
+  }
+  function afterJoin(st) {
+    if (at('US')) {
+      next(); expect('LB', '{ dopo \\bowtie_');
+      const cond = parseCond(); const e = expect('RB', '} per chiudere la condizione della join');
+      return { k: 'join', cond, pos: st.pos, end: e.end };
+    }
+    return { k: 'join', cond: null, pos: st.pos, end: toks[p - 1].end };
+  }
+  function parseLevel3() {
+    let l = parseUnary();
+    for (;;) {
+      const op = parseJoinOp(); if (!op) break;
+      const r = parseUnary();
+      l = { ...op, l, r };
+    }
+    return l;
+  }
+  function parseUnary() {
+    if (at('SIGMA')) {
+      const st = next(); expect('US', '_ dopo \\sigma'); expect('LB', '{ dopo \\sigma_');
+      const cond = parseCond(); expect('RB', '} per chiudere la condizione di \\sigma');
+      return { k: 'sel', cond, e: parseOperand('\\sigma'), pos: st.pos, end: st.end };
+    }
+    if (at('PI')) {
+      const st = next(); expect('US', '_ dopo \\Pi'); expect('LB', '{ dopo \\Pi_');
+      const attrs = [];
+      do {
+        if (!at('ATTR') && !at('IDENT')) fail('nella proiezione mi aspettavo una colonna (\\$n o un nome di attributo)');
+        attrs.push(next()); if (at('COMMA')) next();
+      } while (!at('RB') && !at('EOF'));
+      expect('RB', '} per chiudere la lista di \\Pi');
+      return { k: 'proj', attrs: attrs.map(a => a.t === 'ATTR' ? { n: a.v, pos: a.pos, end: a.end } : { name: a.v, pos: a.pos, end: a.end, raw: a.raw }),
+        e: parseOperand('\\Pi'), pos: st.pos, end: st.end };
+    }
+    return parsePrimary();
+  }
+  function parseOperand(op) {
+    if (at('EOF') || ['CUP', 'MINUS', 'CAP', 'TIMES', 'JOIN', 'JN', 'UNDERSET', 'RP', 'RB', 'EQUIV'].includes(peek().t))
+      fail(`${op} va applicato a qualcosa: mi aspettavo una relazione o una parentesi`);
+    return parseUnary();
+  }
+  function parsePrimary() {
+    const tk = peek();
+    if (tk.t === 'IDENT') {
+      next(); const idx = tk.raw.lastIndexOf(tk.v);
+      return { k: 'rel', name: tk.v, pos: tk.pos, end: tk.end, namePos: idx >= 0 ? tk.pos + idx : null };
+    }
+    if (tk.t === 'LP') {
+      next(); const e = parseExpr();
+      if (!at('RP')) fail(`mi aspettavo ${BR_CLOSE[tk.v]} per chiudere la parentesi ${BR_NAME[tk.v]} aperta qui: ${describe(tk)}`);
+      const cl = next();
+      if (cl.v !== tk.v) throw new RAError(`parentesi ${BR_NAME[tk.v]} chiusa con ${BR_CLOSE[cl.v]}`, cl.pos, cl.end, [
+        { label: `chiudi con ${BR_CLOSE[tk.v]}`, pos: cl.pos, end: cl.end, text: BR_CLOSE[tk.v] },
+        { label: `apri con ${BR_NAME[cl.v]}`, pos: tk.pos, end: tk.end, text: BR_NAME[cl.v] },
+      ]);
+      return e;
+    }
+    if (tk.t === 'LB') { next(); const e = parseExpr(); expect('RB', '} per chiudere la graffa'); return e; }
+    if (tk.t === 'CONST' || tk.t === 'STR' || tk.t === 'NUM') fail('qui mi aspettavo una relazione, non una costante');
+    fail('mi aspettavo una relazione, \\sigma, \\Pi o una parentesi');
+  }
+  // condizioni
+  function parseCond() {
+    let a = parseAnd();
+    while (at('OR')) { next(); a = { k: 'or', a, b: parseAnd() }; }
+    return a;
+  }
+  function parseAnd() {
+    let a = parseNot();
+    while (at('AND')) { next(); a = { k: 'and', a, b: parseNot() }; }
+    return a;
+  }
+  function parseNot() {
+    if (at('NOT')) { next(); return { k: 'not', a: parseNot() }; }
+    if (at('LP')) {
+      const op = next(); const c = parseCond();
+      if (!at('RP')) fail(`mi aspettavo ${BR_CLOSE[op.v]} nella condizione`);
+      next(); return c;
+    }
+    const l = parseTerm();
+    if (!at('CMP')) fail('mi aspettavo un confronto (=, \\neq, <, >, \\leq, \\geq)');
+    const op = next().v;
+    return { k: 'cmp', op, l, r: parseTerm() };
+  }
+  function parseTerm() {
+    const tk = peek();
+    if (tk.t === 'ATTR') { next(); return { k: 'attr', n: tk.v, pos: tk.pos, end: tk.end }; }
+    if (tk.t === 'STR') { next(); return { k: 'const', v: tk.v, quoted: true }; }
+    if (tk.t === 'NUM') { next(); return { k: 'const', v: tk.v, num: true }; }
+    if (tk.t === 'MINUS' && peek(1).t === 'NUM') { next(); return { k: 'const', v: '-' + next().v, num: true }; }
+    if (tk.t === 'CONST') { next(); return { k: 'const', v: tk.v, disp: tk.disp }; }
+    // nome: attributo se esiste nello schema, altrimenti costante senza apici (si decide in valutazione)
+    if (tk.t === 'IDENT') { next(); return { k: 'name', name: tk.v, pos: tk.pos, end: tk.end }; }
+    fail('nella condizione mi aspettavo \\$n, una costante tra apici o un numero');
+  }
+
+  let name = null;
+  if (at('IDENT') && peek(1).t === 'CMP' && peek(1).v === '=') { name = next().v; next(); }
+  const exprs = [parseExpr()];
+  while (at('EQUIV')) { next(); exprs.push(parseExpr()); }
+  if (!at('EOF')) fail('la query sembra finita qui (operatore o parentesi mancante?)');
+  return { name, exprs };
+}
+
+// ---------- valutatore ----------
+const MAX_ROWS = 2_000_000;
+
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+function compare(a, b, op) {
+  const x = toNum(a), y = toNum(b);
+  let d;
+  if (x !== null && y !== null) d = x - y;
+  else { const sa = cmpKey(a), sb = cmpKey(b); d = sa < sb ? -1 : sa > sb ? 1 : 0; }
+  switch (op) { case '=': return d === 0; case '≠': return d !== 0; case '<': return d < 0; case '>': return d > 0; case '≤': return d <= 0; case '≥': return d >= 0; }
+}
+
+function colList(cols) { return cols.map((c, i) => `$${i + 1} ${c.name}`).join(', '); }
+
+// indici delle colonne che corrispondono a un nome: esatto, poi senza maiuscole/punteggiatura (P.IVA = piva), poi Relazione.attributo
+const normName = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+function findCols(name, cols) {
+  const idx = f => cols.map((c, i) => f(c) ? i : -1).filter(i => i >= 0);
+  let m = idx(c => c.name === name);
+  if (!m.length) m = idx(c => normName(c.name) === normName(name));
+  const dot = name.lastIndexOf('.');
+  if (!m.length && dot > 0) m = idx(c => normName(c.src) === normName(name.slice(0, dot)) && normName(c.name) === normName(name.slice(dot + 1)));
+  return m;
+}
+function ambiguous(name, m, cols, pos, end) {
+  return new RAError(`attributo «${name}» ambiguo: corrisponde a ${m.map(i => `$${i + 1} (${cols[i].src})`).join(' e ')}. Usa \\$n oppure Relazione.${name}`, pos, end);
+}
+
+function checkCond(c, L, R, isJoin, warnings) {
+  const chk = (t, side) => {
+    if (t.k === 'name') {
+      // a sinistra dell'operatore cerco prima nell'operando sinistro, a destra nel destro
+      const order = !isJoin ? ['L'] : side === 'L' ? ['L', 'R'] : ['R', 'L'];
+      for (const sd of order) {
+        const cols = sd === 'L' ? L : R, m = findCols(t.name, cols);
+        if (m.length > 1) throw ambiguous(t.name, m, cols, t.pos, t.end);
+        if (m.length === 1) { Object.assign(t, { k: 'attr', n: m[0] + 1, side: sd }); return; }
+      }
+      warnings.push(`«${t.name}» non è un attributo: lo tratto come la costante '${t.name}' (meglio scriverla tra apici)`);
+      Object.assign(t, { k: 'const', v: t.name.replace(/\s+/g, ''), quoted: true });
+      return;
+    }
+    if (t.k !== 'attr') return;
+    if (t.name == null) t.side = side;
+    const cols = side === 'L' ? L : R;
+    if (t.n < 1 || t.n > cols.length) {
+      const who = !isJoin ? 'la relazione in input' : side === 'L' ? "l'operando sinistro della join" : "l'operando destro della join";
+      throw new RAError(`colonna $${t.n} fuori schema: ${who} ha ${cols.length} colonne (${colList(cols)})`, t.pos, t.end);
+    }
+  };
+  if (c.k === 'cmp') { chk(c.l, 'L'); chk(c.r, isJoin ? 'R' : 'L'); }
+  else if (c.k === 'not') checkCond(c.a, L, R, isJoin, warnings);
+  else { checkCond(c.a, L, R, isJoin, warnings); checkCond(c.b, L, R, isJoin, warnings); }
+}
+const termVal = (t, l, r) => t.k === 'attr' ? (t.side === 'R' ? r : l)[t.n - 1] : t.v;
+function evalCond(c, l, r) {
+  switch (c.k) {
+    case 'and': return evalCond(c.a, l, r) && evalCond(c.b, l, r);
+    case 'or': return evalCond(c.a, l, r) || evalCond(c.b, l, r);
+    case 'not': return !evalCond(c.a, l, r);
+    case 'cmp': {
+      return compare(termVal(c.l, l, r), termVal(c.r, l, r), c.op);
+    }
+  }
+}
+function dedupe(rows) {
+  const seen = new Set(), out = [];
+  for (const r of rows) { const k = rowKey(r); if (!seen.has(k)) { seen.add(k); out.push(r); } }
+  return { rows: out, removed: rows.length - out.length };
+}
+
+// ctx: { env, steps, warnings, later (Set dei nomi definiti più avanti), failed (Set) }
+function evaluate(e, ctx) {
+  const rec = (res, extra = {}) => { ctx.steps.push({ node: e, res, ...extra }); e.step = ctx.steps.length; return res; };
+  switch (e.k) {
+    case 'rel': {
+      const r = ctx.env.get(e.name);
+      if (r) return r;
+      if (ctx.failed.has(e.name)) throw new RAError(`la vista «${e.name}» non è disponibile perché la sua definizione ha dato errore`, e.pos, e.end);
+      if (ctx.later.has(e.name)) throw new RAError(`la vista «${e.name}» è definita più avanti: va definita prima di usarla`, e.pos, e.end);
+      const names = [...ctx.env.keys()];
+      const sug = closestNames(e.name, names);
+      const fixes = e.namePos == null ? [] : sug.map(n => ({ label: `${e.name} → ${n}`, pos: e.namePos, end: e.namePos + e.name.length, text: n }));
+      throw new RAError(`relazione «${e.name}» sconosciuta` + (sug.length ? `. Forse intendevi ${sug.map(n => `«${n}»`).join(' o ')}?` : `. Disponibili: ${names.join(', ')}`), e.pos, e.end, fixes);
+    }
+    case 'sel': {
+      const R = evaluate(e.e, ctx);
+      checkCond(e.cond, R.cols, R.cols, false, ctx.warnings);
+      return rec({ cols: R.cols, rows: R.rows.filter(row => evalCond(e.cond, row, row)) }, { inCols: [R.cols] });
+    }
+    case 'proj': {
+      const R = evaluate(e.e, ctx);
+      for (const a of e.attrs) if (a.name != null && a.n == null) {
+        const m = findCols(a.name, R.cols);
+        if (m.length > 1) throw ambiguous(a.name, m, R.cols, a.pos, a.end);
+        if (!m.length) {
+          const sug = closestNames(a.name, R.cols.map(c => c.name)), idx = a.raw.lastIndexOf(a.name);
+          throw new RAError(`attributo «${a.name}» non trovato: la relazione in input ha ${colList(R.cols)}` + (sug.length ? `. Forse intendevi ${sug.map(x => `«${x}»`).join(' o ')}?` : ''), a.pos, a.end,
+            idx < 0 ? [] : sug.map(x => ({ label: `${a.name} → ${x}`, pos: a.pos + idx, end: a.pos + idx + a.name.length, text: x })));
+        }
+        a.n = m[0] + 1;
+      }
+      for (const a of e.attrs) if (a.n < 1 || a.n > R.cols.length)
+        throw new RAError(`colonna $${a.n} fuori schema: la relazione in input ha ${R.cols.length} colonne (${colList(R.cols)})`, a.pos, a.end);
+      const d = dedupe(R.rows.map(row => e.attrs.map(a => row[a.n - 1])));
+      return rec({ cols: e.attrs.map(a => R.cols[a.n - 1]), rows: d.rows }, { removed: d.removed, inCols: [R.cols] });
+    }
+    case 'join': case 'times': {
+      const L = evaluate(e.l, ctx), R = evaluate(e.r, ctx);
+      if (e.k === 'join' && !e.cond) ctx.warnings.push('\\bowtie senza condizione: la join naturale non è supportata, l\'ho calcolata come prodotto cartesiano. Puoi sostituirla con \\times.');
+      if (e.cond) checkCond(e.cond, L.cols, R.cols, true, ctx.warnings);
+      if (L.rows.length * R.rows.length > MAX_ROWS) throw new RAError(`risultato troppo grande (${L.rows.length} × ${R.rows.length} righe)`, e.pos, e.end);
+      const rows = [];
+      for (const l of L.rows) for (const r of R.rows) if (!e.cond || evalCond(e.cond, l, r)) rows.push([...l, ...r]);
+      return rec({ cols: [...L.cols, ...R.cols], rows }, { inCols: [L.cols, R.cols] });
+    }
+    case 'bin': {
+      const L = evaluate(e.l, ctx), R = evaluate(e.r, ctx);
+      if (L.cols.length !== R.cols.length)
+        throw new RAError(`operandi di ${e.op} non compatibili: a sinistra ${L.cols.length} colonne (${colList(L.cols)}), a destra ${R.cols.length} (${colList(R.cols)})`, e.pos, e.end);
+      const rk = new Set(R.rows.map(rowKey));
+      let rows, removed = 0;
+      if (e.op === '∪') { const d = dedupe([...L.rows, ...R.rows]); rows = d.rows; removed = d.removed; }
+      else if (e.op === '−') rows = L.rows.filter(r => !rk.has(rowKey(r)));
+      else rows = L.rows.filter(r => rk.has(rowKey(r)));
+      return rec({ cols: L.cols, rows }, { removed, inCols: [L.cols, R.cols] });
+    }
+  }
+}
+
+function sameResult(a, b) {
+  if (a.cols.length !== b.cols.length) return { eq: false, why: `numero di colonne diverso (${a.cols.length} e ${b.cols.length})` };
+  const ka = new Set(a.rows.map(rowKey)), kb = new Set(b.rows.map(rowKey));
+  const onlyA = a.rows.filter(r => !kb.has(rowKey(r))), onlyB = b.rows.filter(r => !ka.has(rowKey(r)));
+  return { eq: !onlyA.length && !onlyB.length, onlyA, onlyB };
+}
+
+function runAll(dataText, queryText) {
+  const data = parseData(dataText);
+  const env = new Map(data.rels);
+  const results = [];
+  const prepared = extractBlocks(queryText).map(b => {
+    const src = preprocess(b.text);
+    try { return { src, offset: b.offset, stmts: splitStatements(tokenize(src)) }; }
+    catch (err) { return { src, offset: b.offset, err }; }
+  });
+  // posizioni delle correzioni: dal blocco al testo della textarea
+  const absFixes = (err, off) => (err.fixes ?? []).map(f => ({ ...f, pos: f.pos + off, end: f.end + off }));
+  const assigns = [];
+  for (const b of prepared) for (const st of b.stmts ?? [])
+    if (st[0].t === 'IDENT' && st[1]?.t === 'CMP' && st[1].v === '=') assigns.push(st[0].v);
+  let ai = 0;
+  const failed = new Set();
+  for (const b of prepared) {
+    if (b.err) { results.push({ src: b.src.trim(), offset: 0, srcFull: b.src, error: b.err, fixes: absFixes(b.err, b.offset), warnings: [] }); continue; }
+    for (const st of b.stmts) {
+      const start = st[0].pos, end = st[st.length - 1].end;
+      const r = { src: b.src.slice(start, end), offset: start, warnings: [], sides: [] };
+      const preName = st[0].t === 'IDENT' && st[1]?.t === 'CMP' && st[1].v === '=' ? st[0].v : null;
+      if (preName) ai++;
+      const later = new Set(assigns.slice(ai));
+      try {
+        const ast = parseStatement(st, r.warnings);
+        r.name = ast.name;
+        for (const ex of ast.exprs) {
+          const ctx = { env, steps: [], warnings: r.warnings, later, failed };
+          const res = evaluate(ex, ctx);
+          r.sides.push({ ast: ex, steps: ctx.steps, res });
+        }
+        if (r.sides.length > 1) r.equiv = r.sides.slice(1).map(s => sameResult(r.sides[0].res, s.res));
+        if (ast.name) {
+          if (data.rels.has(ast.name)) r.warnings.push(`la vista «${ast.name}» ha lo stesso nome di una relazione di base e la nasconde da qui in poi`);
+          else if (env.has(ast.name)) r.warnings.push(`«${ast.name}» era già definita: da qui in poi vale questa nuova definizione`);
+          env.set(ast.name, r.sides[0].res);
+          failed.delete(ast.name);
+        }
+      } catch (err) {
+        if (!(err instanceof RAError)) throw err;
+        r.error = err; r.fixes = absFixes(err, b.offset); r.name = preName;
+        if (preName) { failed.add(preName); env.delete(preName); }
+      }
+      results.push(r);
+    }
+  }
+  return { data, results };
+}
+
+// ---------- LaTeX dal syntax tree ----------
+const OP_TEX = { '=': '=', '≠': '\\neq', '<': '<', '>': '>', '≤': '\\leq', '≥': '\\geq' };
+const escTex = s => String(s).replace(/[\\{}$&#%_^~]/g, m => '\\' + m).replace(/\\\\/g, '\\backslash ');
+function textTex(s) { return [...String(s)].map(ch => GREEK_TEX[ch] ? `$${GREEK_TEX[ch]}$` : escTex(ch)).join(''); }
+function termTex(t) {
+  if (t.name != null && t.k !== 'const') return `\\text{${textTex(t.name)}}`;
+  if (t.k === 'attr') return `\\$${t.n}`;
+  if (t.disp) return t.disp;
+  if (t.num) return t.v;
+  return `\\text{'${textTex(t.v)}'}`;
+}
+function condTex(c, parent) {
+  if (c.k === 'cmp') return `${termTex(c.l)} ${OP_TEX[c.op]} ${termTex(c.r)}`;
+  if (c.k === 'not') return `\\neg ${c.a.k === 'cmp' ? '(' + condTex(c.a) + ')' : condTex(c.a, 'not')}`;
+  const s = `${condTex(c.a, c.k)} ${c.k === 'and' ? '\\wedge' : '\\vee'} ${condTex(c.b, c.k)}`;
+  return parent && parent !== c.k ? `(${s})` : s;
+}
+const isBinary = e => ['join', 'times', 'bin'].includes(e.k);
+// short=true: i figli già calcolati diventano T_k
+function exprTex(e, short, top = true) {
+  const child = c => {
+    if (c.k === 'rel') return `\\text{${textTex(c.name)}}`;
+    if (short) return `T_{${c.step}}`;
+    return exprTex(c, false, false);
+  };
+  const wrap = c => !short && isBinary(c) ? `\\left(${child(c)}\\right)` : child(c);
+  switch (e.k) {
+    case 'rel': return `\\text{${textTex(e.name)}}`;
+    case 'sel': return `\\sigma_{${condTex(e.cond)}}\\left(${child(e.e)}\\right)`;
+    case 'proj': return `\\Pi_{${e.attrs.map(a => a.name != null ? `\\text{${textTex(a.name)}}` : '\\$' + a.n).join(', ')}}\\left(${child(e.e)}\\right)`;
+    case 'join': return `${wrap(e.l)} ${e.cond ? `\\underset{${condTex(e.cond)}}{\\bowtie}` : '\\bowtie'} ${wrap(e.r)}`;
+    case 'times': return `${wrap(e.l)} \\times ${wrap(e.r)}`;
+    case 'bin': return `${wrap(e.l)} ${{ '∪': '\\cup', '−': '-', '∩': '\\cap' }[e.op]} ${wrap(e.r)}`;
+  }
+}
+// ======================= FINE CORE =======================
+</script>
+
+<script>
+const EX_DATA = `# Istanza usata negli esempi di Esercizi Furfaro
+Fornitore(piva, nome, città)
+F1, A, CS
+F2, B, RC
+F3, C, CS
+
+Merce(cod, nome, marca)
+M1, x, \\alpha
+M2, y, \\beta
+
+Fornitura(fornitore, merce, prezzo)
+F1, M1, 10
+F1, M2, 5
+F2, M1, 8
+
+Marca(nome, sede)
+\\alpha, CS
+\\beta, RC
+`;
+const EX_QUERY = `es. 1.4 — le due forme dovrebbero essere equivalenti
+$$
+\\Pi_{\\$5} \\left(\\sigma_{\\$1 = 'F1'} (\\text{Fornitura}) \\underset{\\$2 = \\$1}{\\bowtie} \\text{Merce}\\right) \\quad \\equiv \\quad \\Pi_{\\$ 5} \\left[\\sigma_{\\$1 = 'F1'} \\left(\\text{Fornitura} \\underset{\\$2 = \\$1}{\\bowtie} \\text{Merce}\\right)\\right]
+$$
+
+es. 2.6 con le viste
+$$
+\\displaylines{
+\\text{codMerciFornite} = \\Pi_{\\$7}\\left\\{\\sigma_{\\$6 = 'RC'}\\left[ \\left( \\text{Fornitura}\\underset{\\$1 = \\$1}{\\bowtie} \\text{Fornitore} \\right) \\underset{\\$2 = \\$1}{\\bowtie} \\text{Merce} \\right]\\right\\} \\\\
+\\text{codMerciNonFornite} = \\Pi_{\\$1}(\\text{Merce})- \\text{codMerciFornite} \\\\
+Q = \\Pi_{\\$2}\\left[\\left(\\text{codMerciNonFornite}\\right)\\underset{\\$1 = \\$1}{\\bowtie} \\text{Merce}\\right]
+}
+$$
+`;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+function tex(src, display = false) {
+  if (window.katex) {
+    try { return katex.renderToString(src, { displayMode: display, throwOnError: true, strict: false, macros: { '\\jn': '\\underset{#1}{\\bowtie}', '\\mathdollar': '\\$' } }); }
+    catch { /* LaTeX non valido per KaTeX: mostro il sorgente */ }
+  }
+  return `<code>${esc(src)}</code>`;
+}
+
+const ROW_LIMIT = 60;
+function tableHTML(res) {
+  const head = res.cols.map((c, i) => `<th><span class="pos">$${i + 1}</span>${esc(c.name)}<span class="src">${esc(c.src)}</span></th>`).join('');
+  if (!res.rows.length) return `<div class="tablewrap"><table><thead><tr>${head}</tr></thead></table></div><div class="empty">∅ relazione vuota</div>`;
+  const body = res.rows.map((r, i) => `<tr${i >= ROW_LIMIT ? ' class="hidden more"' : ''}>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('');
+  const more = res.rows.length > ROW_LIMIT ? ` <button class="showall">mostra tutte</button>` : '';
+  return `<div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>` +
+    `<div class="meta">${res.rows.length} ${res.rows.length === 1 ? 'riga' : 'righe'} × ${res.cols.length} ${res.cols.length === 1 ? 'colonna' : 'colonne'}${more}</div>`;
+}
+
+function termHTML(t, cols, side) {
+  if (t.k !== 'attr') return esc(t.quoted ? `'${t.v}'` : t.v);
+  const c = cols[t.n - 1];
+  return `<code>$${t.n}</code> ${esc(c.name)} <span class="src">(${esc(c.src)})</span>` + (side ? ` <span class="side">${side}</span>` : '');
+}
+function condHTML(c, L, R, isJoin) {
+  const OP = { '=': '=', '≠': '≠', '<': '&lt;', '>': '&gt;', '≤': '≤', '≥': '≥' };
+  switch (c.k) {
+    case 'cmp': {
+      const t = x => termHTML(x, x.side === 'R' ? R : L, isJoin && (x.side === 'R' ? 'dx' : 'sx'));
+      return `${t(c.l)} ${OP[c.op]} ${t(c.r)}`;
+    }
+    case 'not': return `¬(${condHTML(c.a, L, R, isJoin)})`;
+    default: return `(${condHTML(c.a, L, R, isJoin)}) ${c.k === 'and' ? '∧' : '∨'} (${condHTML(c.b, L, R, isJoin)})`;
+  }
+}
+function readingHTML(st) {
+  const e = st.node, [L, R] = st.inCols;
+  let s = '';
+  if (e.k === 'sel') s = 'condizione: ' + condHTML(e.cond, L, L, false);
+  else if (e.k === 'proj') s = 'colonne: ' + e.attrs.map(a => termHTML({ k: 'attr', n: a.n }, L)).join(', ');
+  else if (e.k === 'join' && e.cond) s = 'condizione: ' + condHTML(e.cond, L, R, true);
+  else if (e.k === 'join' || e.k === 'times') s = 'prodotto cartesiano';
+  if (st.removed) s += `${s ? ' · ' : ''}${st.removed} ${st.removed === 1 ? 'duplicato rimosso' : 'duplicati rimossi'}`;
+  return s ? `<div class="reading">${s}</div>` : '';
+}
+
+function errorHTML(r) {
+  const err = r.error, src = r.srcFull ?? r.src, off = r.srcFull ? 0 : r.offset;
+  let snippet = esc(src.trim());
+  if (err.pos != null) {
+    const a = Math.max(0, err.pos - off), b = Math.max(a + 1, (err.end ?? err.pos + 1) - off);
+    snippet = esc(src.slice(0, a)) + '<mark>' + (esc(src.slice(a, b)) || '&nbsp;') + '</mark>' + esc(src.slice(b));
+    snippet = snippet.replace(/^\s+|\s+$/g, '');
+  }
+  const fixes = (r.fixes ?? []).map(f => `<button class="fix" data-pos="${f.pos}" data-end="${f.end}" data-text="${esc(f.text)}">Correggi: ${esc(f.label)}</button>`).join(' ');
+  return `<div class="msg err">${esc(err.message)}</div><pre class="src">${snippet}</pre>` + (fixes ? `<div class="fixes">${fixes}</div>` : '');
+}
+
+function stmtHTML(r, idx) {
+  const title = r.name ? `${esc(r.name)}` : `Query ${idx + 1}`;
+  let h = `<article class="stmt${r.error ? ' error' : ''}"><h3>${title}</h3>`;
+  if (!r.error || r.error.pos == null || r.srcFull == null) h += `<div class="tex">${tex(r.src.trim(), true)}</div>`;
+  if (r.error) return h + errorHTML(r) + '</article>';
+  h += `<div class="understood">Come l'ho letta (parentesi esplicite):<div class="tex">${tex((r.name ? `\\text{${textTex(r.name)}} = ` : '') + r.sides.map(s => exprTex(s.ast, false)).join(' \\quad \\equiv \\quad '), true)}</div></div>`;
+  for (const w of [...new Set(r.warnings)]) h += `<div class="msg warn">${esc(w)}</div>`;
+  if (r.equiv) r.equiv.forEach((q, i) => {
+    const lab = r.sides.length > 2 ? ` (lato 1 e lato ${i + 2})` : '';
+    if (q.eq) h += `<div class="msg ok">✓ Equivalenti su questa istanza${lab}: stesso risultato.</div>`;
+    else h += `<div class="msg err">✗ Risultati diversi${lab}: ${q.why ?? `${q.onlyA.length} righe solo nel lato 1, ${q.onlyB.length} solo nel lato ${i + 2}`}.</div>`;
+  });
+  r.sides.forEach((side, si) => {
+    if (r.sides.length > 1) h += `<div class="sidehdr">Lato ${si + 1}</div>`;
+    if (!side.steps.length) { h += `<div class="step final">${tableHTML(side.res)}</div>`; return; }
+    h += '<div class="steps">';
+    side.steps.forEach((st, k) => {
+      const fin = k === side.steps.length - 1;
+      h += `<div class="step${fin ? ' final' : ''}"><div class="head"><span class="lbl">${fin ? 'Risultato' : ''} T<sub>${k + 1}</sub> =</span><div class="tex">${tex(exprTex(st.node, true))}</div></div>`;
+      h += readingHTML(st) + tableHTML(st.res) + '</div>';
+    });
+    h += '</div>';
+  });
+  return h + '</article>';
+}
+
+function render() {
+  const dataText = $('data').value, queryText = $('query').value;
+  store.set('ra.data', dataText); store.set('ra.query', queryText);
+  let out;
+  try { out = runAll(dataText, queryText); }
+  catch (e) { $('results').innerHTML = `<div class="msg err">Errore interno: ${esc(e.message)}</div>`; console.error(e); return; }
+  const { data, results } = out;
+  $('dataMsgs').innerHTML = data.errors.map(e => `<div class="msg err">${esc(e)}</div>`).join('') +
+    data.warnings.map(e => `<div class="msg warn">${esc(e)}</div>`).join('') +
+    (data.errors.length ? '' : `<div class="meta">${data.rels.size} relazioni: ${[...data.rels.values()].map(r => `${esc(r.name)} (${r.rows.length})`).join(', ')}</div>`);
+  $('dataPrev').innerHTML = [...data.rels.values()].map(r => `<div class="datarel"><div class="name">${esc(r.name)}</div>${tableHTML(r)}</div>`).join('');
+  $('results').innerHTML = results.length ? results.map(stmtHTML).join('') : '<div class="meta">Scrivi una query per vedere il risultato.</div>';
+}
+
+let timer;
+const schedule = () => { clearTimeout(timer); timer = setTimeout(render, 300); };
+
+function wireFile(inputId, target) {
+  $(inputId).addEventListener('change', ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    f.text().then(t => { $(target).value = t; render(); });
+    ev.target.value = '';
+  });
+}
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('data').value = store.get('ra.data') ?? EX_DATA;
+  $('query').value = store.get('ra.query') ?? EX_QUERY;
+  $('data').addEventListener('input', schedule);
+  $('query').addEventListener('input', schedule);
+  $('exData').onclick = () => { $('data').value = EX_DATA; render(); };
+  $('exQuery').onclick = () => { $('query').value = EX_QUERY; render(); };
+  $('saveData').onclick = () => download('dati.txt', $('data').value);
+  $('saveQuery').onclick = () => download('query.txt', $('query').value);
+  wireFile('openData', 'data'); wireFile('openQuery', 'query');
+  $('results').addEventListener('click', ev => {
+    if (ev.target.classList.contains('fix')) {
+      const { pos, end, text } = ev.target.dataset, q = $('query'), a = +pos, b = +end;
+      q.value = q.value.slice(0, a) + text + q.value.slice(b);
+      q.focus(); q.setSelectionRange(a, a + text.length);
+      render(); return;
+    }
+    if (!ev.target.classList.contains('showall')) return;
+    ev.target.closest('.step, .datarel, details')?.querySelectorAll('tr.more').forEach(tr => tr.classList.remove('hidden'));
+    ev.target.remove();
+  });
+  render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2678 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simplesso passo passo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root {
+  --bg: #fafafa; --panel: #ffffff; --border: #dcdcdc; --text: #222; --muted: #6b6b6b;
+  --line: #7a7a7a; --grid: rgba(0,0,0,.08); --region: #61afef; --red: #d4505c; --green: #4f9a3a;
+  --blue: #2f86d0; --orange: #c47a2c; --purple: #a052c4; --hl: rgba(212,80,92,.10); --hl2: rgba(47,134,208,.10);
+  --input: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1e1e1e; --panel: #262626; --border: #3a3a3a; --text: #dcdcdc; --muted: #9a9a9a;
+    --line: #b8b8b8; --grid: rgba(255,255,255,.08); --region: #61afef; --red: #e06c75; --green: #98c379;
+    --blue: #61afef; --orange: #d19a66; --purple: #c678dd; --hl: rgba(224,108,117,.14); --hl2: rgba(97,175,239,.14);
+    --input: #1b1b1b;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1e1e1e; --panel: #262626; --border: #3a3a3a; --text: #dcdcdc; --muted: #9a9a9a;
+  --line: #b8b8b8; --grid: rgba(255,255,255,.08); --region: #61afef; --red: #e06c75; --green: #98c379;
+  --blue: #61afef; --orange: #d19a66; --purple: #c678dd; --hl: rgba(224,108,117,.14); --hl2: rgba(97,175,239,.14);
+  --input: #1b1b1b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 4px 0 2px; font-weight: 600; }
+h2 { font-size: 17px; margin: 0 0 10px; font-weight: 600; }
+h3 { font-size: 14px; margin: 14px 0 6px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+h3 sup, h3 sub, h3 .tex-i { text-transform: none; }
+.sub { color: var(--muted); margin: 0 0 14px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+label { color: var(--muted); font-size: 13px; }
+input, select, button { font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
+/* select, radio e caselle con lo stesso aspetto dei campi (niente stile nativo) */
+select { -webkit-appearance: none; appearance: none; cursor: pointer; padding-right: 26px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+select:hover, input:hover:not([type=range]) { border-color: var(--line); }
+select:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+select option { background: var(--panel); color: var(--text); }
+:where(input[type=checkbox], input[type=radio]) { -webkit-appearance: none; appearance: none; width: 17px; height: 17px; padding: 0; margin: 0 4px; vertical-align: middle; cursor: pointer; border: 1.5px solid var(--border); background: var(--input); transition: background .15s, border-color .15s, box-shadow .15s; }
+input[type=radio] { border-radius: 50%; padding: 0; }
+input[type=checkbox] { border-radius: 4px; padding: 0; }
+:where(input[type=radio]):checked { border-color: var(--blue); background: var(--blue); box-shadow: inset 0 0 0 3.5px var(--input); }
+:where(input[type=checkbox]):checked { border-color: var(--blue); background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+input.num { width: 64px; text-align: right; }
+input.small { width: 52px; }
+/* campi numerici: niente frecce native, pulsanti − / + nello stile della pagina */
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.numstep { display: inline-flex; align-items: stretch; vertical-align: middle; margin-left: 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--input); overflow: hidden; }
+.numstep:focus-within { border-color: var(--blue); }
+.numstep input { width: 34px; border: none; border-radius: 0; text-align: center; padding: 4px 0; background: transparent; outline: none; }
+.numstep button { border: none; border-radius: 0; background: transparent; color: var(--muted); width: 28px; padding: 0; font-size: 16px; line-height: 1; }
+.numstep button:hover:not(:disabled) { background: var(--hl2); color: var(--text); }
+.numstep button:disabled { opacity: .3; }
+button { cursor: pointer; padding: 5px 12px; }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+button:disabled { opacity: .4; cursor: default; }
+.grid-in { display: grid; gap: 4px 6px; align-items: center; justify-content: start; margin: 10px 0; overflow-x: auto; }
+.grid-in .h { font-size: 13px; color: var(--muted); text-align: center; }
+.err { color: var(--red); font-weight: 600; margin-top: 8px; }
+.note { color: var(--muted); font-size: 13px; }
+.tex { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.tex-fallback { font-family: monospace; font-size: 12px; white-space: pre-wrap; }
+ul.plain { margin: 6px 0; padding-left: 20px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.stepper { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+.pill { border-radius: 999px; padding: 3px 11px; font-size: 13px; }
+.pill.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+svg.plot { width: 100%; height: auto; display: block; }
+svg.plot text { font-family: "Helvetica Neue", Arial, sans-serif; fill: var(--line); text-anchor: middle; dominant-baseline: central; }
+table.tab { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 4px 0; }
+table.tab td, table.tab th { padding: 4px 9px; text-align: center; min-width: 38px; }
+table.tab th { font-weight: 500; color: var(--muted); }
+table.tab td.lab { color: var(--muted); text-align: right; padding-right: 10px; }
+table.tab .vl { border-left: 1.5px solid var(--line); }
+table.tab .vr { border-right: 1.5px solid var(--line); }
+table.tab tr.costrow td { border-top: 1.5px solid var(--line); }
+table.tab tr.first td { border-top: 1.5px solid var(--line); }
+table.tab tr.last td { border-bottom: 1.5px solid var(--line); }
+table.tab tr.costrow td.lab, table.tab tr.first td.lab, table.tab tr.last td.lab, table.tab tr td.ratio { border-top: none; border-bottom: none; }
+table.tab .colp { background: var(--hl); }
+table.tab .rowp { background: var(--hl); }
+table.tab .piv { background: var(--red); color: #fff; font-weight: 700; border-radius: 4px; }
+table.tab .neg { color: var(--red); font-weight: 600; }
+table.tab .zero { color: var(--blue); font-weight: 600; }
+table.tab th.basic { color: var(--green); }
+table.tab td.ratio { color: var(--muted); font-size: 13px; text-align: left; padding-left: 14px; }
+table.tab td.ratio.min { color: var(--red); font-weight: 600; }
+.badge { display: inline-block; border-radius: 6px; padding: 2px 9px; font-size: 13px; font-weight: 600; margin: 2px 6px 2px 0; }
+.b-ok { background: rgba(79,154,58,.16); color: var(--green); }
+.b-red { background: var(--hl); color: var(--red); }
+.b-blue { background: var(--hl2); color: var(--blue); }
+.b-orange { background: rgba(196,122,44,.16); color: var(--orange); }
+.steps p { margin: 6px 0; }
+.ops { font-family: monospace; font-size: 13px; margin: 4px 0 0; padding-left: 18px; }
+details > summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; }
+.copy { font-size: 12px; padding: 2px 8px; }
+.pill.p1 { border-color: var(--orange); }
+body[data-mode=bb] .pl-only { display: none !important; }
+svg.bbtree { width: 100%; height: auto; display: block; }
+.layout.bbpair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; margin-bottom: 8px; }
+@media (max-width: 900px) { .layout.bbpair { grid-template-columns: minmax(0, 1fr); } }
+.layout.bbpair svg.bbtree { max-height: 470px; margin: 0 auto; }
+svg.bbtree text { font-family: "Helvetica Neue", Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+/* tipo di problema */
+.modebar { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; }
+.modebar label { font-size: 15px; font-weight: 600; color: var(--text); }
+select.big { font-size: 16px; font-weight: 600; padding: 7px 32px 7px 10px; background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; border: 1.5px solid var(--blue); border-radius: 8px; }
+/* simplesso su rete */
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+.seg button { border: none; border-radius: 0; border-right: 1px solid var(--border); background: var(--input); font-size: 13px; padding: 5px 11px; }
+.seg button:last-child { border-right: none; }
+.seg button.on { background: var(--blue); color: #fff; }
+svg.fedit { border: 1px dashed var(--border); border-radius: 8px; touch-action: none; user-select: none; }
+svg.fedit[data-mode=move] .fnode { cursor: grab; }
+svg.fedit[data-mode=node] { cursor: copy; }
+svg.fedit[data-mode=arc] .fnode, svg.fedit[data-mode=root] .fnode, svg.fedit[data-mode=del] .fnode, svg.fedit[data-mode=del] .fhit, svg.fedit[data-mode=tree] .fhit { cursor: pointer; }
+table.ftab td { padding: 2px 4px; }
+table.finc td, table.finc th { min-width: 30px; }
+table.finc .fcol-t { background: var(--hl); color: var(--red); font-weight: 600; }
+table.finc .fcol-in { background: rgba(79,154,58,.16); color: var(--green); font-weight: 600; }
+table.finc .fcol-out { background: var(--hl); color: var(--red); text-decoration: line-through; }
+table.finc tr.froot td { opacity: .35; }
+table.finc .fdiag { box-shadow: inset 0 0 0 2px var(--red); font-weight: 700; }
+table.ftab select { padding: 2px 22px 2px 6px; background-position: calc(100% - 12px) 52%, calc(100% - 7px) 52%; }
+table.ftab input.small { width: 56px; }
+/* primale e duale: affiancati se c'è spazio, altrimenti uno sotto l'altro */
+.pd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.colh { font-size: 16px; margin: 0 0 10px; }
+.dualbox { border-top: 1px dashed var(--border); padding-top: 12px; }
+.dualbox.super { box-shadow: inset 0 3px 0 var(--orange); }
+/* affiancati solo se ogni blocco ha la stessa larghezza che ha da solo (2 × 1280 px) */
+@media (min-width: 2560px) {
+  body.wide main { max-width: 2536px; }   /* ogni metà larga quanto la pagina da 1280 px */
+  .pd.on { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+  .pd.on > .pcol { padding-right: 18px; border-right: 1px dashed var(--border); }
+  .pd.on > .dualbox { border-top: none; padding: 0 0 0 19px; }
+  .pd.on > .dualbox.super { box-shadow: inset 3px 0 0 var(--orange); }
+}
+.banner { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; font-size: 14px; }
+.banner.warn { background: rgba(196,122,44,.13); border-color: var(--orange); }
+.banner.ok { background: rgba(79,154,58,.13); border-color: var(--green); }
+.banner.bad { background: var(--hl); border-color: var(--red); }
+.banner b { font-size: 15px; }
+.pill.sup { box-shadow: inset 0 -3px 0 var(--orange); }
+/* pannello degli slider, fisso in basso a destra come la vista Algebra di GeoGebra */
+#params { position: fixed; right: 16px; bottom: 16px; width: 360px; max-height: 60vh; overflow: auto; z-index: 20; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.25); padding: 10px 12px; }
+#params .phead { display: flex; align-items: center; gap: 10px; position: sticky; top: -10px; background: var(--panel); padding: 2px 0 6px; }
+#params .phead .note { flex: 1; }
+#params.min .pbody { display: none; }
+#params.min { width: auto; }
+.prow { display: grid; grid-template-columns: 38px minmax(0, 1fr) 58px 26px; gap: 6px; align-items: center; padding: 3px 0; }
+.prow .pl { font-weight: 600; }
+.prow .pv { font-variant-numeric: tabular-nums; text-align: right; }
+.prow input[type=range] { width: 100%; accent-color: var(--blue); padding: 0; border: none; background: none; }
+.prow .pcfg { padding: 0 4px; font-size: 13px; line-height: 20px; }
+.pset { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); padding: 2px 0 6px 44px; }
+.pset[hidden] { display: none; }
+.pset input { width: 54px; font-size: 12px; padding: 2px 4px; text-align: right; }
+.pgroup { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 2px; }
+.switch.off { opacity: .45; pointer-events: none; }
+.grid-in .sg { display: none; }
+.grid-in.signs .sg { display: block; }
+.grid-in select.sg { width: 78px; padding: 4px 20px 4px 6px; background-position: calc(100% - 11px) 52%, calc(100% - 6px) 52%; }
+@media (max-width: 600px) { #params { left: 8px; right: 8px; width: auto; bottom: 8px; max-height: 45vh; } }
+/* interruttore */
+.switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--muted); user-select: none; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.switch .track { position: relative; width: 36px; height: 20px; border-radius: 999px; background: var(--input); border: 1px solid var(--border); transition: background .2s, border-color .2s; flex: none; }
+.switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+.switch input:checked + .track { background: var(--blue); border-color: var(--blue); }
+.switch input:checked + .track::after { transform: translateX(16px); background: #fff; }
+.switch input:focus-visible + .track { outline: 2px solid var(--blue); outline-offset: 2px; }
+.switch:hover .track { border-color: var(--line); }
+.switch input:checked ~ .lbl { color: var(--text); }
+.pill.p1.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+button.exch.on { border-color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); font-weight: 600; }
+table.tab td.cell { cursor: pointer; }
+table.tab td.cell:hover { outline: 2px solid var(--line); outline-offset: -2px; }
+table.tab td.sel { outline: 2.5px solid var(--text); outline-offset: -2px; }
+.r-old { box-shadow: inset 0 0 0 2.5px var(--blue); }
+.r-col { box-shadow: inset 0 0 0 2.5px var(--orange); }
+.r-piv { box-shadow: inset 0 0 0 2.5px var(--red); }
+.r-new { box-shadow: inset 0 0 0 2.5px var(--green); }
+.r-use { box-shadow: inset 0 0 0 2.5px var(--purple); }
+#tip { position: fixed; z-index: 10; max-width: min(560px, calc(100vw - 24px)); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.25); pointer-events: none; display: none; font-size: 14px; }
+.expl .tex { font-size: 15px; }
+.expl p { margin: 4px 0; }
+table.mini { font-size: 12px; }
+table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
+.selpanel { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+.kbd { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Simplesso passo passo</h1>
+  <div class="modebar"><label for="mode">Tipo di problema</label>
+    <select id="mode" class="big">
+      <option value="pl">Programmazione lineare (simplesso)</option>
+      <option value="flow">Flusso di costo minimo (simplesso su rete)</option>
+      <option value="bb">Programmazione lineare intera (Branch and bound)</option>
+    </select>
+  </div>
+  <p class="sub" id="subtitle">Forma standard → base iniziale → forma canonica → tableau T<sup>(0)</sup>, T<sup>(1)</sup>, … con il grafico per i problemi in 2 variabili. Calcoli in frazioni esatte.</p>
+
+  <section class="card" id="input-card">
+    <h2>Problema</h2>
+    <div class="row">
+      <label>Esempio <select id="preset"></select></label>
+      <label>Variabili <span class="numstep"><button type="button" data-for="nvars" data-d="-1" aria-label="Meno variabili">−</button><input id="nvars" type="number" min="1" max="8" value="2"><button type="button" data-for="nvars" data-d="1" aria-label="Più variabili">+</button></span></label>
+      <label>Vincoli <span class="numstep"><button type="button" data-for="ncons" data-d="-1" aria-label="Meno vincoli">−</button><input id="ncons" type="number" min="1" max="8" value="3"><button type="button" data-for="ncons" data-d="1" aria-label="Più vincoli">+</button></span></label>
+      <label>Regola pivot
+        <select id="rule">
+          <option value="bland">Regola di Bland</option>
+          <option value="maxdec">Massimo decremento atteso</option>
+        </select>
+      </label>
+      <label class="pl-only">Inizializzazione
+        <select id="init">
+          <option value="auto">automatica</option>
+          <option value="phase1">prima fase (problema artificiale)</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid-in" id="grid"></div>
+    <div class="row">
+      <label class="pl-only">Base iniziale (opzionale) <input id="basis" placeholder="es. 1, 4, 5" style="width:130px"></label>
+      <label class="switch"><input type="checkbox" id="signs"><span class="track"></span><span class="lbl">Vincoli di segno</span></label>
+      <label class="switch pl-only"><input type="checkbox" id="showdual"><span class="track"></span><span class="lbl">Mostra il duale</span></label>
+      <label class="switch"><input type="checkbox" id="slideb"><span class="track"></span><span class="lbl">Slider sui termini noti</span></label>
+      <label class="switch" id="slideallw"><input type="checkbox" id="slideall"><span class="track"></span><span class="lbl">anche su c e A</span></label>
+      <button class="primary" id="solve">Risolvi</button>
+      <span class="note" id="signnote">Coefficienti interi, decimali o frazioni (1/3). Tutte le variabili sono ≥ 0 (per cambiarlo attiva "Vincoli di segno").</span>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+  <aside id="params" hidden>
+    <div class="phead"><b>Parametri</b><span class="note">trascina: tutto si ricalcola</span><button id="pmin" class="copy" title="Riduci">–</button></div>
+    <div class="pbody" id="pbody"></div>
+  </aside>
+
+  <div id="out"></div>
+
+  <section id="flowapp" hidden>
+    <section class="card">
+      <h2>Rete</h2>
+      <div class="row">
+        <label>Esempio <select id="fpreset"></select></label>
+        <label>Regola pivot
+          <select id="frule">
+            <option value="bland">Regola di Bland (archi in ordine lessicografico)</option>
+            <option value="min">Costo ridotto minimo</option>
+          </select>
+        </label>
+        <label class="switch"><input type="checkbox" id="fdual"><span class="track"></span><span class="lbl">Mostra il duale</span></label>
+        <button id="fclear">Svuota</button>
+      </div>
+      <div class="layout">
+        <div>
+          <div class="seg" id="ftools">
+            <button data-mode="move" class="on">Sposta</button><button data-mode="node">+ Nodo</button><button data-mode="arc">+ Arco</button><button data-mode="tree">Albero T⁽⁰⁾</button><button data-mode="root">Radice</button><button data-mode="del">Elimina</button>
+          </div>
+          <svg id="fedit" class="plot fedit" viewBox="0 0 640 440"></svg>
+          <p class="note" id="fhint">Trascina i nodi per sistemare il disegno.</p>
+        </div>
+        <div>
+          <h3>Nodi</h3>
+          <table class="tab ftab" id="fnodes"></table>
+          <p><button id="faddnode" class="copy">+ nodo</button></p>
+          <h3>Archi</h3>
+          <table class="tab ftab" id="farcs"></table>
+          <p><button id="faddarc" class="copy">+ arco</button></p>
+        </div>
+      </div>
+      <div class="err" id="ferr"></div>
+    </section>
+    <div id="fout"></div>
+  </section>
+
+  <section id="bbapp" hidden>
+    <section class="card">
+      <h2>Branch and bound</h2>
+      <div class="row">
+        <label>Visita dell'albero
+          <select id="bbvisit">
+            <option value="lifo">in profondità (LIFO)</option>
+            <option value="prio">per priorità (L del padre più basso)</option>
+          </select>
+        </label>
+        <label>Variabile di branching
+          <select id="bbvar">
+            <option value="first">prima componente frazionaria</option>
+            <option value="most">componente più frazionaria</option>
+          </select>
+        </label>
+        <label>U iniziale (opzionale) <input id="bbU" placeholder="+∞" style="width:90px"></label>
+      </div>
+      <p class="note">Tutte le variabili decisionali sono intere. Rilassamento lineare risolto con il simplesso, separazione binaria x<sub>j</sub> ≤ ⌊x*<sub>j</sub>⌋ / x<sub>j</sub> ≥ ⌈x*<sub>j</sub>⌉, come negli appunti. U iniziale è il valore di una soluzione ammissibile nota (euristica); vuoto vuol dire U = +∞.</p>
+    </section>
+    <div id="bbout"></div>
+  </section>
+</main>
+
+<!-- ===================== MOTORE DI CALCOLO ===================== -->
+<script id="engine">
+(function (root) {
+  "use strict";
+
+  // ---------- Frazioni esatte ----------
+  function gcd(a, b) { if (a < 0n) a = -a; if (b < 0n) b = -b; while (b) { [a, b] = [b, a % b]; } return a; }
+  class Q {
+    constructor(n, d = 1n) {
+      n = BigInt(n); d = BigInt(d);
+      if (d === 0n) throw new Error("divisione per zero");
+      if (d < 0n) { n = -n; d = -d; }
+      const g = gcd(n, d) || 1n;
+      this.n = n / g; this.d = d / g;
+    }
+    add(o) { return new Q(this.n * o.d + o.n * this.d, this.d * o.d); }
+    sub(o) { return new Q(this.n * o.d - o.n * this.d, this.d * o.d); }
+    mul(o) { return new Q(this.n * o.n, this.d * o.d); }
+    div(o) { if (o.n === 0n) throw new Error("divisione per zero"); return new Q(this.n * o.d, this.d * o.n); }
+    neg() { return new Q(-this.n, this.d); }
+    sign() { return this.n > 0n ? 1 : this.n < 0n ? -1 : 0; }
+    isZero() { return this.n === 0n; }
+    cmp(o) { return this.sub(o).sign(); }
+    eq(o) { return this.n === o.n && this.d === o.d; }
+    toNumber() { return Number(this.n) / Number(this.d); }
+    toString() { return this.d === 1n ? `${this.n}` : `${this.n}/${this.d}`; }
+    pretty() { return this.toString().replace("-", "−"); }
+    tex() {
+      if (this.d === 1n) return `${this.n}`;
+      const a = this.n < 0n ? -this.n : this.n;
+      return `${this.n < 0n ? "-" : ""}\\frac{${a}}{${this.d}}`;
+    }
+  }
+  const Z = new Q(0), ONE = new Q(1);
+
+  function parseDec(s) {
+    if (!/^[+-]?\d*(\.\d+)?$/.test(s) || s === "" || s === "+" || s === "-") throw new Error(`numero non valido: "${s}"`);
+    const neg = s.startsWith("-"); s = s.replace(/^[+-]/, "");
+    const [i, f = ""] = s.split(".");
+    const q = new Q(BigInt((i || "0") + f), 10n ** BigInt(f.length));
+    return neg ? q.neg() : q;
+  }
+  function parseQ(s) {
+    s = String(s).trim().replace(/−/g, "-").replace(/,/g, ".").replace(/\s+/g, "");
+    if (s === "") return Z;
+    const parts = s.split("/");
+    if (parts.length > 2) throw new Error(`numero non valido: "${s}"`);
+    const a = parseDec(parts[0]);
+    return parts.length === 2 ? a.div(parseDec(parts[1])) : a;
+  }
+
+  // ---------- Algebra lineare ----------
+  function inverse(M) {
+    const k = M.length;
+    const A = M.map((r, i) => [...r, ...Array.from({ length: k }, (_, j) => (i === j ? ONE : Z))]);
+    for (let c = 0; c < k; c++) {
+      let p = -1;
+      for (let r = c; r < k; r++) if (!A[r][c].isZero()) { p = r; break; }
+      if (p < 0) return null;
+      [A[c], A[p]] = [A[p], A[c]];
+      const pv = A[c][c];
+      A[c] = A[c].map(v => v.div(pv));
+      for (let r = 0; r < k; r++) {
+        if (r === c || A[r][c].isZero()) continue;
+        const f = A[r][c];
+        A[r] = A[r].map((v, j) => v.sub(f.mul(A[c][j])));
+      }
+    }
+    return A.map(r => r.slice(k));
+  }
+  const matVec = (M, v) => M.map(r => r.reduce((s, x, j) => s.add(x.mul(v[j])), Z));
+  const matMul = (M, N) => M.map(r => N[0].map((_, j) => r.reduce((s, x, l) => s.add(x.mul(N[l][j])), Z)));
+  const col = (A, j) => A.map(r => r[j]);
+
+  // ---------- Forma standard ----------
+  // P = { sense: 'min'|'max', c: [Q], rows: [{ a: [Q], op: '<='|'>='|'=', b: Q }], signs?: ['ge'|'le'|'free'] }
+  // Segni: x_j ≤ 0 → x_j = −x_j′; x_j libera → x_j = x_j⁺ − x_j⁻ (colonne strutturali descritte da vars).
+  function standardize(P) {
+    const n0 = P.c.length, m = P.rows.length;
+    const signs = P.signs || new Array(n0).fill("ge");
+    const notes = [];
+    let c = P.c.slice();
+    if (P.sense === "max") { c = c.map(v => v.neg()); notes.push({ type: "max" }); }
+    const flip = { "<=": ">=", ">=": "<=", "=": "=" };
+    const rows = P.rows.map((r, i) => {
+      if (r.b.sign() < 0) {
+        notes.push({ type: "flip", row: i, from: r.op, to: flip[r.op] });
+        return { a: r.a.map(v => v.neg()), b: r.b.neg(), op: flip[r.op] };
+      }
+      return { a: r.a.slice(), b: r.b, op: r.op };
+    });
+    const vars = [];   // per ogni colonna strutturale: variabile originale j e segno s (x_j = Σ s·colonna)
+    signs.forEach((sg, j) => {
+      if (sg === "le") { vars.push({ j, s: -1, suf: "′" }); notes.push({ type: "neg", j }); }
+      else if (sg === "free") { vars.push({ j, s: 1, suf: "⁺" }, { j, s: -1, suf: "⁻" }); notes.push({ type: "free", j }); }
+      else vars.push({ j, s: 1, suf: "" });
+    });
+    let N = vars.length;
+    const slackOf = [], slackSign = [];
+    rows.forEach((r, i) => {
+      if (r.op === "=") { slackOf.push(-1); slackSign.push(0); }
+      else {
+        slackOf.push(N); slackSign.push(r.op === "<=" ? 1 : -1);
+        notes.push({ type: r.op === "<=" ? "slack" : "surplus", row: i, v: N });
+        N++;
+      }
+    });
+    const A = rows.map((r, i) => {
+      const row = new Array(N).fill(Z);
+      vars.forEach((v, k) => (row[k] = v.s < 0 ? r.a[v.j].neg() : r.a[v.j]));
+      if (slackOf[i] >= 0) row[slackOf[i]] = new Q(slackSign[i]);
+      return row;
+    });
+    const cs = new Array(N).fill(Z);
+    vars.forEach((v, k) => (cs[k] = v.s < 0 ? c[v.j].neg() : c[v.j]));
+    // nomi: x_j, x_j′, x_j⁺, x_j⁻ per le strutturali; le slack/surplus continuano la numerazione da n0 + 1
+    const names = Array.from({ length: N }, (_, k) => (k < vars.length ? { d: vars[k].j + 1, suf: vars[k].suf } : { d: n0 + k - vars.length + 1, suf: "" }));
+    return { n0, N, m, A, b: rows.map(r => r.b), c: cs, slackOf, slackSign, rowsStd: rows, notes, sense: P.sense, P, vars, names, signs, hasSigns: signs.some(sg => sg !== "ge") };
+  }
+
+  // ---------- Base iniziale ----------
+  function basisData(S, basis) {
+    const B = S.A.map(r => basis.map(j => r[j]));
+    const Binv = inverse(B);
+    if (!Binv) return { B, Binv: null };
+    return { B, Binv, xB: matVec(Binv, S.b) };
+  }
+
+  function findBasis(S, user) {
+    const { m, N } = S;
+    if (user && user.length) {
+      if (user.length !== m) return { error: `La base deve avere esattamente m = ${m} indici (ne hai dati ${user.length}).` };
+      if (new Set(user).size !== user.length) return { error: "Indici di base ripetuti." };
+      for (const j of user) if (!(j >= 0 && j < N)) return { error: `Indice x${j + 1} fuori intervallo (le variabili vanno da x1 a x${N}).` };
+      const bd = basisData(S, user);
+      if (!bd.Binv) return { error: `Le colonne {${user.map(j => j + 1).join(", ")}} non formano una base: B è singolare.` };
+      if (bd.xB.some(v => v.sign() < 0)) return { error: `La base {${user.map(j => j + 1).join(", ")}} non è ammissibile: x̄_B = B⁻¹b = (${bd.xB.map(v => v.pretty()).join(", ")}) ha componenti negative.` };
+      return { basis: user.slice(), method: "user" };
+    }
+    // colonne della matrice identità (tipicamente le slack)
+    const id = [];
+    for (let i = 0; i < m; i++) {
+      let pick = -1;
+      for (let j = 0; j < N; j++) {
+        if (!S.A[i][j].eq(ONE)) continue;
+        if (S.A.every((r, l) => l === i || r[j].isZero())) pick = j;
+      }
+      id.push(pick);
+    }
+    if (id.every(j => j >= 0)) return { basis: id, method: "identity" };
+    // nessuna base evidente: serve la prima fase (problema artificiale)
+    return { method: "phase1" };
+  }
+
+  // ---------- Tableau ----------
+  function buildTableau(S, basis) {
+    const { m, N } = S;
+    const { Binv, xB } = basisData(S, basis);
+    const T = [];
+    for (let i = 0; i < m; i++) {
+      const r = [];
+      for (let j = 0; j < N; j++) r.push(S.A.reduce((s, row, l) => s.add(Binv[i][l].mul(row[j])), Z));
+      r.push(xB[i]);
+      T.push(r);
+    }
+    const cB = basis.map(j => S.c[j]);
+    const cost = [];
+    for (let j = 0; j < N; j++) cost.push(S.c[j].sub(cB.reduce((s, v, i) => s.add(v.mul(T[i][j])), Z)));
+    cost.push(cB.reduce((s, v, i) => s.add(v.mul(xB[i])), Z).neg());
+    T.push(cost);
+    return T;
+  }
+
+  function pivot(T, s, k) {
+    const ps = T[s][k];
+    const newS = T[s].map(v => v.div(ps));
+    const ops = [];
+    const T2 = T.map((r, i) => {
+      if (i === s) return newS;
+      const f = r[k];
+      if (!f.isZero()) ops.push({ i, f });
+      return r.map((v, j) => v.sub(f.mul(newS[j])));
+    });
+    return { T: T2, ops, ps };
+  }
+
+  function makeState(S, basis, Nlist, T) {
+    const { m, N } = S;
+    const x = new Array(N).fill(Z);
+    basis.forEach((j, i) => (x[j] = T[i][N]));
+    return { basis, Nlist, T, x, z: T[m][N].neg() };
+  }
+
+  // Analisi di un tableau: test di ottimalità, scelta pivot, test di illimitatezza.
+  function analyze(S, st, rule, forceK) {
+    const { m, N } = S, T = st.T;
+    const nonbasic = st.Nlist.slice().sort((a, b) => a - b);
+    const neg = nonbasic.filter(j => T[m][j].sign() < 0);
+    const zeroN = nonbasic.filter(j => T[m][j].isZero());
+    const degenerate = st.basis.some((_, i) => T[i][N].isZero());
+    let k, kTies = [];
+    if (forceK == null) {
+      if (!neg.length) return { status: "optimal", neg, zeroN, degenerate };
+      if (rule === "bland") k = Math.min(...neg);
+      else {
+        k = neg[0];
+        for (const j of neg) if (T[m][j].cmp(T[m][k]) < 0) k = j;
+        kTies = neg.filter(j => T[m][j].eq(T[m][k]));
+      }
+    } else k = forceK;
+    const d = T.slice(0, m).map(r => r[k]);
+    const ratios = d.map((di, i) => (di.sign() > 0 ? T[i][N].div(di) : null));
+    const valid = ratios.map((r, i) => (r ? i : -1)).filter(i => i >= 0);
+    const base = { k, d, ratios, neg, zeroN, kTies, degenerate, forced: forceK != null };
+    if (!valid.length) return { ...base, status: forceK == null ? "unbounded" : "ray" };
+    let delta = ratios[valid[0]];
+    for (const i of valid) if (ratios[i].cmp(delta) < 0) delta = ratios[i];
+    const tieRows = valid.filter(i => ratios[i].eq(delta));
+    const s = tieRows[0];
+    return { ...base, status: "step", s, h: st.basis[s], delta, tieRows, degStep: delta.isZero(), newZ: st.z.add(T[m][k].mul(delta)) };
+  }
+
+  function applyMove(S, st, mv) {
+    const { T, ops, ps } = pivot(st.T, mv.s, mv.k);
+    mv.ops = ops; mv.ps = ps;
+    const basis = st.basis.slice(); basis[mv.s] = mv.k;
+    const Nlist = st.Nlist.map(j => (j === mv.k ? mv.h : j));
+    return makeState(S, basis, Nlist, T);
+  }
+
+  function run(S, basis0, rule, maxIter = 60) {
+    const Nlist0 = [...Array(S.N).keys()].filter(j => !basis0.includes(j));
+    let st = makeState(S, basis0.slice(), Nlist0, buildTableau(S, basis0));
+    const states = [], seen = new Set();
+    for (let it = 0; ; it++) {
+      const key = st.basis.slice().sort((a, b) => a - b).join(",");
+      st.info = analyze(S, st, rule);
+      if (seen.has(key) && st.info.status === "step") { st.info = { ...st.info, status: "cycle" }; states.push(st); break; }
+      seen.add(key);
+      states.push(st);
+      if (st.info.status !== "step") break;
+      if (it >= maxIter) { st.info = { ...st.info, status: "cap" }; break; }
+      st.move = st.info;
+      st = applyMove(S, st, st.move);
+    }
+    return states;
+  }
+
+  // Ottimo alternativo: forza l'ingresso di una variabile fuori base con costo ridotto nullo.
+  function explore(S, st, k) {
+    const mv = analyze(S, st, null, k);
+    if (mv.status !== "step") return { move: mv, next: null };
+    return { move: mv, next: applyMove(S, st, mv) };
+  }
+
+  // ---------- Prima fase: problema artificiale ----------
+  // min rho = e^T alpha  s.t. Ax + I alpha = b, x >= 0, alpha >= 0  (una alpha per ogni vincolo)
+  function artificial(S) {
+    const { m, N } = S;
+    const A = S.A.map((r, i) => [...r, ...Array.from({ length: m }, (_, l) => (l === i ? ONE : Z))]);
+    const c = [...new Array(N).fill(Z), ...new Array(m).fill(ONE)];
+    return { ...S, N: N + m, A, c, art: N };
+  }
+
+  // choices[e] = colonna scelta per l'e-esimo cambio di base degenere
+  function phase1(S, rule, choices = []) {
+    const Sa = artificial(S);
+    const states = run(Sa, S.A.map((_, i) => S.N + i), rule);
+    let st = states[states.length - 1];
+    const res = { Sa, states, rho: st.z, feasible: st.info.status === "optimal" && st.z.isZero(), redundant: [] };
+    if (!res.feasible) { res.final = st; return res; }
+    for (let ex = 0; ; ex++) {
+      // alpha in base a valore nullo (righe non ancora dichiarate ridondanti)
+      const rows = st.basis.map((j, i) => (j >= Sa.art && !res.redundant.includes(i) ? i : -1)).filter(i => i >= 0);
+      if (!rows.length) break;
+      const i = rows[0];
+      const cands = st.Nlist.filter(j => j < Sa.art && !st.T[i][j].isZero()).sort((a, b) => a - b);
+      if (!cands.length) { res.redundant.push(i); ex--; continue; }
+      const k = cands.includes(choices[ex]) ? choices[ex] : cands[0];
+      st.move = { status: "exchange", k, s: i, h: st.basis[i], cands, ex, delta: Z, degStep: true, newZ: st.z };
+      st = applyMove(Sa, st, st.move);
+      st.info = { ...analyze(Sa, st, rule), status: "optimal" };
+      states.push(st);
+    }
+    st.redundant = res.redundant.slice();
+    res.final = st;
+    return res;
+  }
+
+  // Seconda fase dal tableau finale della prima: tolgo le alpha e i vincoli ridondanti.
+  function phase2From(S, p1) {
+    const fin = p1.final, art = p1.Sa.art;
+    const removed = p1.redundant.map(i => fin.basis[i] - art).sort((a, b) => a - b);   // vincolo originale della alpha in base
+    const keepRows = S.A.map((_, r) => r).filter(r => !removed.includes(r));
+    const p1Rows = fin.basis.map((_, i) => i).filter(i => !p1.redundant.includes(i));   // righe del tableau che restano
+    const S2 = { ...S, m: keepRows.length, A: keepRows.map(r => S.A[r]), b: keepRows.map(r => S.b[r]), fromPhase1: true, removedRows: removed, p1Rows };
+    return { S2, basis: p1Rows.map(i => fin.basis[i]) };
+  }
+
+  // ---------- Duale: vettore complementare y^T = c_B^T B^-1 ----------
+  function dualAt(S, st) {
+    const { Binv } = basisData(S, st.basis);
+    const cB = st.basis.map(j => S.c[j]);
+    return S.b.map((_, l) => cB.reduce((a, v, i) => a.add(v.mul(Binv[i][l])), Z));
+  }
+
+  root.Simplex = { Q, Z, ONE, parseQ, inverse, matVec, matMul, col, standardize, basisData, findBasis, buildTableau, pivot, analyze, run, explore, artificial, phase1, phase2From, dualAt };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+
+<!-- ===================== INTERFACCIA ===================== -->
+<script>
+(function () {
+  "use strict";
+  const { Q, Z, parseQ, standardize, basisData, findBasis, run, explore, matMul, col } = window.Simplex;
+
+  const PRESETS = [
+    { name: "— personalizzato —" },
+    { name: "Esempio con tableau (ottimo unico)", sense: "min", c: ["-1", "2"], rows: [[["-1", "1"], "<=", "1"], [["1", "2"], "<=", "8"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "" },
+    { name: "Infinite soluzioni ottime", sense: "min", c: ["-2", "-4"], rows: [[["1", "2"], "<=", "4"], [["-1", "1"], "<=", "1"], [["3", "-2"], "<=", "4"]], rule: "maxdec", basis: "" },
+    { name: "Problema illimitato (base 1, 4, 5)", sense: "max", c: ["5", "2"], rows: [[["2", "1"], ">=", "3"], [["3", "-1"], ">=", "0"], [["2", "-4"], "<=", "6"]], rule: "bland", basis: "1, 4, 5" },
+    { name: "Esercizio 3 (forma standard, 6 variabili)", sense: "min", c: ["1", "2", "1", "1", "1", "1"], rows: [[["1", "2", "3", "1", "0", "0"], "=", "3"], [["2", "-1", "-5", "0", "1", "0"], "=", "2"], [["1", "2", "-1", "0", "0", "1"], "=", "1"]], rule: "bland", basis: "1, 3, 4" },
+    { name: "SBA degeneri (base 1, 2, 3, 6)", sense: "min", c: ["-1", "2"], rows: [[["-1", "1"], "<=", "1"], [["1", "2"], "<=", "8"], [["1", "1"], "<=", "6"], [["2", "1"], "<=", "10"]], rule: "bland", basis: "1, 2, 3, 6" },
+    { name: "Problema illimitato? (base 1, 4, 5)", sense: "max", c: ["4", "-8"], rows: [[["2", "1"], ">=", "3"], [["3", "-1"], ">=", "0"], [["2", "-4"], "<=", "6"]], rule: "bland", basis: "1, 4, 5" },
+    { name: "Infinite soluzioni ottime? (base 1, 2, 5)", sense: "min", c: ["-1", "-2"], rows: [[["2", "1"], "<=", "6"], [["1", "2"], "<=", "6"], [["0", "1"], "<=", "2"]], rule: "bland", basis: "1, 2, 5" },
+    { name: "Prima fase: α fuori base all'ottimo", sense: "min", c: ["2", "3"], rows: [[["1", "1"], ">=", "3"], [["-2", "1"], ">=", "2"]], rule: "bland", basis: "" },
+    { name: "Prima fase: α in base all'ottimo (4 variabili)", sense: "min", c: ["2", "-1", "5", "-3"], rows: [[["1", "-1", "0", "0"], "=", "1"], [["1", "0", "1", "-1"], "=", "2"], [["0", "-2", "1", "-2"], "=", "1"]], rule: "bland", basis: "", choices: [3] },
+    { name: "Prima fase: vincoli sovrabbondanti (3 variabili)", sense: "min", c: ["4", "1", "1"], rows: [[["2", "1", "2"], "=", "4"], [["3", "3", "1"], "=", "3"], [["1", "-1", "3"], "=", "5"]], rule: "bland", basis: "" },
+    { name: "Prima fase: problema inammissibile", sense: "min", c: ["1", "1"], rows: [[["1", "1"], "<=", "1"], [["1", "1"], ">=", "3"]], rule: "bland", basis: "" },
+    { name: "Dualità: esempio 1 (P inammissibile)", sense: "min", c: ["1", "0"], rows: [[["1", "1"], ">=", "1"], [["-1", "-1"], ">=", "1"]], rule: "bland", basis: "", dual: true },
+    { name: "Dualità: esempio 3 (base 2, 4)", sense: "min", c: ["-2", "-3"], rows: [[["1", "2"], "<=", "8"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "2, 4", dual: true },
+    { name: "Dualità: esercizio 1 (base 2, 5)", sense: "min", c: ["6", "6", "-12", "0", "0"], rows: [[["-2", "2", "-2", "-1", "0"], "=", "2"], [["-3", "1", "3", "0", "1"], "=", "1"]], rule: "bland", basis: "2, 5", dual: true },
+    { name: "Duale: esempio 3 (x₃ libera)", sense: "min", c: ["2", "-3", "1"], rows: [[["3", "1", "5"], ">=", "7"], [["1", "1", "-6"], "<=", "9"], [["4", "-1", "-2"], "=", "8"]], rule: "bland", basis: "", dual: true, signs: ["ge", "ge", "free"] },
+    { name: "PLI: esempio del branch and bound", sense: "min", c: ["1", "-2"], rows: [[["-2", "2"], "<=", "3"], [["1", "2"], "<=", "7"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "" },
+    { name: "PLI: esempio della regione ammissibile (max)", sense: "max", c: ["-1", "2"], rows: [[["-2", "2"], "<=", "3"], [["1", "2"], "<=", "7"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "" },
+    { name: "Dualità: esercizio 2 (max)", sense: "max", c: ["3", "6"], rows: [[["1", "2"], "<=", "12"], [["1", "-2"], "<=", "4"], [["-3", "2"], "<=", "4"]], rule: "bland", basis: "", dual: true },
+  ];
+
+  const $ = id => document.getElementById(id);
+  const SUB = "₀₁₂₃₄₅₆₇₈₉";
+  const sub = n => String(n).split("").map(ch => SUB[+ch]).join("");
+  // ART: indice della prima variabile artificiale nel problema mostrato (null fuori dalla prima fase)
+  let ART = null, PHASE = "p2";
+  const isA = j => ART != null && j >= ART;
+  // VN: nomi delle colonne della forma standard quando ci sono variabili ≤ 0 o libere (x_j′, x_j⁺, x_j⁻), altrimenti null
+  let VN = null;
+  const nm = j => (VN && VN[j] ? VN[j] : { d: j + 1, suf: "" });
+  const sufT = { "": "", "′": "'", "⁺": "^{+}", "⁻": "^{-}" }, sufH = { "": "", "′": "′", "⁺": "<sup>+</sup>", "⁻": "<sup>−</sup>" };
+  const su = j => (isA(j) ? `α${sub(j - ART + 1)}` : `${sub(nm(j).d)}${nm(j).suf}`);                           // pedice unicode
+  const xv = j => (isA(j) ? `α${sub(j - ART + 1)}` : `x${su(j)}`);                                            // nome unicode (j 0-based)
+  const xh = j => (isA(j) ? `α<sub>${j - ART + 1}</sub>` : `x<sub>${nm(j).d}</sub>${sufH[nm(j).suf]}`);        // nome html
+  const xt = j => (isA(j) ? `\\alpha_{${j - ART + 1}}` : `x_{${nm(j).d}}${sufT[nm(j).suf]}`);                  // nome latex
+  const it = j => (isA(j) ? `\\alpha_{${j - ART + 1}}` : `${nm(j).d}${sufT[nm(j).suf]}`);                      // indice latex
+  const bn = j => (isA(j) ? `α${sub(j - ART + 1)}` : `${nm(j).d}${nm(j).suf}`);                                // elemento di un insieme di indici
+  const ch = j => (isA(j) ? `ĉ<sub>α${sub(j - ART + 1)}</sub>` : `ĉ${su(j)}`);
+  const xbar = j => (isA(j) ? `ᾱ${sub(j - ART + 1)}` : `x̄${su(j)}`);
+  const oxt = j => `x_{${j + 1}}`, oxv = j => `x${sub(j + 1)}`;                                                // variabili del problema come scritto
+  // x del problema come scritto a partire dalle colonne della forma standard
+  const origX = (S, x) => { const o = new Array(S.n0).fill(Z); S.vars.forEach((v, k) => (o[v.j] = v.s < 0 ? o[v.j].sub(x[k]) : o[v.j].add(x[k]))); return o; };
+  const rh = r => (PHASE === "p1" ? `a<sub>${r}</sub>` : `${r}`);                      // apice del tableau (html)
+  const rl = r => (PHASE === "p1" ? `a_{${r}}` : `${r}`);                              // apice del tableau (latex)
+  const esc = s => String(s).replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+
+  // ---------- LaTeX ----------
+  function tex(el, src, display = true) {
+    if (window.katex) {
+      try { katex.render(src, el, { displayMode: display, throwOnError: false, strict: false }); return; } catch (e) { /* fallback */ }
+    }
+    if (el.dataset.fb) { el.textContent = el.dataset.fb; return; }
+    el.classList.add("tex-fallback"); el.textContent = src;
+  }
+  function texBlock(src) { return `<div class="tex" data-tex="${encodeURIComponent(src)}"></div>`; }
+  function texInline(src, fb) { return `<span class="tex-i" data-tex="${encodeURIComponent(src)}"${fb ? ` data-fb="${fb}"` : ""}></span>`; }
+  const CB = texInline("\\mathcal{B}", "B"), CN = texInline("\\mathcal{N}", "N");
+  function renderTex(root) {
+    root.querySelectorAll("[data-tex]").forEach(el => tex(el, decodeURIComponent(el.dataset.tex), el.classList.contains("tex")));
+  }
+  function lin(terms, keepZero = false, name = xt) {
+    let out = "";
+    for (const { q, j } of terms) {
+      if (q.isZero() && !keepZero) continue;
+      const neg = q.sign() < 0, a = neg ? q.neg() : q;
+      const coef = a.eq(Simplex.ONE) ? "" : a.tex();
+      out += out === "" ? (neg ? "-" : "") : (neg ? " - " : " + ");
+      out += coef + name(j);
+    }
+    return out || "0";
+  }
+  const vecTex = v => `\\begin{pmatrix} ${v.map(q => q.tex()).join(" \\\\ ")} \\end{pmatrix}`;
+  const rowTex = v => `(${v.map(q => q.tex()).join(",\\ ")})`;
+  const matTex = M => `\\begin{pmatrix} ${M.map(r => r.map(q => q.tex()).join(" & ")).join(" \\\\ ")} \\end{pmatrix}`;
+  const setTex = s => `\\{${s.map(it).join(", ")}\\}`;
+  const opTex = { "<=": "\\leq", ">=": "\\geq", "=": "=" };
+  // Sistema allineato per colonne come negli appunti: \left\{\begin{array}{lrcrcr…}, un termine per colonna.
+  // o: { pre, n, name, head, obj, objKeep(j), rows: [{ a, rel, rhs }], signs: [{ vars, rel, rhs }] }
+  function systemTex(o) {
+    const n = o.n;
+    const cells = (a, keep = () => false) => {
+      const out = [];
+      let started = false;
+      for (let j = 0; j < n; j++) {
+        const q = a[j] || Z;
+        if (q.isZero() && !keep(j)) { if (j > 0) out.push(""); out.push(""); continue; }
+        const neg = q.sign() < 0, ab = neg ? q.neg() : q;
+        const term = (q.isZero() ? "0" : ab.eq(Simplex.ONE) ? "" : ab.tex()) + o.name(j);
+        if (j > 0) out.push(started ? (neg ? "-" : "+") : neg ? "-" : "");
+        out.push(j === 0 && neg ? "-" + term : term);
+        started = true;
+      }
+      if (!started) out[0] = "0";
+      return out;
+    };
+    const lines = [];
+    if (o.obj) lines.push([o.head, ...cells(o.obj, o.objKeep), "", ""].join(" & "));
+    o.rows.forEach(r => lines.push(["", ...cells(r.a), r.rel, r.rhs].join(" & ")));
+    (o.signs || []).forEach(g => {
+      const out = [];
+      let first = true;
+      for (let j = 0; j < n; j++) {
+        const inG = g.vars.includes(j);
+        if (j > 0) out.push(inG && !first ? "," : "");
+        out.push(inG ? o.name(j) : "");
+        if (inG) first = false;
+      }
+      lines.push(["", ...out, g.rel, g.rhs].join(" & "));
+    });
+    return `${o.pre || ""}\\left\\{\\begin{array}{l${"r" + "cr".repeat(n - 1)}cr} ${lines.join(" \\\\ ")} \\end{array}\\right.`;
+  }
+  const allIdx = n => Array.from({ length: n }, (_, j) => j);
+  // gruppi di vincoli di segno delle variabili del problema come scritto
+  const signGroups = sg => {
+    const g = [];
+    const by = k => sg.map((v, j) => (v === k ? j : -1)).filter(j => j >= 0);
+    if (by("ge").length) g.push({ vars: by("ge"), rel: "\\geq", rhs: "0" });
+    if (by("le").length) g.push({ vars: by("le"), rel: "\\leq", rhs: "0" });
+    if (by("free").length) g.push({ vars: by("free"), rel: "\\text{libere}", rhs: "" });
+    return g;
+  };
+
+  // ---------- Form ----------
+  let state = null;
+  let pendingChoices = [];   // scelte dei cambi di base degeneri suggerite dal preset
+  let geos = {};      // geometria dei grafici disegnati (p = primale, d = duale), per l'animazione
+  let animId = 0;
+
+  function buildGrid(keep = true) {
+    const n = Math.max(1, Math.min(8, +$("nvars").value || 2));
+    const m = Math.max(1, Math.min(8, +$("ncons").value || 1));
+    const old = keep ? readRaw() : null;
+    const g = $("grid");
+    g.style.gridTemplateColumns = `auto repeat(${n}, 70px) 64px 70px`;
+    let h = `<div></div>${Array.from({ length: n }, (_, j) => `<div class="h">x<sub>${j + 1}</sub></div>`).join("")}<div></div><div class="h">b</div>`;
+    h += `<div><select id="sense"><option value="min">min</option><option value="max">max</option></select></div>`;
+    for (let j = 0; j < n; j++) h += `<input class="num" id="c${j}" value="${old?.c[j] ?? "0"}">`;
+    h += `<div></div><div></div>`;
+    for (let i = 0; i < m; i++) {
+      h += `<div class="h">v${sub(i + 1)}</div>`;
+      for (let j = 0; j < n; j++) h += `<input class="num" id="a${i}_${j}" value="${old?.rows[i]?.a[j] ?? "0"}">`;
+      h += `<select id="op${i}"><option value="<=">≤</option><option value=">=">≥</option><option value="=">=</option></select>`;
+      h += `<input class="num" id="b${i}" value="${old?.rows[i]?.b ?? "0"}">`;
+    }
+    // vincoli di segno delle variabili (visibili solo con l'interruttore acceso)
+    h += `<div class="h sg">segno</div>`;
+    for (let j = 0; j < n; j++) h += `<select class="sg" id="sg${j}"><option value="ge">≥ 0</option><option value="le">≤ 0</option><option value="free">libera</option></select>`;
+    h += `<div class="sg"></div><div class="sg"></div>`;
+    g.innerHTML = h;
+    g.classList.toggle("signs", $("signs").checked);
+    for (let j = 0; j < n; j++) $(`sg${j}`).value = old?.signs?.[j] || "ge";
+    if (old) {
+      $("sense").value = old.sense;
+      for (let i = 0; i < m; i++) if (old.rows[i]) $(`op${i}`).value = old.rows[i].op;
+    }
+  }
+  function readRaw() {
+    if (!$("sense")) return null;
+    let n = 0;
+    while ($(`c${n}`)) n++;
+    const rows = [];
+    for (let i = 0; $(`b${i}`); i++) {
+      rows.push({ a: Array.from({ length: n }, (_, j) => $(`a${i}_${j}`)?.value ?? "0"), op: $(`op${i}`).value, b: $(`b${i}`).value });
+    }
+    const signs = Array.from({ length: n }, (_, j) => ($("signs").checked && $(`sg${j}`) ? $(`sg${j}`).value : "ge"));
+    return { sense: $("sense").value, c: Array.from({ length: n }, (_, j) => $(`c${j}`).value), rows, signs };
+  }
+  function loadPreset(p) {
+    $("nvars").value = p.c.length; $("ncons").value = p.rows.length;
+    buildGrid(false);
+    $("sense").value = p.sense;
+    p.c.forEach((v, j) => ($(`c${j}`).value = v));
+    p.rows.forEach(([a, op, b], i) => { a.forEach((v, j) => ($(`a${i}_${j}`).value = v)); $(`op${i}`).value = op; $(`b${i}`).value = b; });
+    $("signs").checked = !!p.signs;
+    $("grid").classList.toggle("signs", !!p.signs);
+    p.c.forEach((_, j) => ($(`sg${j}`).value = p.signs ? p.signs[j] : "ge"));
+    $("rule").value = p.rule; $("basis").value = p.basis; $("init").value = p.init || "auto";
+    if (p.dual) $("showdual").checked = true;
+    pendingChoices = p.choices || [];
+  }
+
+  // live: ricalcolo da slider (tiene la posizione nei tableau e la cella selezionata)
+  function solve(live = false) {
+    $("err").textContent = "";
+    let P, user = null;
+    try {
+      const r = readRaw();
+      P = { sense: r.sense, c: r.c.map(parseQ), rows: r.rows.map(x => ({ a: x.a.map(parseQ), op: x.op, b: parseQ(x.b) })), signs: r.signs };
+    } catch (e) { $("err").textContent = "Errore: " + e.message; return; }
+    const S = standardize(P);
+    // base: indici come 2, 5 oppure, con variabili ≤ 0 o libere, 3' / 3+ / 3- (anche x3+)
+    const bs = $("basis").value.trim();
+    if (bs) {
+      const keys = S.names.map(nn => `${nn.d}${nn.suf}`);
+      try {
+        user = bs.split(/[\s,;{}]+/).filter(Boolean).map(t => {
+          const k = t.replace(/^x_?/i, "").replace(/'$/, "′").replace(/\^?\{?\+\}?$/, "⁺").replace(/\^?\{?-\}?$/, "⁻");
+          const j = keys.indexOf(k);
+          if (j < 0) throw new Error(`la variabile "${t}" non c'è nella forma standard (variabili: ${keys.join(", ")})`);
+          return j;
+        });
+      } catch (e) { $("err").textContent = "Errore: " + e.message; return; }
+    }
+    const forced = $("init").value === "phase1" && !user;
+    let fb = forced ? { method: "phase1", forced: true } : findBasis(S, user);
+    if (fb.error && user && live) fb = { method: "phase1", fallback: fb.error };   // la base data non regge più: riparto dalla prima fase
+    const prev = live ? state : null;
+    state = { S0: S, fb, rule: $("rule").value, choices: pendingChoices.slice(), sel: null, g: 0, phases: [], seq: [], showDual: $("showdual").checked };
+    pendingChoices = [];
+    Object.defineProperties(state, {
+      P: { get() { return this.phases[this.seq[this.g].ph]; } },
+      S: { get() { return this.P.S; } },
+      states: { get() { return this.P.states; } },
+      idx: { get() { return this.seq[this.g].i; } },
+    });
+    buildPipeline();
+    if (prev && prev.seq.length && state.seq.length) {
+      const last = state.seq.length - 1;
+      state.g = prev.g === prev.seq.length - 1 ? last : Math.min(prev.g, last);
+      state.sel = prev.sel;
+      state.lockView = prev.lockView;
+    }
+    render();
+    if (!live) buildParams();
+    if (window.PLUI && window.PLUI.onSolve) window.PLUI.onSolve(live);
+  }
+
+  // ---------- Slider (stile GeoGebra) ----------
+  let paramCfg = {};      // id dell'input -> { min, max, step } (frazioni esatte)
+  let liveQueued = false;
+  function paramList() {
+    const r = readRaw();
+    if (!r || !$("slideb").checked) return [];
+    const L = r.rows.map((_, i) => ({ id: `b${i}`, lab: `b${sub(i + 1)}`, grp: "Termini noti" }));
+    if ($("slideall").checked) {
+      r.c.forEach((_, j) => L.push({ id: `c${j}`, lab: `c${sub(j + 1)}`, grp: "Costi" }));
+      r.rows.forEach((row, i) => row.a.forEach((_, j) => L.push({ id: `a${i}_${j}`, lab: `a${sub(i + 1)}${sub(j + 1)}`, grp: "Matrice A" })));
+    }
+    return L;
+  }
+  function cfgOf(id) {
+    let v;
+    try { v = parseQ($(id).value); } catch (e) { v = Z; }
+    let cf = paramCfg[id];
+    if (!cf) {
+      const span = Math.max(5, Math.ceil(Math.abs(v.toNumber())));
+      cf = paramCfg[id] = { min: new Q(Math.floor(v.toNumber()) - span), max: new Q(Math.ceil(v.toNumber()) + span), step: new Q(1, 2) };
+    }
+    if (v.cmp(cf.min) < 0) cf.min = v;
+    if (v.cmp(cf.max) > 0) cf.max = v;
+    const K = Math.max(1, Math.floor(cf.max.sub(cf.min).div(cf.step).toNumber() + 1e-9));
+    const k = Math.round(v.sub(cf.min).div(cf.step).toNumber());
+    return { cf, v, K, k };
+  }
+  function buildParams() {
+    const on = $("slideb").checked;
+    $("slideallw").classList.toggle("off", !on);
+    $("params").hidden = !on;
+    if (!on) return;
+    let h = "", grp = "";
+    for (const p of paramList()) {
+      if (!$(p.id)) continue;
+      const { cf, v, K, k } = cfgOf(p.id);
+      if (p.grp !== grp) { grp = p.grp; h += `<div class="pgroup">${grp}</div>`; }
+      h += `<div class="prow" data-id="${p.id}"><span class="pl">${p.lab}</span><input type="range" min="0" max="${K}" step="1" value="${k}"><span class="pv">${v.pretty()}</span><button class="pcfg copy" title="Intervallo e passo">⚙</button>
+        <div class="pset" hidden>min <input class="pmin" value="${cf.min}"> max <input class="pmax" value="${cf.max}"> passo <input class="pstep" value="${cf.step}"></div></div>`;
+    }
+    $("pbody").innerHTML = h || `<p class="note">Nessun coefficiente.</p>`;
+    $("pbody").querySelectorAll(".prow").forEach(row => {
+      const id = row.dataset.id, rg = row.querySelector("input[type=range]");
+      rg.oninput = () => {
+        const cf = paramCfg[id], v = cf.min.add(cf.step.mul(new Q(+rg.value)));
+        $(id).value = v.toString();
+        row.querySelector(".pv").textContent = v.pretty();
+        if (!liveQueued) { liveQueued = true; requestAnimationFrame(() => { liveQueued = false; solve(true); }); }
+      };
+      // vista dei grafici ferma durante il trascinamento, poi si riadatta
+      rg.onpointerdown = () => { if (state) state.lockView = { p: geos.p && geos.p.bounds, d: geos.d && geos.d.bounds }; };
+      rg.onchange = () => { if (state) { state.lockView = null; render(); } };
+      row.querySelector(".pcfg").onclick = () => { const ps = row.querySelector(".pset"); ps.hidden = !ps.hidden; };
+      row.querySelectorAll(".pset input").forEach(inp => (inp.onchange = () => {
+        try {
+          const mn = parseQ(row.querySelector(".pmin").value), mx = parseQ(row.querySelector(".pmax").value), stp = parseQ(row.querySelector(".pstep").value);
+          if (mx.cmp(mn) <= 0 || stp.sign() <= 0) throw new Error();
+          paramCfg[id] = { min: mn, max: mx, step: stp };
+          buildParams();
+          const again = $("pbody").querySelector(`.prow[data-id="${id}"] .pset`);
+          if (again) again.hidden = false;
+        } catch (e) { inp.style.borderColor = "var(--red)"; }
+      }));
+    });
+  }
+
+  // Prima fase (se serve) + seconda fase; seq è la sequenza globale dei tableau.
+  function buildPipeline() {
+    const { S0: S, fb, rule } = state;
+    state.phases = [];
+    if (!fb.error) {
+      if (fb.method === "phase1") {
+        const p1 = Simplex.phase1(S, rule, state.choices);
+        state.phases.push({ kind: "p1", S: p1.Sa, states: p1.states, res: p1 });
+        if (p1.feasible) {
+          const { S2, basis } = Simplex.phase2From(S, p1);
+          state.phases.push({ kind: "p2", S: S2, states: run(S2, basis, rule) });
+        }
+      } else state.phases.push({ kind: "p2", S, states: run(S, fb.basis, rule) });
+    }
+    rebuildSeq();
+  }
+  function rebuildSeq() {
+    state.seq = [];
+    state.phases.forEach((P, ph) => P.states.forEach((_, i) => state.seq.push({ ph, i })));
+    state.g = Math.max(0, Math.min(state.g, state.seq.length - 1));
+  }
+
+  // ---------- Rendering: sezioni fisse ----------
+  function renderFormulation(S, fb) {
+    const P = S.P;
+    const orig = systemTex({ pre: "(P)", n: S.n0, name: oxt, head: `\\${P.sense}`, obj: P.c, rows: P.rows.map(r => ({ a: r.a, rel: opTex[r.op], rhs: r.b.tex() })), signs: signGroups(S.signs) });
+    const std = systemTex({ pre: "(P_{fs})", n: S.N, name: xt, head: "\\min", obj: S.c, rows: S.A.map((r, i) => ({ a: r, rel: "=", rhs: S.b[i].tex() })), signs: [{ vars: allIdx(S.N), rel: "\\geq", rhs: "0" }] });
+    const sym = { "<=": "≤", ">=": "≥", "=": "=" };
+    const notes = S.notes.map(nt => {
+      if (nt.type === "max") return `<li>Problema di <b>max</b>: diventa <b>min</b> cambiando segno ai costi (max f = −min(−f)).</li>`;
+      if (nt.type === "flip") return `<li>Vincolo ${nt.row + 1}: termine noto negativo, moltiplico per −1 (il verso ${sym[nt.from]} diventa ${sym[nt.to]}).</li>`;
+      if (nt.type === "neg") return `<li>x<sub>${nt.j + 1}</sub> ≤ 0: pongo x<sub>${nt.j + 1}</sub> = −x<sub>${nt.j + 1}</sub>′ con x<sub>${nt.j + 1}</sub>′ ≥ 0 (cambio segno alla sua colonna e al suo costo).</li>`;
+      if (nt.type === "free") return `<li>x<sub>${nt.j + 1}</sub> libera: pongo x<sub>${nt.j + 1}</sub> = x<sub>${nt.j + 1}</sub><sup>+</sup> − x<sub>${nt.j + 1}</sub><sup>−</sup> con x<sub>${nt.j + 1}</sub><sup>+</sup>, x<sub>${nt.j + 1}</sub><sup>−</sup> ≥ 0: la colonna di x<sub>${nt.j + 1}</sub><sup>−</sup> è l'opposta di quella di x<sub>${nt.j + 1}</sub><sup>+</sup>, con costo −c<sub>${nt.j + 1}</sub>.</li>`;
+      if (nt.type === "slack") return `<li>Vincolo ${nt.row + 1} (≤): aggiungo la variabile di <b>slack</b> ${xh(nt.v)} con coefficiente +1.</li>`;
+      return `<li>Vincolo ${nt.row + 1} (≥): sottraggo la variabile di <b>surplus</b> ${xh(nt.v)} (coefficiente −1).</li>`;
+    }).join("");
+    let basisTxt;
+    if (fb.error) basisTxt = `<p class="err">${esc(fb.error)}</p>`;
+    else if (fb.method === "phase1") {
+      const na = S.N + S.m, aname = j => (j < S.N ? xt(j) : `\\alpha_{${j - S.N + 1}}`);
+      const art = systemTex({ pre: "P^{(a)}", n: na, name: aname, head: "\\min\\ \\rho =", obj: allIdx(na).map(j => (j < S.N ? Z : Simplex.ONE)),
+        rows: S.A.map((r, i) => ({ a: [...r, ...S.A.map((_, l) => (l === i ? Simplex.ONE : Z))], rel: "=", rhs: S.b[i].tex() })), signs: [{ vars: allIdx(na), rel: "\\geq", rhs: "0" }] });
+      basisTxt = `${fb.fallback ? `<div class="banner warn"><b>La base data non va più bene</b> con questi coefficienti (${esc(fb.fallback)}): riparto dalla prima fase.</div>` : ""}<p>${fb.forced ? "Hai scelto di partire dalla prima fase." : fb.fallback ? "Senza la base data, serve una base ammissibile di partenza." : "Le colonne di A non contengono la matrice identità: non c'è una base ammissibile evidente."} Costruisco il <b>problema artificiale</b>, con una variabile artificiale α<sub>i</sub> ≥ 0 per ogni vincolo (b ≥ 0), e minimizzo ρ = eᵀα:</p>${texBlock(art)}
+        <p class="note">Con B = I (colonne delle α): ᾱ = b, x̄ = 0, ρ̄ = Σ b<sub>i</sub> = ${S.b.reduce((a, q) => a.add(q), Z).pretty()}. È una SBA di P<sup>(a)</sup>, quindi si risolve P<sup>(a)</sup> con la seconda fase. P<sup>(a)</sup> è sempre ammissibile e ρ ≥ 0, quindi ha ottimo finito ρ* ≥ 0: se ρ* &gt; 0 (P) è inammissibile, se ρ* = 0 si ottiene una SBA di (P).</p>`;
+    } else {
+      const bset = fb.basis.map(bn).join(", ");
+      basisTxt = {
+        user: `<p>Base fornita: ${CB} = {${bset}}. Le righe del tableau seguono quest'ordine.</p>`,
+        identity: `<p>Le colonne di {${bset}} formano la matrice identità e b ≥ 0, quindi ${CB} = {${bset}} è una base ammissibile: la forma standard è già in forma canonica rispetto a ${CB}.</p>`,
+      }[fb.method];
+    }
+    return `<section class="card">
+      <h2>1. Dal problema alla forma standard</h2>
+      <div class="layout">
+        <div><h3>Problema</h3>${texBlock(orig)}</div>
+        <div><h3>Forma standard</h3>${texBlock(std)}</div>
+      </div>
+      ${notes ? `<ul class="plain">${notes}</ul>` : `<p class="note">Il problema è già in forma standard.</p>`}
+      <h3>Base ammissibile iniziale</h3>${basisTxt}
+    </section>`;
+  }
+
+  // ---------- Duale ----------
+  const ytx = i => `y_{${i + 1}}`;
+  // ȳ su tutti i vincoli di (P) (quelli eliminati come ridondanti hanno y = 0), w̄ = bᵀȳ, σ = c − Aᵀȳ
+  function dualInfo(S, st) {
+    if (st._dual) return st._dual;
+    const S0 = state.S0, removed = S.removedRows || [];
+    const yr = Simplex.dualAt(S, st);
+    const y = [];
+    for (let l = 0, k = 0; l < S0.m; l++) y.push(removed.includes(l) ? Z : yr[k++]);
+    const w = y.reduce((a, v, l) => a.add(v.mul(S0.b[l])), Z);
+    const sigma = S0.c.map((cj, j) => cj.sub(y.reduce((a, v, l) => a.add(v.mul(S0.A[l][j])), Z)));
+    return (st._dual = { y, yr, w, sigma });
+  }
+  // y del duale del problema come scritto = fattore · ȳ del duale della forma standard
+  function origFactor(S0) {
+    const flips = S0.notes.filter(nt => nt.type === "flip").map(nt => nt.row);
+    return S0.b.map((_, l) => (S0.sense === "max" ? -1 : 1) * (flips.includes(l) ? -1 : 1));
+  }
+
+  function dualFormHTML(S0) {
+    const P = S0.P, max = P.sense === "max", n = S0.n0;
+    const sym = { "<=": "≤", ">=": "≥", "=": "=" };
+    // min: ≥ → y ≥ 0, ≤ → y ≤ 0; max: ≤ → y ≥ 0, ≥ → y ≤ 0; = → y libera
+    const sgn = r => (r.op === "=" ? 0 : (r.op === ">=") !== max ? 1 : -1);
+    const pos = [], neg = [], free = [];
+    P.rows.forEach((r, i) => [neg, free, pos][sgn(r) + 1].push(i));
+    const ysg = [];
+    if (pos.length) ysg.push({ vars: pos, rel: "\\geq", rhs: "0" });
+    if (neg.length) ysg.push({ vars: neg, rel: "\\leq", rhs: "0" });
+    if (free.length) ysg.push({ vars: free, rel: "\\text{libere}", rhs: "" });
+    // vincolo duale della variabile x_j: min → ≥0: ≤ c_j, ≤0: ≥ c_j, libera: = c_j; max → versi opposti
+    const crel = j => (S0.signs[j] === "free" ? "=" : (S0.signs[j] === "ge") !== max ? "\\leq" : "\\geq");
+    const mm = P.rows.length;
+    const orig = systemTex({ pre: "(D)", n: mm, name: ytx, head: `\\${max ? "min" : "max"}`, obj: P.rows.map(r => r.b),
+      rows: Array.from({ length: n }, (_, j) => ({ a: P.rows.map(r => r.a[j]), rel: crel(j), rhs: P.c[j].tex() })), signs: ysg });
+    const std = systemTex({ pre: "(D_{fs})", n: S0.m, name: ytx, head: "\\max", obj: S0.b,
+      rows: Array.from({ length: S0.N }, (_, j) => ({ a: S0.A.map(r => r[j]), rel: "\\leq", rhs: S0.c[j].tex() })), signs: [{ vars: allIdx(S0.m), rel: "\\text{libere}", rhs: "" }] });
+    const rel = P.rows.map((r, i) => `<li>vincolo ${i + 1} (${sym[r.op]}) → y<sub>${i + 1}</sub> ${["≤ 0", "libera", "≥ 0"][sgn(r) + 1]}</li>`).join("") +
+      (S0.hasSigns
+        ? S0.signs.map((sg, j) => `<li>x<sub>${j + 1}</sub> ${{ ge: "≥ 0", le: "≤ 0", free: "libera" }[sg]} → vincolo ${j + 1} del duale A<sub>${j + 1}</sub>ᵀy ${{ "\\leq": "≤", "\\geq": "≥", "=": "=" }[crel(j)]} c<sub>${j + 1}</sub></li>`).join("")
+        : `<li>ogni variabile x<sub>j</sub> ≥ 0 → vincolo j del duale A<sub>j</sub>ᵀy ${max ? "≥" : "≤"} c<sub>j</sub></li>`);
+    const fac = origFactor(S0);
+    const flipTxt = fac.some(v => v < 0)
+      ? `<p class="note">Il simplesso lavora sulla forma standard, quindi calcola le ȳ di (D). Le y del duale del problema come scritto sono y<sub>i</sub> = ${fac.map((v, l) => (v < 0 ? `−ȳ<sub>${l + 1}</sub>` : `ȳ<sub>${l + 1}</sub>`)).join(", ")}${max ? " (problema di max: la forma standard ha costi −c, quindi il duale cambia segno)" : ""}${S0.notes.some(nt => nt.type === "flip") ? "; i vincoli moltiplicati per −1 cambiano segno alla loro y" : ""}.</p>`
+      : `<p class="note">Qui le y dei due duali coincidono: il simplesso calcola direttamente le ȳ di (D).</p>`;
+    return `<section class="card">
+      <h2>Problema duale</h2>
+      <div class="layout">
+        <div><h3>Duale del problema</h3>${texBlock(orig)}<ul class="plain note">${rel}</ul></div>
+        <div><h3>Duale (D) della forma standard</h3>${texBlock(std)}<p class="note">Una variabile y<sub>i</sub> libera per ogni vincolo di uguaglianza e un vincolo A<sub>j</sub>ᵀy ≤ c<sub>j</sub> per ogni variabile, slack comprese: le colonne delle slack/surplus danno i vincoli di segno ±y<sub>i</sub> ≤ 0.</p></div>
+      </div>
+      ${flipTxt}
+    </section>`;
+  }
+
+  // ȳ superottima: bᵀȳ = cᵀx̄ ma qualche vincolo duale è violato (σ_j < 0), con (D) non dichiarato inammissibile
+  const isSuper = (S, st) => st.info.status !== "unbounded" && dualInfo(S, st).sigma.some(v => v.sign() < 0);
+
+  function dualBlockHTML(P, S, st, idx) {
+    const S0 = state.S0;
+    const head = `<h2 class="colh">Duale (D) <span class="note">della forma standard, in parallelo al primale</span></h2>`;
+    let h = `<div class="dualbox">`;
+    if (P.kind === "p1") {
+      h += head + `<p class="note">Nella prima fase la base è di P<sup>(a)</sup>, non di (P): il vettore complementare ȳ di (D) si costruisce dalla seconda fase.</p>`;
+      if (st.info.status === "optimal" && !st.z.isZero()) h += `<p><span class="badge b-red">(P) inammissibile</span> ⇒ (D) è superiormente illimitato oppure inammissibile (tabella dei casi possibili): il simplesso non dice quale dei due.</p>`;
+      return h + `</div>`;
+    }
+    const d = dualInfo(S, st), states = P.states;
+    const viol = d.sigma.map((v, j) => (v.sign() < 0 ? j : -1)).filter(j => j >= 0);
+    const sup = isSuper(S, st);
+    if (sup) h = `<div class="dualbox super">`;
+    h += head;
+    let banner = "";
+    if (st.info.status === "unbounded") banner = `<div class="banner bad"><b>(D) inammissibile</b> — (P) è illimitato inferiormente, quindi Ω(D) = ∅: ȳ viola ${viol.map(j => `σ${su(j)}`).join(", ")} e nessuna base può renderlo ammissibile.</div>`;
+    else if (sup) banner = `<div class="banner warn"><b>ȳ superottima</b> — bᵀȳ = cᵀx̄ = ${d.w.pretty()}, ma ȳ viola ${viol.length === 1 ? "il vincolo duale" : "i vincoli duali"} di ${viol.map(xh).join(", ")} (${viol.map(j => `σ${su(j)} = ${d.sigma[j].pretty()}`).join(", ")} &lt; 0): sta fuori da Ω(D), dal lato in cui bᵀy cresce. Diventa ammissibile solo quando ĉ<sub>N</sub> ≥ 0, cioè all'ottimo del primale.</div>`;
+    else if (st.info.status === "optimal") banner = `<div class="banner ok"><b>ȳ ottima per (D)</b> — ȳ ∈ Ω(D) e w* = bᵀy* = z* = ${d.w.pretty()}.</div>`;
+    const path = states.slice(0, idx + 1).map(s0 => dualInfo(S, s0).y);
+    const nxt = st.move && st.move.status === "step" && states[idx + 1] ? dualInfo(S, states[idx + 1]).y : null;
+    const legend = `<div class="legend"><span><i style="background:var(--region);opacity:.5"></i>regione ammissibile Ω(D)</span><span><i style="background:var(--purple)"></i>ȳ e vincoli duali delle variabili in base (attivi in ȳ)</span><span><i style="background:var(--red)"></i>b / curva di livello bᵀy = w̄ / percorso / vincoli violati (tratteggiati)</span>${sup ? `<span><i style="background:var(--orange)"></i>ȳ superottima</span>` : ""}</div>`;
+    const graph = S0.m === 2 ? dualSVG(S0, path, d.y, nxt, st.basis, d.w, viol, sup) + legend : `<p class="note">Il grafico del duale è disponibile solo con m = 2 vincoli (qui m = ${S0.m}).</p>`;
+    return h + `<div class="layout"><div>${graph}</div><div>${banner}${dualHTML(S, st, d)}</div></div></div>`;
+  }
+
+  function dualHTML(S, st, d) {
+    const S0 = state.S0, info = st.info;
+    const bd = basisData(S, st.basis);
+    const cB = st.basis.map(j => S.c[j]);
+    let h = `<div class="steps"><p><b>Vettore complementare</b> di x̄ rispetto a ${CB} = {${st.basis.map(bn).join(", ")}}:</p>`;
+    h += texBlock(`\\bar{y}^\\top = c_B^\\top B^{-1} = ${rowTex(cB)} ${matTex(bd.Binv)} = ${rowTex(d.yr)}`);
+    if ((S.removedRows || []).length) h += `<p class="note">I vincoli ${S.removedRows.map(r => r + 1).join(", ")} sono stati eliminati in prima fase: la loro ȳ vale 0, quindi ȳ = (${d.y.map(v => v.pretty()).join(", ")})ᵀ.</p>`;
+    h += `<p><b>w̄</b> = bᵀȳ = ${S0.b.map((q, l) => `${q.pretty()}·(${d.y[l].pretty()})`).join(" + ")} = ${d.w.pretty()} = z̄ = cᵀx̄</p>`;
+    h += `<p><b>Slack duali</b> σ = c − Aᵀȳ: ${d.sigma.map((v, j) => `σ${su(j)} = ${v.pretty()}`).join(", ")}</p>`;
+    h += `<p class="note">σ<sub>B</sub> = 0: ȳ soddisfa per uguaglianza i vincoli duali delle variabili in base (B<sup>T</sup>ȳ = c<sub>B</sub>). σ<sub>N</sub> = ĉ<sub>N</sub>: le slack degli altri vincoli duali sono la riga dei costi ridotti del tableau.</p>`;
+    const viol = d.sigma.map((v, j) => (v.sign() < 0 ? j : -1)).filter(j => j >= 0);
+    if (!viol.length) h += `<p><span class="badge b-ok">ȳ ∈ Ω(D)</span> tutti i vincoli A<sub>j</sub>ᵀȳ ≤ c<sub>j</sub> sono soddisfatti: σ ≥ 0 ⟺ ĉ<sub>N</sub> ≥ 0.</p>`;
+    else h += `<p><span class="badge b-red">ȳ ∉ Ω(D)</span> vincoli duali violati: ${viol.map(j => `A${su(j)}ᵀȳ ≤ c${su(j)} (σ${su(j)} = ${d.sigma[j].pretty()})`).join(", ")}. ȳ è <b>superottima</b>: bᵀȳ = cᵀx̄ ≥ bᵀy per ogni y ∈ Ω(D).</p>`;
+    const posx = st.x.map((v, j) => (v.sign() > 0 ? j : -1)).filter(j => j >= 0);
+    h += `<p><b>Complementarietà</b> x̄ᵀσ = Σ x̄<sub>j</sub>σ<sub>j</sub> = 0: dove x̄<sub>j</sub> &gt; 0 (${posx.map(xh).join(", ") || "nessuna"}) si ha σ<sub>j</sub> = 0, e le altre x̄<sub>j</sub> sono nulle.</p>`;
+    if (info.status === "optimal") {
+      h += `<p><span class="badge b-ok">Ottimo duale</span> ȳ = y* è ammissibile e complementare a x*, quindi ottima per (D): w* = bᵀy* = z* = ${d.w.pretty()} (dualità forte).</p>`;
+      h += `<p class="note">y*<sub>i</sub> è la variazione di z* per una variazione unitaria di b<sub>i</sub>${info.degenerate ? " (qui x* è degenere, quindi vale solo per variazioni in un verso)" : " (x* non è degenere)"}.</p>`;
+    } else if (info.status === "unbounded") {
+      h += `<p><span class="badge b-red">(D) inammissibile</span> (P) è illimitato inferiormente ⇒ per il corollario 2 della dualità debole Ω(D) = ∅: ogni ȳ costruito dal simplesso viola qualche vincolo duale.</p>`;
+    } else if (S0.m === 2) h += `<p class="note">La freccia verde nel grafico porta al ȳ della base successiva.</p>`;
+    const fac = origFactor(S0);
+    if (fac.some(v => v < 0)) h += `<p><b>Nel duale del problema come scritto</b>: y = (${d.y.map((v, l) => (fac[l] < 0 ? v.neg() : v).pretty()).join(", ")})ᵀ${S0.sense === "max" ? `, con valore min bᵀy = ${d.w.neg().pretty()} = valore del max` : ""}.</p>`;
+    return h + `</div>`;
+  }
+
+  // ---------- Rendering: tableau ----------
+  function tableauHTML(S, st, mv, cellClass) {
+    const { m, N } = S, T = st.T;
+    const k = mv && mv.status === "step" ? mv.k : mv && (mv.status === "unbounded" || mv.status === "ray") ? mv.k : -1;
+    const s = mv && mv.status === "step" ? mv.s : -1;
+    const optimal = st.info.status === "optimal";
+    let h = `<table class="tab"><tr><th></th>`;
+    for (let j = 0; j < N; j++) h += `<th class="${st.basis.includes(j) ? "basic" : ""}${j === 0 ? " vl" : ""}">${xh(j)}</th>`;
+    h += `<th class="vl vr">B⁻¹b</th>${mv && mv.ratios ? `<th></th>` : ""}</tr>`;
+    for (let i = 0; i <= m; i++) {
+      const cost = i === m;
+      h += `<tr class="${cost ? "costrow last" : i === 0 ? "first" : ""}"><td class="lab">${cost ? (PHASE === "p1" ? "ĉ / −ρ̄" : "ĉ / −z̄") : xh(st.basis[i])}</td>`;
+      for (let j = 0; j <= N; j++) {
+        const v = T[i][j];
+        const cls = [];
+        if (j === 0) cls.push("vl");
+        if (j === N) cls.push("vl", "vr");
+        if (i === s && j === k) cls.push("piv");
+        else if (i === s && !cost) cls.push("rowp");
+        else if (j === k && j < N) cls.push("colp");
+        if (cost && j < N && !st.basis.includes(j)) {
+          if (v.sign() < 0) cls.push("neg");
+          else if (v.isZero() && optimal) cls.push("zero");
+        }
+        if (cellClass) cls.push("cell", ...cellClass(i, j));
+        h += `<td class="${cls.join(" ")}" data-i="${i}" data-j="${j}">${v.pretty()}</td>`;
+      }
+      if (mv && mv.ratios) {
+        const r = !cost ? mv.ratios[i] : null;
+        const isMin = r && mv.delta && r.eq(mv.delta);
+        h += `<td class="ratio${isMin ? " min" : ""}">${r ? `${T[i][N].pretty()} / ${T[i][k].pretty()} = ${r.pretty()}` : cost ? "" : "—"}</td>`;
+      }
+      h += `</tr>`;
+    }
+    return h + `</table>`;
+  }
+
+  // ---------- Spiegazione delle celle (formule degli appunti) ----------
+  // ruoli: old = t_ij^(r), col = t_ik^(r), piv = t_sk^(r), new = t_sj^(r+1), use = dati usati in T^(0)
+  const RC = { old: "#3d8fd6", col: "#c47a2c", piv: "#d4505c", new: "#4f9a3a", use: "#a052c4" };
+  const paint = (role, x) => `\\textcolor{${RC[role]}}{${x}}`;
+  const par = q => (q.sign() < 0 ? `\\left(${q.tex()}\\right)` : q.tex());
+  const ix = (a, b) => (a > 9 || b > 9 ? `${a},${b}` : `${a}${b}`);
+  const tt = (r, i, j) => `t^{(${rl(r)})}_{${ix(i + 1, j + 1)}}`;
+
+  function explainCell(S, states, idx, i, j) {
+    const { m, N } = S, st = states[idx], T = st.T, v = T[i][j];
+    const cost = i === m, rhs = j === N;
+    const prevRoles = new Map(), curRoles = new Map();
+    const lines = [];   // righe LaTeX
+    const notes = [];   // osservazioni in testo
+    let title;
+    if (idx === 0 && S.fromPhase1 && !cost) {
+      // T^(0) della seconda fase: le righe dei vincoli si copiano dall'ultimo tableau della prima fase
+      const p1 = state.phases[0], pst = p1.states[p1.states.length - 1], last = p1.states.length - 1;
+      const ri = S.p1Rows[i], jj = rhs ? p1.S.N : j;
+      title = `t<sup>(0)</sup><sub>${i + 1}${j + 1}</sub> — copiato dalla prima fase`;
+      lines.push(`t^{(0)}_{${ix(i + 1, j + 1)}} = t^{(a_{${last}})}_{${ix(ri + 1, jj + 1)}} = ${v.tex()}`);
+      notes.push(`Le righe dei vincoli si copiano da T<sup>(a<sub>${last}</sub>)</sup> eliminando le colonne delle α${S.removedRows.length ? " e le righe dei vincoli ridondanti" : ""}.`);
+      prevRoles.set(`${ri},${jj}`, "old");
+      return { title, lines, notes, prevRoles, curRoles, r: 0, prev: { S: p1.S, st: pst, label: `a<sub>${last}</sub>`, art: p1.S.art, ph: "p1" } };
+    }
+    if (idx === 0) {
+      const bd = basisData(S, st.basis);
+      const isId = bd.Binv.every((r, a) => r.every((q, b) => q.eq(a === b ? Simplex.ONE : Z)));
+      if (!cost && !rhs) {
+        title = `Elemento t<sup>(${rh(0)})</sup><sub>${i + 1}${j + 1}</sub> = (B⁻¹A<sub>${j + 1}</sub>)<sub>${i + 1}</sub>: coefficiente di ${xh(j)} nel vincolo di ${xh(st.basis[i])}`;
+        if (isId) {
+          lines.push(`${tt(0, i, j)} = (B^{-1}A_{${j + 1}})_{${i + 1}} = (I\\,A_{${j + 1}})_{${i + 1}} = a_{${ix(i + 1, j + 1)}} = ${v.tex()}`);
+          notes.push("B = I (colonne della matrice identità): il tableau iniziale coincide con A.");
+        } else {
+          const terms = bd.Binv[i].map((q, l) => `${par(q)}\\cdot ${par(S.A[l][j])}`).join(" + ");
+          lines.push(`${tt(0, i, j)} = (B^{-1}A_{${j + 1}})_{${i + 1}} = \\sum_{l} (B^{-1})_{${i + 1}l}\\, a_{l${j + 1}} = ${terms} = ${v.tex()}`);
+        }
+        if (st.basis.includes(j)) notes.push(`${xh(j)} è in base: la sua colonna è il vettore unitario e<sub>${st.basis.indexOf(j) + 1}</sub>.`);
+      } else if (!cost && rhs) {
+        title = `Termine noto t<sup>(${rh(0)})</sup><sub>${i + 1},${N + 1}</sub> = x̄<sub>${CB}(${i + 1})</sub> = valore di ${xh(st.basis[i])}`;
+        if (isId) lines.push(`${tt(0, i, j)} = (B^{-1}b)_{${i + 1}} = b_{${i + 1}} = ${v.tex()}`);
+        else lines.push(`${tt(0, i, j)} = (B^{-1}b)_{${i + 1}} = ${bd.Binv[i].map((q, l) => `${par(q)}\\cdot ${par(S.b[l])}`).join(" + ")} = ${v.tex()}`);
+      } else if (cost && !rhs) {
+        title = `Costo ridotto ĉ<sub>${j + 1}</sub> di ${xh(j)}`;
+        if (st.basis.includes(j)) {
+          lines.push(`\\hat{c}_{${j + 1}} = 0 \\quad (${xt(j)} \\in \\mathcal{B})`);
+          notes.push("Le variabili in base hanno costo ridotto nullo.");
+        } else {
+          const cB = st.basis.map(b => S.c[b]);
+          const sum = st.basis.map((b, l) => `${par(cB[l])}\\cdot ${par(T[l][j])}`).join(" + ");
+          lines.push(`\\hat{c}_{${j + 1}} = c_{${j + 1}} - c_B^\\top B^{-1}A_{${j + 1}} = c_{${j + 1}} - \\sum_{l} c_{\\mathcal{B}(l)}\\, t^{(0)}_{l${j + 1}}`);
+          lines.push(`= ${par(S.c[j])} - \\left(${sum}\\right) = ${v.tex()}`);
+          for (let l = 0; l < m; l++) curRoles.set(`${l},${j}`, "use");
+          if (PHASE === "p1") notes.push("Prima fase: B = I (colonne delle α) e c<sub>B</sub> = e ⇒ ĉ<sub>j</sub> = −Σ<sub>i</sub> a<sub>ij</sub> per le x.");
+          else if (S.fromPhase1) notes.push("Seconda fase: la riga dei costi si ricalcola con i costi c del problema originale.");
+          else if (st.basis.every(b => S.c[b].isZero())) notes.push("c<sub>B</sub> = 0 (le slack non compaiono nella funzione obiettivo) ⇒ ĉ<sub>N</sub> = c<sub>N</sub>.");
+        }
+      } else {
+        title = "Angolo in basso a destra: −z̄";
+        const sum = st.basis.map((b, l) => `${par(S.c[b])}\\cdot ${par(T[l][N])}`).join(" + ");
+        lines.push(`-\\bar{z} = -c_B^\\top B^{-1}b = -\\sum_l c_{\\mathcal{B}(l)}\\,\\bar{x}_{\\mathcal{B}(l)} = -\\left(${sum}\\right) = ${v.tex()}`);
+        for (let l = 0; l < m; l++) curRoles.set(`${l},${N}`, "use");
+        notes.push(PHASE === "p1" ? `Prima fase: −ρ̄ = −Σ b<sub>i</sub> = ${v.pretty()}.` : `Quindi z̄ = ${st.z.pretty()} (cambio di segno).`);
+      }
+      return { title, lines, notes, prevRoles, curRoles, r: 0 };
+    }
+    // T^(r+1) ottenuto da T^(r) con l'operazione di pivot
+    const r = idx - 1, pst = states[r], P = pst.T, mv = pst.move, s = mv.s, k = mv.k;
+    const R1 = r + 1;
+    const where = cost ? (rhs ? "angolo −z̄" : `riga dei costi ridotti (ĉ<sub>${j + 1}</sub>)`) : rhs ? `termine noto della riga ${i + 1}` : `riga ${i + 1}, colonna ${xh(j)}`;
+    title = `t<sup>(${rh(R1)})</sup><sub>${i + 1}${j + 1}</sub> — ${where}`;
+    if (i === s) {
+      lines.push(`${tt(R1, i, j)} = \\frac{${tt(r, s, j)}}{${tt(r, s, k)}} = \\frac{${paint("old", P[s][j].tex())}}{${paint("piv", P[s][k].tex())}} = ${v.tex()}`);
+      prevRoles.set(`${s},${j}`, "old"); prevRoles.set(`${s},${k}`, "piv");
+      notes.push(`Riga di pivot: si divide tutta la riga ${s + 1} per l'elemento di pivot t<sub>${s + 1}${k + 1}</sub> = ${P[s][k].pretty()}.`);
+      if (j === k) notes.push("È l'elemento di pivot: diventa 1.");
+      if (P[s][k].eq(Simplex.ONE)) notes.push("Il pivot vale 1, quindi la riga si ricopia.");
+    } else {
+      const a = P[i][j], b = P[i][k], c = T[s][j];
+      lines.push(`${tt(R1, i, j)} = ${tt(r, i, j)} - ${tt(r, i, k)}\\cdot ${tt(R1, s, j)}`);
+      lines.push(`= ${paint("old", a.tex())} - ${paint("col", par(b))}\\cdot ${paint("new", par(c))} = ${v.tex()}`);
+      prevRoles.set(`${i},${j}`, "old"); prevRoles.set(`${i},${k}`, "col");
+      prevRoles.set(`${s},${j}`, "piv"); prevRoles.set(`${s},${k}`, "piv");
+      curRoles.set(`${s},${j}`, "new");
+      notes.push(`${tt0("new")} t<sup>(${rh(R1)})</sup><sub>${s + 1}${j + 1}</sub> = t<sup>(${rh(r)})</sup><sub>${s + 1}${j + 1}</sub> / t<sup>(${rh(r)})</sup><sub>${s + 1}${k + 1}</sub> = ${P[s][j].pretty()} / ${P[s][k].pretty()} è l'elemento della riga di pivot già aggiornata.`);
+      if (j === k) notes.push("Colonna di pivot: t<sub>ik</sub> − t<sub>ik</sub>·1 = 0, la colonna della variabile entrante diventa unitaria.");
+      else if (b.isZero()) notes.push(`t<sup>(${rh(r)})</sup><sub>${i + 1}${k + 1}</sub> = 0: questa riga non cambia.`);
+      else if (c.isZero()) notes.push(`La riga di pivot ha 0 in questa colonna: il valore non cambia${pst.basis.includes(j) ? ` (${xh(j)} resta in base)` : ""}.`);
+      if (cost && rhs) notes.push(`${PHASE === "p1" ? "ρ" : "z"} passa da ${pst.z.pretty()} a ${st.z.pretty()} (= ${PHASE === "p1" ? "ρ̄" : "z̄"} + ĉ<sub>${k + 1}</sub>·δ̄).`);
+    }
+    return { title, lines, notes, prevRoles, curRoles, r };
+  }
+  const tt0 = role => `<b style="color:${RC[role]}">●</b>`;
+
+  function explainHTML(S, states, idx, i, j) {
+    const e = explainCell(S, states, idx, i, j);
+    let h = `<p><b>${e.title}</b></p>${e.lines.map(texBlock).join("")}`;
+    if (e.notes.length) h += e.notes.map(n => `<p class="note">${n}</p>`).join("");
+    const mini = (pS, pst) => tableauHTML(pS, pst, null, (a, b) => { const ro = e.prevRoles.get(`${a},${b}`); return ro ? [`r-${ro}`] : []; }).replace('class="tab"', 'class="tab mini"').replace(/ cell/g, "");
+    if (e.prev) {
+      const keep = [ART, PHASE];
+      ART = e.prev.art; PHASE = e.prev.ph;
+      h += `<p class="note">${tt0("old")} cella corrispondente in T<sup>(${e.prev.label})</sup>, l'ultimo tableau della prima fase:</p>` + mini(e.prev.S, e.prev.st);
+      [ART, PHASE] = keep;
+    } else if (idx > 0) {
+      const pst = states[idx - 1];
+      h += `<p class="note">Da T<sup>(${rh(idx - 1)})</sup> (pivot t<sub>${pst.move.s + 1}${pst.move.k + 1}</sub>): ${tt0("old")} t<sub>ij</sub> &nbsp; ${tt0("col")} t<sub>ik</sub> &nbsp; ${tt0("piv")} riga/elemento di pivot</p>`;
+      h += mini(S, pst);
+    } else if (e.curRoles.size) h += `<p class="note">${tt0("use")} celle di T<sup>(${rh(0)})</sup> usate nel calcolo.</p>`;
+    return h;
+  }
+
+  function mainCellClass(S, idx) {
+    if (!state.sel || state.sel.i > S.m || state.sel.j > S.N) return () => [];
+    const e = explainCell(S, state.states, idx, state.sel.i, state.sel.j);
+    return (a, b) => {
+      const c = [];
+      if (a === state.sel.i && b === state.sel.j) c.push("sel");
+      const rl = e.curRoles.get(`${a},${b}`);
+      if (rl) c.push(`r-${rl}`);
+      return c;
+    };
+  }
+
+  function bindCells() {
+    const tab = $("maintab");
+    if (!tab) return;
+    let tip = $("tip");
+    if (!tip) { tip = document.createElement("div"); tip.id = "tip"; tip.className = "expl"; document.body.appendChild(tip); }
+    const { S, states, idx } = state;
+    let marked = [];
+    tab.querySelectorAll("td.cell").forEach(td => {
+      const i = +td.dataset.i, j = +td.dataset.j;
+      td.onmouseenter = () => {
+        tip.innerHTML = explainHTML(S, states, idx, i, j);
+        renderTex(tip);
+        tip.style.display = "block";
+        const rc = td.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+        let x = rc.right + 10, y = rc.top;
+        if (x + tw > innerWidth - 8) x = Math.max(8, rc.left - tw - 10);
+        if (y + th > innerHeight - 8) y = Math.max(8, innerHeight - th - 8);
+        tip.style.left = x + "px"; tip.style.top = y + "px";
+        explainCell(S, states, idx, i, j).curRoles.forEach((rl, key) => {
+          const [a, b] = key.split(",");
+          const el = tab.querySelector(`td[data-i="${a}"][data-j="${b}"]`);
+          if (el) { el.classList.add(`r-${rl}`); marked.push([el, `r-${rl}`]); }
+        });
+      };
+      td.onmouseleave = () => {
+        tip.style.display = "none";
+        marked.forEach(([el, c]) => { if (!(state.sel && el.classList.contains("sel"))) el.classList.remove(c); });
+        marked = [];
+        if (state.sel) mainCellClassRefresh();
+      };
+      td.onclick = () => {
+        state.sel = state.sel && state.sel.i === i && state.sel.j === j ? null : { i, j };
+        tip.style.display = "none";
+        render();
+      };
+    });
+  }
+  function mainCellClassRefresh() {
+    const tab = $("maintab"), f = mainCellClass(state.S, state.idx);
+    tab.querySelectorAll("td.cell").forEach(td => {
+      const want = f(+td.dataset.i, +td.dataset.j);
+      want.forEach(c => td.classList.add(c));
+    });
+  }
+
+  function tableauLatex(S, st, r, mv) {
+    const { m, N } = S, T = st.T;
+    const red = v => `\\textcolor{#e06c75}{${v}}`;
+    const k = mv && mv.status === "step" ? mv.k : -1, s = mv && mv.status === "step" ? mv.s : -1;
+    let out = `T^{(${rl(r)})} = \\begin{array}{|${"c".repeat(N)}|c|}\n\\hline\n`;
+    for (let i = 0; i <= m; i++) {
+      if (i === m) out += `\\hline\n`;
+      out += T[i].map((v, j) => (i === s && j === k ? red(v.toString()) : v.toString())).join(" & ") + ` \\\\\n`;
+    }
+    return out + `\\hline\n\\end{array}`;
+  }
+
+  // ---------- Rendering: dettagli del passo ----------
+  function stepHTML(S, st, r) {
+    const { m, N } = S;
+    const info = st.info, mv = st.move || null;
+    const T = st.T;
+    const fmtX = `(${st.x.map(v => v.pretty()).join(", ")})ᵀ`;
+    const zOrig = S.sense === "max" ? st.z.neg() : st.z;
+    let h = `<div class="steps">`;
+    h += `<p><b>Base</b> ${CB} = {${st.basis.map(bn).join(", ")}}, ${CN} = {${st.Nlist.map(bn).join(", ")}}</p>`;
+    if (PHASE === "p1") {
+      h += `<p><b>Soluzione di base</b> x̄ = (${st.x.slice(0, ART).map(v => v.pretty()).join(", ")})ᵀ, ᾱ = (${st.x.slice(ART).map(v => v.pretty()).join(", ")})ᵀ</p>`;
+      h += `<p><b>ρ̄</b> = eᵀᾱ = ${st.z.pretty()}</p>`;
+    } else {
+      if (S.fromPhase1 && r === 0) h += `<p><span class="badge b-blue">Dalla prima fase</span> stesse righe dell'ultimo tableau di P<sup>(a)</sup> senza le colonne delle α${S.removedRows.length ? ` e senza ${S.removedRows.length === 1 ? "il vincolo ridondante" : "i vincoli ridondanti"} ${S.removedRows.map(r0 => r0 + 1).join(", ")}` : ""}; riga dei costi ricalcolata con c: ĉ<sub>j</sub> = c<sub>j</sub> − c<sub>B</sub>ᵀB⁻¹A<sub>j</sub>.</p>`;
+      h += `<p><b>Soluzione di base</b> x̄ = ${fmtX}</p>`;
+      if (S.hasSigns) h += `<p class="note">Nelle variabili del problema: x = (${origX(S, st.x).map(v => v.pretty()).join(", ")})ᵀ${S.vars.some(v => v.suf === "⁺") ? " (x<sub>j</sub> = x<sub>j</sub><sup>+</sup> − x<sub>j</sub><sup>−</sup>)" : ""}${S.vars.some(v => v.suf === "′") ? " (x<sub>j</sub> = −x<sub>j</sub>′)" : ""}</p>`;
+      h += `<p><b>z̄</b> = cᵀx̄ = ${st.z.pretty()}${S.sense === "max" ? ` &nbsp;→&nbsp; valore del max = ${zOrig.pretty()}` : ""}</p>`;
+    }
+    if (info.degenerate) h += `<p><span class="badge b-orange">SBA degenere</span> una variabile in base vale 0.</p>`;
+
+    const nb = st.Nlist.slice().sort((a, b) => a - b);
+    const ctxt = nb.map(j => `${ch(j)} = ${T[m][j].pretty()}`).join(", ");
+    h += `<p><b>Test di ottimalità</b>: ${ctxt}. `;
+    if (info.status === "optimal" && PHASE === "p1") return h + p1EndHTML(S, st, r) + `</div>`;
+    if (info.status === "optimal") {
+      h += `Tutti ≥ 0 ⇒ <b>STOP</b>.</p>`;
+      if (info.zeroN.length) {
+        h += `<p><span class="badge b-blue">Infinite soluzioni ottime</span> ${info.zeroN.map(j => `${ch(j)}`).join(", ")} = 0 per una variabile fuori base: perturbandola z non cambia${info.degenerate ? " (con SBA degenere potrebbe essere lo stesso punto)" : ""}.</p>`;
+        h += `<p>${info.zeroN.map(j => `<button class="explore" data-k="${j}">Esplora: fai entrare ${xh(j)}</button>`).join(" ")}</p>`;
+      } else h += `<p><span class="badge b-ok">Soluzione ottima unica</span> tutti i costi ridotti fuori base sono &gt; 0.</p>`;
+      h += `<p>x* = ${fmtX}, z* = ${st.z.pretty()}${S.sense === "max" ? ` (max = ${zOrig.pretty()})` : ""}</p>`;
+    } else {
+      h += `Esiste ĉ &lt; 0 ⇒ ${info.degenerate ? "la condizione è solo sufficiente (SBA degenere): proseguo" : "non ottima, proseguo"}.</p>`;
+    }
+    const mvv = mv || (["unbounded", "cycle", "cap"].includes(info.status) ? info : null);
+    if (mvv && mvv.k != null) {
+      const k = mvv.k;
+      if (mvv.forced) h += `<p><b>Entrante</b>: ${xh(k)} (costo ridotto nullo, ottimo alternativo).</p>`;
+      else if (state.rule === "bland") h += `<p><b>Entrante (Bland)</b>: indice minimo tra {${info.neg.map(bn).join(", ")}} ⇒ k = ${k + 1}, entra ${xh(k)}.</p>`;
+      else h += `<p><b>Entrante (massimo decremento)</b>: ĉ più negativo = ${T[m][k].pretty()} ⇒ k = ${k + 1}, entra ${xh(k)}${mvv.kTies.length > 1 ? ` <span class="badge b-orange">parità tra ${mvv.kTies.map(xh).join(", ")}: scelgo l'indice minore</span>` : ""}.</p>`;
+      h += `<p><b>Direzione</b> d = B⁻¹A${sub(k + 1)} = colonna di ${xh(k)}: ${mvv.d.map((v, i) => `${xh(st.basis[i])}: ${v.pretty()}`).join(", ")}</p>`;
+      if (mvv.status === "unbounded" || mvv.status === "ray") {
+        h += `<p><b>Test di illimitatezza</b>: d<sub>i</sub> ≤ 0 per ogni i ⇒ <span class="badge b-red">${mvv.status === "ray" ? "semiretta di soluzioni ottime" : "problema illimitato inferiormente"}</span></p>`;
+        if (mvv.status === "unbounded") h += `<p>Lungo x = x̄ + δ·(direzione), δ → ∞, z → −∞${S.sense === "max" ? " (il max → +∞)" : ""}.</p>`;
+      } else if (mvv.status === "step" || mvv.status === "cycle" || mvv.status === "cap") {
+        const rs = mvv.ratios.map((q, i) => (q ? `${xbar(st.basis[i])}/d${sub(i + 1)} = ${q.pretty()}` : null)).filter(Boolean);
+        h += `<p><b>δ̄</b> = min{${rs.join(", ")}} = ${mvv.delta.pretty()}</p>`;
+        h += `<p><b>Uscente</b>: i* = ${mvv.s + 1} ⇒ h = ${CB}(${mvv.s + 1}) = ${bn(mvv.h)}, esce ${xh(mvv.h)}${mvv.tieRows.length > 1 ? ` <span class="badge b-orange">parità tra le righe ${mvv.tieRows.map(i => i + 1).join(", ")}: scelgo i minore ⇒ la nuova SBA è degenere</span>` : ""}</p>`;
+        if (mvv.degStep) h += `<p><span class="badge b-orange">Cambio di base degenere</span> δ̄ = 0: il punto non cambia, cambia solo la base.</p>`;
+        h += `<p><b>Nuovo valore</b> ${PHASE === "p1" ? "ρ = ρ̄" : "z = z̄"} + ${ch(k)}·δ̄ = ${st.z.pretty()} + (${T[m][k].pretty()})·${mvv.delta.pretty()} = ${mvv.newZ.pretty()}</p>`;
+        if (mv && mv.ops) h += opsHTML(m, mv, r);
+        if (info.status === "cycle") h += `<p><span class="badge b-red">Ciclo</span> questa base è già comparsa: con questa regola l'algoritmo cicla. Prova la regola di Bland.</p>`;
+        if (info.status === "cap") h += `<p class="err">Raggiunto il limite di iterazioni.</p>`;
+      }
+    }
+    return h + `</div>`;
+  }
+
+  function opsHTML(m, mv, r) {
+    const ps = mv.ps.eq(Simplex.ONE) ? `R${sub(mv.s + 1)}` : `R${sub(mv.s + 1)} / ${mv.ps.pretty()}`;
+    return `<p><b>Pivot</b> t${sub(mv.s + 1)}${sub(mv.k + 1)} = ${mv.ps.pretty()} ⇒ T<sup>(${rh(r + 1)})</sup>:</p><ul class="ops"><li>R${sub(mv.s + 1)}′ = ${ps}</li>` +
+      mv.ops.map(o => `<li>${o.i === m ? "R<sub>ĉ</sub>" : `R${sub(o.i + 1)}`}′ = ${o.i === m ? "R<sub>ĉ</sub>" : `R${sub(o.i + 1)}`} ${o.f.sign() < 0 ? "+ " + o.f.neg().pretty() : "− " + o.f.pretty()}·R${sub(mv.s + 1)}′</li>`).join("") + `</ul>`;
+  }
+
+  // Fine della prima fase: ammissibilità, alpha in base a valore nullo, passaggio alla seconda fase.
+  function p1EndHTML(S, st, r) {
+    const { m } = S, mv = st.move, T = st.T;
+    let h = st.info.neg.length ? `ρ̄ = 0 è il minimo possibile (ρ ≥ 0) ⇒ <b>STOP</b>.</p>` : `Tutti ≥ 0 ⇒ <b>STOP</b>.</p>`;
+    if (!st.z.isZero()) {
+      return h + `<p><span class="badge b-red">Problema inammissibile</span> ρ* = ${st.z.pretty()} &gt; 0 ⇒ Ω(P) = ∅: nessun x ≥ 0 soddisfa Ax = b, e l'algoritmo si arresta.</p>`;
+    }
+    h += `<p><span class="badge b-ok">ρ* = 0 ⇒ Ω(P) ≠ ∅</span> quindi α* = 0.</p>`;
+    if (mv && mv.status === "exchange") {
+      const i = mv.s, a = mv.h - ART + 1;
+      h += `<p><span class="badge b-orange">α<sub>${a}</sub> in base a valore nullo</span> (riga ${i + 1}): la soluzione ottima di P<sup>(a)</sup> è degenere.</p>`;
+      h += `<p><b>Cambio di base degenere</b>: serve una colonna A<sub>k</sub> fuori base con (B⁻¹A<sub>k</sub>)<sub>${i + 1}</sub> ≠ 0. Non serve che sia &gt; 0: il punto non cambia (δ̄ = 0). Candidate:</p>`;
+      h += `<p>${mv.cands.map(j => `<button class="exch${j === mv.k ? " on" : ""}" data-ex="${mv.ex}" data-k="${j}">entra ${xh(j)} (t<sub>${i + 1}${j + 1}</sub> = ${T[i][j].pretty()})</button>`).join(" ")}</p>`;
+      h += `<p><b>Uscente</b>: α<sub>${a}</sub>. Entra ${xh(mv.k)}.</p>`;
+      if (mv.ops) h += opsHTML(m, mv, r);
+      return h;
+    }
+    (st.redundant || []).forEach(i => {
+      const a = st.basis[i] - ART + 1;
+      h += `<p><span class="badge b-orange">Vincolo ridondante</span> α<sub>${a}</sub> è in base a valore nullo nella riga ${i + 1}, ma tutti i coefficienti delle x in quella riga sono 0: la riga a<sub>${a}</sub>ᵀ di A dipende linearmente dalle altre (rango(A) = m − 1). Elimino il vincolo ${a} e la variabile α<sub>${a}</sub>.</p>`;
+    });
+    const xb = st.basis.filter((j, i) => !(st.redundant || []).includes(i));
+    h += `<p><b>Fine della prima fase</b>: le α sono fuori base${(st.redundant || []).length ? " (a parte quelle dei vincoli eliminati)" : ""}, quindi ${CB} = {${xb.map(bn).join(", ")}} è una base ammissibile per (P) con x̄ = (${st.x.slice(0, ART).map(v => v.pretty()).join(", ")})ᵀ.</p>`;
+    h += `<p>Seconda fase: tolgo le colonne delle α e ricalcolo la riga dei costi con i costi c del problema originale.</p>`;
+    return h;
+  }
+
+  function canonicalHTML(S, st) {
+    const { m, N } = S, T = st.T;
+    const nb = st.Nlist;
+    const obj = systemTex({ pre: `${st.z.tex()} + `, n: N, name: xt, head: "\\min", obj: T[m].slice(0, N), objKeep: j => nb.includes(j),
+      rows: st.basis.map((_, i) => ({ a: T[i].slice(0, N), rel: "=", rhs: T[i][N].tex() })), signs: [{ vars: allIdx(N), rel: "\\geq", rhs: "0" }] });
+    const bd = basisData(S, st.basis);
+    const Nm = S.A.map(r => nb.map(j => r[j]));
+    const BinvN = matMul(bd.Binv, Nm);
+    const cB = st.basis.map(j => S.c[j]), cN = nb.map(j => S.c[j]);
+    const cHat = nb.map(j => T[m][j]);
+    const lab = (pre, set) => `(${set.map(j => (pre === "x" ? xt(j) : `${pre}_{${it(j)}}`)).join(", ")})`;
+    const mats = [
+      `\\mathcal{B} = ${setTex(st.basis)} \\quad B = ${matTex(bd.B)} \\qquad \\mathcal{N} = ${setTex(nb)} \\quad N = ${matTex(Nm)}`,
+      `c_B^\\top = ${rowTex(cB)} \\qquad c_N^\\top = ${rowTex(cN)} \\qquad B^{-1} = ${matTex(bd.Binv)}`,
+      `\\bar{x}_B = B^{-1}b = ${lab("x", st.basis)}^\\top = ${rowTex(bd.xB)}^\\top \\qquad B^{-1}N = ${matTex(BinvN)}`,
+      `\\hat{c}_N^\\top = c_N^\\top - c_B^\\top B^{-1}N = ${lab("\\hat{c}", nb)} = ${rowTex(cHat)}`,
+    ];
+    return `<details open><summary>Forma canonica rispetto a ${CB} = {${st.basis.map(bn).join(", ")}}</summary>${texBlock(obj)}</details>
+      <details><summary>Calcolo matriciale (B, N, B⁻¹, ĉ<sub>N</sub>)</summary>${mats.map(texBlock).join("")}</details>`;
+  }
+
+  // ---------- Grafico 2D ----------
+  // Grafico generico nel piano. sp: { cons: [{ a, b, op, label, hl }], halfs, names, obj: { c, levelLabel, vecLabel } | null,
+  //   path, p1count, labels, cur, curLabel(ok), curColor, next, ray, rayLabel, pre }
+  function planeSVG(sp) {
+    const W = 600, H = 470, M = 26, pre = sp.pre || "";
+    const cons = sp.cons;
+    const halfs = [...(sp.halfs || [])];
+    cons.forEach(c => {
+      if (c.op !== ">=") halfs.push({ a: c.a, b: c.b });
+      if (c.op !== "<=") halfs.push({ a: [-c.a[0], -c.a[1]], b: -c.b });
+    });
+    const lines = [...cons.map(c => ({ a: c.a, b: c.b })), { a: [1, 0], b: 0 }, { a: [0, 1], b: 0 }];
+    const eps = 1e-9;
+    const feas = p => halfs.every(hp => hp.a[0] * p[0] + hp.a[1] * p[1] <= hp.b + 1e-7);
+    const pts = [];
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+      const [a1, b1] = lines[i].a, [a2, b2] = lines[j].a, det = a1 * b2 - a2 * b1;
+      if (Math.abs(det) < eps) continue;
+      const p = [(lines[i].b * b2 - lines[j].b * b1) / det, (a1 * lines[j].b - a2 * lines[i].b) / det];
+      if (feas(p)) pts.push(p);
+    }
+    const path = sp.path, cur = sp.cur;
+    const bb = [...pts, ...path, [0, 0]];
+    if (sp.next) bb.push(sp.next);
+    let x0 = Math.min(...bb.map(p => p[0])), x1 = Math.max(...bb.map(p => p[0]));
+    let y0 = Math.min(...bb.map(p => p[1])), y1 = Math.max(...bb.map(p => p[1]));
+    const span0 = Math.max(x1 - x0, y1 - y0, 1);
+    // regione illimitata: clip su un box molto più grande e guardo da che parte tocca il bordo
+    const big = clip(rect(x0 - 10 * span0, x1 + 10 * span0, y0 - 10 * span0, y1 + 10 * span0), halfs);
+    const ext = 0.6 * span0, far0 = 5 * span0;
+    if (big.some(p => p[0] > x1 + far0)) x1 += ext;
+    if (big.some(p => p[0] < x0 - far0)) x0 -= ext;
+    if (big.some(p => p[1] > y1 + far0)) y1 += ext;
+    if (big.some(p => p[1] < y0 - far0)) y0 -= ext;
+    const pad = 0.18 * span0 + 0.4;
+    x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    const lock = state && state.lockView && state.lockView[pre || "p"];
+    if (lock) [x0, x1, y0, y1] = lock;   // mentre si trascina uno slider la vista resta ferma
+    if (sp.view) [x0, x1, y0, y1] = sp.view;
+    // stessa scala sui due assi
+    const sc = Math.min((W - 2 * M) / (x1 - x0), (H - 2 * M) / (y1 - y0));
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    x0 = cx - (W - 2 * M) / 2 / sc; x1 = cx + (W - 2 * M) / 2 / sc;
+    y0 = cy - (H - 2 * M) / 2 / sc; y1 = cy + (H - 2 * M) / 2 / sc;
+    const X = x => M + (x - x0) * sc, Y = y => H - M - (y - y0) * sc;
+    const f = v => v.toFixed(1);
+    const view = rect(x0, x1, y0, y1);
+    const mk = (id, col) => `<marker id="${pre}${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" style="stroke:var(${col})" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>`;
+    let g = `<svg class="plot" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>${mk("ar", "--line")}${mk("arr", "--red")}${mk("aro", "--orange")}${mk("arg", "--green")}${mk("arp", "--purple")}</defs>`;
+    // griglia
+    const step = niceStep((x1 - x0) / 9);
+    let grid = "", ticks = "";
+    for (let v = Math.ceil(x0 / step) * step; v <= x1; v += step) {
+      grid += `<line x1="${f(X(v))}" y1="${M}" x2="${f(X(v))}" y2="${H - M}"/>`;
+      if (Math.abs(v) > step / 2) ticks += `<text style="font-size:11px;opacity:.7" x="${f(X(v))}" y="${f(Math.min(H - M + 10, Math.max(M, Y(0) + 13)))}">${fmtN(v)}</text>`;
+    }
+    for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) {
+      grid += `<line x1="${M}" y1="${f(Y(v))}" x2="${W - M}" y2="${f(Y(v))}"/>`;
+      if (Math.abs(v) > step / 2) ticks += `<text style="font-size:11px;opacity:.7;text-anchor:end" x="${f(Math.max(M + 14, X(0) - 7))}" y="${f(Y(v))}">${fmtN(v)}</text>`;
+    }
+    g += `<g style="stroke:var(--grid)" stroke-width="1">${grid}</g>`;
+    // regione ammissibile
+    const reg = clip(view, halfs);
+    if (reg.length >= 2) g += `<polygon points="${reg.map(p => `${f(X(p[0]))},${f(Y(p[1]))}`).join(" ")}" style="fill:var(--region);stroke:var(--region)" fill-opacity=".28" stroke-width="${reg.length < 3 ? 4 : 1}" stroke-opacity=".6"/>`;
+    if (sp.under) g += sp.under(X, Y, view, f);
+    // assi
+    g += `<line x1="${M}" y1="${f(Y(0))}" x2="${W - 8}" y2="${f(Y(0))}" style="stroke:var(--line)" stroke-width="2" marker-end="url(#${pre}ar)"/>`;
+    g += `<line x1="${f(X(0))}" y1="${H - M}" x2="${f(X(0))}" y2="8" style="stroke:var(--line)" stroke-width="2" marker-end="url(#${pre}ar)"/>`;
+    g += `<text style="font-size:14px;font-weight:500" x="${W - 12}" y="${f(Y(0) - 14)}">${sp.names[0]}</text><text style="font-size:14px;font-weight:500" x="${f(X(0) + 16)}" y="12">${sp.names[1]}</text>`;
+    g += ticks;
+    // rette dei vincoli
+    const labT = [0.82, 0.2, 0.62, 0.38, 0.9, 0.1, 0.7, 0.3];
+    cons.forEach((c, i) => {
+      const seg = clipLine(c.a, c.b, view);
+      if (!seg) return;
+      const [p, q] = seg;
+      const col = c.viol ? "var(--red)" : c.hl ? "var(--purple)" : "var(--line)";
+      g += `<line x1="${f(X(p[0]))}" y1="${f(Y(p[1]))}" x2="${f(X(q[0]))}" y2="${f(Y(q[1]))}" style="stroke:${col}" stroke-width="${c.hl || c.viol ? 2.8 : 2.2}" stroke-linecap="round"${c.viol ? ` stroke-dasharray="9 5"` : ""}/>`;
+      g += lineLabel(X, Y, p, q, labT[i % labT.length], c.label, col);
+    });
+    // funzione obiettivo: vettore dei costi dall'origine e curva di livello per il punto corrente
+    const c = sp.obj ? sp.obj.c : null;
+    if (c && Math.hypot(c[0], c[1]) > eps) {
+      const seg = cur ? clipLine(c, c[0] * cur[0] + c[1] * cur[1], view) : null;
+      if (seg) {
+        g += `<line id="${pre}lvl" x1="${f(X(seg[0][0]))}" y1="${f(Y(seg[0][1]))}" x2="${f(X(seg[1][0]))}" y2="${f(Y(seg[1][1]))}" style="stroke:var(--red)" stroke-width="2" stroke-dasharray="7 5"/>`;
+        g += lineLabel(X, Y, seg[0], seg[1], 0.15, sp.obj.levelLabel, "var(--red)", `${pre}lvllbl`);
+      }
+      const L = 1.1 * step / Math.hypot(c[0], c[1]);
+      const tip = [c[0] * L, c[1] * L];
+      g += `<line x1="${f(X(0))}" y1="${f(Y(0))}" x2="${f(X(tip[0]))}" y2="${f(Y(tip[1]))}" style="stroke:var(--red)" stroke-width="2.4" marker-end="url(#${pre}arr)"/>`;
+      const left = tip[0] < 0 && X(tip[0]) > 130;
+      g += `<text style="font-size:12px;fill:var(--red);text-anchor:${left ? "end" : "start"};paint-order:stroke;stroke:var(--panel);stroke-width:3px" x="${f(X(tip[0]) + (left ? -6 : 6))}" y="${f(Y(tip[1]) + (tip[1] < 0 ? 10 : -10))}">${sp.obj.vecLabel}</text>`;
+    }
+    // percorso già fatto
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9) continue;
+      const p1 = i < (sp.p1count || 0);
+      g += `<line ${i === path.length - 1 ? `id="${pre}lastArrow" ` : ""}x1="${f(X(a[0]))}" y1="${f(Y(a[1]))}" x2="${f(X(b[0]))}" y2="${f(Y(b[1]))}" style="stroke:var(${p1 ? "--orange" : "--red"})" stroke-width="3.2"${p1 ? ` stroke-dasharray="7 4"` : ""} marker-end="url(#${pre}${p1 ? "aro" : "arr"})"/>`;
+    }
+    path.slice(0, -1).forEach((p, i) => {
+      g += `<circle cx="${f(X(p[0]))}" cy="${f(Y(p[1]))}" r="4" style="fill:var(--line)"/>`;
+      g += `<text style="font-size:11px;opacity:.85" x="${f(X(p[0]) - 12)}" y="${f(Y(p[1]) + 12)}">${sp.labels[i]}</text>`;
+    });
+    // prossima mossa / semiretta
+    let ray = null;
+    if (cur && sp.next && Math.hypot(sp.next[0] - cur[0], sp.next[1] - cur[1]) > 1e-9)
+      g += `<line id="${pre}nextArrow" x1="${f(X(cur[0]))}" y1="${f(Y(cur[1]))}" x2="${f(X(sp.next[0]))}" y2="${f(Y(sp.next[1]))}" style="stroke:var(--green)" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#${pre}arg)"/>`;
+    if (cur && sp.ray && Math.hypot(sp.ray[0], sp.ray[1]) > eps) {
+      const far = 3 * (x1 - x0);
+      const seg = clipSeg(cur, [cur[0] + sp.ray[0] * far, cur[1] + sp.ray[1] * far], view);
+      if (seg) {
+        g += `<line x1="${f(X(seg[0][0]))}" y1="${f(Y(seg[0][1]))}" x2="${f(X(seg[1][0]))}" y2="${f(Y(seg[1][1]))}" style="stroke:var(--red)" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#${pre}arr)"/>`;
+        g += lineLabel(X, Y, seg[0], seg[1], 0.55, sp.rayLabel, "var(--red)", `${pre}raylbl`);
+        ray = seg[1];
+      }
+    }
+    if (sp.over) g += sp.over(X, Y, view, f);
+    // punto corrente
+    const col = sp.curColor || "var(--green)";
+    geos[pre || "p"] = { X, Y, view, c, ray, bounds: [x0, x1, y0, y1] };
+    if (!cur) return g + `</svg>`;
+    if (sp.ring) g += `<circle id="${pre}ring" cx="${f(X(cur[0]))}" cy="${f(Y(cur[1]))}" r="13" style="fill:none;stroke:${col}" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+    g += `<circle id="${pre}cur" cx="${f(X(cur[0]))}" cy="${f(Y(cur[1]))}" r="6.5" style="fill:${col};stroke:var(--bg)" stroke-width="1.5"/>`;
+    const right = X(cur[0]) < W * 0.6;
+    g += `<text id="${pre}curlbl" style="font-size:12px;fill:${col};font-weight:600;text-anchor:${right ? "start" : "end"};paint-order:stroke;stroke:var(--panel);stroke-width:4px" x="${f(X(cur[0]) + (right ? 11 : -11))}" y="${f(Y(cur[1]) - 13)}">${esc(sp.curLabel(feas(cur)))}</text>`;
+    geos[pre || "p"] = { X, Y, view, c, ray, bounds: [x0, x1, y0, y1] };
+    return g + `</svg>`;
+  }
+
+  // Grafico del primale. S: forma standard originale (geometria); states/idx: fase corrente; extra: { path, p1count, labels, phase1 }
+  function graphSVG(S, states, idx, extra) {
+    const st = states[idx];
+    const xo = origX(S, st.x);
+    const cur = [xo[0].toNumber(), xo[1].toNumber()];
+    const cons = S.P.rows.map((r, i) => ({ a: r.a.map(q => q.toNumber()), b: r.b.toNumber(), op: r.op, label: S.slackOf[i] >= 0 ? `${xv(S.slackOf[i])} = 0` : `vincolo ${i + 1}` }));
+    const cq = S.P.c.map(q => (S.sense === "max" ? q.neg() : q));   // costi della forma di min nelle variabili originali
+    const c = [cq[0].toNumber(), cq[1].toNumber()];
+    let next = null, ray = null;
+    const mv = st.move || (st.info.status === "unbounded" ? st.info : null);
+    if (mv && mv.k != null) {
+      // direzione nella forma standard (x_k = 1, x_B = −d) riportata alle variabili originali
+      const ds = st.x.map(() => Z);
+      ds[mv.k] = Simplex.ONE;
+      st.basis.forEach((bj, i) => (ds[bj] = mv.d[i].neg()));
+      const dq = origX(S, ds), dir = [dq[0].toNumber(), dq[1].toNumber()];
+      if (mv.status === "step") next = [cur[0] + dir[0] * mv.delta.toNumber(), cur[1] + dir[1] * mv.delta.toNumber()];
+      else ray = dir;
+    }
+    return planeSVG({
+      cons, halfs: [0, 1].filter(j => S.signs[j] !== "free").map(j => ({ a: j === 0 ? [S.signs[j] === "le" ? 1 : -1, 0] : [0, S.signs[j] === "le" ? 1 : -1], b: 0 })), names: ["x₁", "x₂"],
+      obj: extra.phase1 ? null : { c, levelLabel: `${objLabel([cq[0], cq[1]], oxv)} = ${st.z.pretty()}`, vecLabel: `c = (${cq[0].pretty()}, ${cq[1].pretty()})` },
+      path: extra.path, p1count: extra.p1count, labels: extra.labels, cur, next, ray, rayLabel: "semiretta: z → −∞",
+      curLabel: ok => `x̄ = (${(extra.phase1 ? st.x.slice(0, S.N) : st.x).map(v => v.pretty()).join(", ")})ᵀ${S.hasSigns ? `  → (x₁, x₂) = (${xo[0].pretty()}, ${xo[1].pretty()})` : ""}${extra.phase1 && !ok ? "  ∉ Ω(P)" : ""}`,
+    });
+  }
+
+  // Grafico del duale della forma standard (solo m = 2): vincoli A_j^T y <= c_j, uno per variabile del primale.
+  function dualSVG(S0, path, cur, next, basis, w, viol = [], sup = false) {
+    const cons = Array.from({ length: S0.N }, (_, j) => ({ a: [S0.A[0][j].toNumber(), S0.A[1][j].toNumber()], b: S0.c[j].toNumber(), op: "<=", label: `σ${su(j)} = 0${viol.includes(j) ? " (violato)" : ""}`, hl: basis.includes(j), viol: viol.includes(j) }));
+    const yv = i => `y${sub(i + 1)}`;
+    return planeSVG({
+      cons, names: ["y₁", "y₂"], pre: "d",
+      obj: { c: [S0.b[0].toNumber(), S0.b[1].toNumber()], levelLabel: `${objLabel([S0.b[0], S0.b[1]], yv)} = ${w.pretty()}`, vecLabel: `b = (${S0.b[0].pretty()}, ${S0.b[1].pretty()})` },
+      path: path.map(p => p.map(q => q.toNumber())), labels: path.map((_, i) => `${i}`),
+      cur: cur.map(q => q.toNumber()), next: next ? next.map(q => q.toNumber()) : null, curColor: sup ? "var(--orange)" : "var(--purple)", ring: sup,
+      curLabel: ok => `ȳ = (${cur.map(v => v.pretty()).join(", ")})ᵀ${ok ? "  ∈ Ω(D)" : sup ? "  superottima" : "  ∉ Ω(D)"}`,
+    });
+  }
+  function objLabel(coefs, name) {
+    let out = "";
+    [0, 1].forEach(j => {
+      const q = coefs[j];
+      if (q.isZero()) return;
+      const neg = q.sign() < 0, a = neg ? q.neg() : q;
+      const co = a.eq(Simplex.ONE) ? "" : a.pretty();
+      out += out === "" ? (neg ? "−" : "") : (neg ? " − " : " + ");
+      out += co + name(j);
+    });
+    return out || "0";
+  }
+  function lineLabel(X, Y, p, q, t, text, color, id = "") {
+    const P1 = [X(p[0]), Y(p[1])], P2 = [X(q[0]), Y(q[1])];
+    let ang = Math.atan2(P2[1] - P1[1], P2[0] - P1[0]) * 180 / Math.PI;
+    if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    const len = Math.hypot(P2[0] - P1[0], P2[1] - P1[1]) || 1;
+    let nx = -(P2[1] - P1[1]) / len, ny = (P2[0] - P1[0]) / len;
+    if (ny > 0) { nx = -nx; ny = -ny; }
+    const x = P1[0] + (P2[0] - P1[0]) * t + nx * 10, y = P1[1] + (P2[1] - P1[1]) * t + ny * 10;
+    return `<text ${id ? `id="${id}" ` : ""}style="font-size:12px;fill:${color};paint-order:stroke;stroke:var(--panel);stroke-width:3px" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})">${esc(text)}</text>`;
+  }
+  function rect(x0, x1, y0, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+  function clip(poly, halfs) {
+    for (const { a, b } of halfs) {
+      const out = [];
+      const val = p => a[0] * p[0] + a[1] * p[1] - b;
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length], vp = val(p), vq = val(q);
+        if (vp <= 1e-9) out.push(p);
+        if ((vp < -1e-9 && vq > 1e-9) || (vp > 1e-9 && vq < -1e-9)) {
+          const t = vp / (vp - vq);
+          out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+        }
+      }
+      poly = out;
+      if (!poly.length) break;
+    }
+    return poly;
+  }
+  function clipSeg(p, q, view) {
+    const [[x0, y0], , [x1, y1]] = view;
+    let t0 = 0, t1 = 1;
+    const dx = q[0] - p[0], dy = q[1] - p[1];
+    for (const [pp, qq] of [[-dx, p[0] - x0], [dx, x1 - p[0]], [-dy, p[1] - y0], [dy, y1 - p[1]]]) {
+      if (Math.abs(pp) < 1e-12) { if (qq < 0) return null; continue; }
+      const r = qq / pp;
+      if (pp < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+      if (t0 > t1) return null;
+    }
+    return [[p[0] + t0 * dx, p[1] + t0 * dy], [p[0] + t1 * dx, p[1] + t1 * dy]];
+  }
+  function clipLine(a, b, view) {
+    const n2 = a[0] * a[0] + a[1] * a[1];
+    if (n2 < 1e-12) return null;
+    const p0 = [a[0] * b / n2, a[1] * b / n2], d = [-a[1], a[0]];
+    const F = 1e6;
+    return clipSeg([p0[0] - F * d[0], p0[1] - F * d[1]], [p0[0] + F * d[0], p0[1] + F * d[1]], view);
+  }
+  function niceStep(raw) {
+    const p = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / p;
+    return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * p;
+  }
+  function fmtN(v) { const r = Math.round(v * 100) / 100; return String(r).replace("-", "−"); }
+
+  // ---------- Rendering principale ----------
+  function render() {
+    const out = $("out");
+    if (!state) { out.innerHTML = ""; return; }
+    const { S0, fb } = state;
+    ART = null; PHASE = "p2";
+    geos = {};
+    VN = state.S0.hasSigns ? state.S0.names : null;
+    document.body.classList.toggle("wide", !!state.showDual);
+    let h = renderFormulation(S0, fb) + (state.showDual ? dualFormHTML(S0) : "");
+    if (!fb.error && state.seq.length) {
+      const P = state.P, S = P.S, states = P.states, idx = state.idx, st = states[idx], g = state.g;
+      ART = P.kind === "p1" ? S.art : null; PHASE = P.kind;
+      const two = S0.n0 === 2;
+      const twoPh = state.phases[0].kind === "p1";
+      const pills = state.seq.map((q, gi) => {
+        const k = state.phases[q.ph].kind;
+        const sep = gi === 0 && k === "p1" ? `<span class="note">I fase</span>` : gi > 0 && state.seq[gi - 1].ph !== q.ph ? `<span class="note">→ II fase</span>` : "";
+        const sup = state.showDual && k === "p2" && isSuper(state.phases[q.ph].S, state.phases[q.ph].states[q.i]);
+        return `${sep}<button class="pill${k === "p1" ? " p1" : ""}${sup ? " sup" : ""}${gi === g ? " on" : ""}" data-g="${gi}"${sup ? ` title="ȳ superottima"` : ""}>T<sup>(${k === "p1" ? `a<sub>${q.i}</sub>` : q.i})</sup></button>`;
+      }).join("");
+      const upto = state.seq.slice(0, g + 1);
+      const extra = {
+        path: upto.map(q => { const x = origX(S0, state.phases[q.ph].states[q.i].x); return [x[0].toNumber(), x[1].toNumber()]; }),
+        p1count: upto.filter(q => state.phases[q.ph].kind === "p1").length,
+        labels: upto.map(q => (state.phases[q.ph].kind === "p1" ? `a${q.i}` : `${q.i}`)),
+        phase1: P.kind === "p1",
+      };
+      const title = P.kind === "p1" ? `2a. Prima fase: problema artificiale P<sup>(a)</sup>` : twoPh ? "2b. Seconda fase" : "2. Iterazioni del simplesso";
+      const legend = `<div class="legend"><span><i style="background:var(--region);opacity:.5"></i>regione ammissibile Ω(P)</span>${twoPh ? `<span><i style="background:var(--orange)"></i>percorso della prima fase</span>` : ""}<span><i style="background:var(--red)"></i>percorso / c / curva di livello</span><span><i style="background:var(--green)"></i>vertice corrente e prossimo passo</span></div>`;
+      h += `<section class="card"><h2>${title} <span class="note">(${state.rule === "bland" ? "regola di Bland" : "massimo decremento atteso"})</span></h2>
+        <div class="stepper">
+          <button id="prev" ${g === 0 ? "disabled" : ""}>◀ Indietro</button>
+          ${pills}
+          <button id="next" ${g === state.seq.length - 1 ? "disabled" : ""}>Avanti ▶</button>
+          ${two && g > 0 ? `<button id="replay">↻ Rivedi transizione</button>` : ""}
+          ${two && st.info.status === "unbounded" ? `<button id="rayBtn">Scorri lungo la semiretta</button>` : ""}
+          <span class="kbd">frecce ← → da tastiera</span>
+        </div>
+        <div class="pd${state.showDual ? " on" : ""}"><div class="pcol">
+        ${state.showDual ? `<h2 class="colh">Primale (P)</h2>` : ""}
+        <div class="layout">
+          <div>${two ? graphSVG(S0, states, idx, extra) + legend
+            : `<p class="note">Il grafico è disponibile solo con 2 variabili decisionali (qui sono ${S0.n0}).</p>`}
+            ${extra.phase1 && two ? `<p class="note">Nella prima fase il punto (x̄₁, x̄₂) può stare fuori da Ω(P): le α misurano di quanto sono violati i vincoli.</p>` : ""}
+            ${stepHTML(S, st, idx)}
+          </div>
+          <div>
+            <h3>Tableau T<sup>(${rh(idx)})</sup> rispetto a ${CB} = {${st.basis.map(bn).join(", ")}}</h3>
+            <div style="overflow-x:auto" id="maintab">${tableauHTML(S, st, st.move || (st.info.status === "unbounded" ? st.info : null), mainCellClass(S, idx))}</div>
+            <p class="note">Passa sopra una cella per vedere da dove viene; cliccala per fissare la spiegazione (resta sulla stessa cella anche cambiando tableau).</p>
+            <div id="selpanel">${state.sel && state.sel.i <= S.m && state.sel.j <= S.N ? `<div class="selpanel expl">${explainHTML(S, states, idx, state.sel.i, state.sel.j)}</div>` : ""}</div>
+            <p><button class="copy" id="copytex">Copia LaTeX del tableau</button> <span class="note" id="copied"></span></p>
+            <p class="note">In rosso: elemento di pivot, riga e colonna. Costi ridotti negativi in rosso, nulli all'ottimo in blu. Intestazioni verdi: variabili in base. A destra i rapporti x̄<sub>${CB}(i)</sub>/d<sub>i</sub> per d<sub>i</sub> &gt; 0.</p>
+            ${canonicalHTML(S, st)}
+          </div>
+        </div>
+        </div>
+        ${state.showDual ? dualBlockHTML(P, S, st, idx) : ""}
+        </div>
+        <p class="note">Convenzioni (come negli appunti): colonne in ordine naturale, la variabile entrante prende la riga di quella uscente, in basso a destra c'è −z̄ (−ρ̄ nella prima fase). Bland: entra la variabile con indice minimo tra quelle con ĉ &lt; 0. Massimo decremento: entra quella con ĉ più negativo (a parità, indice minore). In entrambi i casi, a parità di δ̄ esce la variabile della riga i* minore. Nei cambi di base degeneri della prima fase entra di default la colonna candidata con indice minore: puoi cambiarla con i pulsanti.</p>
+      </section>`;
+    }
+    out.innerHTML = h;
+    renderTex(out);
+    bind();
+    bindCells();
+  }
+
+  function go(gi) {
+    if (!state || !state.seq.length) return;
+    const prev = state.g;
+    state.g = Math.max(0, Math.min(state.seq.length - 1, gi));
+    render();
+    if (Math.abs(state.g - prev) === 1) transition(prev, state.g);
+  }
+
+  // ---------- Animazione: la retta di livello scorre verso il vertice successivo ----------
+  const pt = gi => { const q = state.seq[gi], x = origX(state.S0, state.phases[q.ph].states[q.i].x); return [x[0].toNumber(), x[1].toNumber()]; };
+  const dpt = gi => {
+    const q = state.seq[gi], P = state.phases[q.ph];
+    return P.kind === "p2" ? dualInfo(P.S, P.states[q.i]).y.map(v => v.toNumber()) : null;
+  };
+  function transition(from, to) {
+    if (state.S0.n0 === 2) animate(pt(from), pt(to), to > from);
+    if (state.showDual && geos.d) {
+      const a = dpt(from), b = dpt(to);
+      if (a && b) animate(a, b, to > from, null, "d");
+    }
+  }
+  function animate(a, b, growArrow, onDone, pre = "") {
+    const G = geos[pre || "p"];
+    if (!G || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = pre ? 0 : ++animId;   // l'animazione del duale parte insieme a quella del primale
+    const { X, Y, view, c } = G;
+    const lvl = $(pre + "lvl"), cur = $(pre + "cur"), la = growArrow ? $(pre + "lastArrow") : null;
+    const fade = ["lvllbl", "curlbl", "nextArrow", "raylbl", "ring"].map(k => $(pre + k)).filter(Boolean);
+    fade.forEach(e => { e.style.transition = "none"; e.style.opacity = 0; });
+    const still = Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-12;   // cambio di base degenere
+    const dur = still ? 700 : 1300, t0 = performance.now();
+    let done = false;
+    const myRun = animId;
+    function frame(now) {
+      if ((pre ? myRun : id) !== animId || done) return;
+      const u = Math.min(1, (now - t0) / dur);
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      const p = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+      cur.setAttribute("cx", X(p[0])); cur.setAttribute("cy", Y(p[1]));
+      if (still) cur.setAttribute("r", 6.5 + 5 * Math.sin(Math.PI * u));
+      if (lvl && c) {
+        const seg = clipLine(c, c[0] * p[0] + c[1] * p[1], view);
+        if (seg) {
+          lvl.setAttribute("x1", X(seg[0][0])); lvl.setAttribute("y1", Y(seg[0][1]));
+          lvl.setAttribute("x2", X(seg[1][0])); lvl.setAttribute("y2", Y(seg[1][1]));
+        }
+      }
+      if (la) { la.setAttribute("x2", X(p[0])); la.setAttribute("y2", Y(p[1])); la.style.opacity = u > 0.03 ? 1 : 0; }
+      if (u < 1) requestAnimationFrame(frame);
+      else {
+        done = true;
+        fade.forEach(el => { el.style.transition = "opacity .35s"; el.style.opacity = 1; });
+        if (onDone) onDone();
+      }
+    }
+    requestAnimationFrame(frame);
+    setTimeout(() => frame(t0 + dur), dur + 400);   // se il browser rallenta i frame, chiudo comunque
+  }
+
+  function bind() {
+    $("prev") && ($("prev").onclick = () => go(state.g - 1));
+    $("next") && ($("next").onclick = () => go(state.g + 1));
+    $("out").querySelectorAll(".pill").forEach(b => (b.onclick = () => go(+b.dataset.g)));
+    $("replay") && ($("replay").onclick = () => { render(); transition(state.g - 1, state.g); });
+    $("rayBtn") && ($("rayBtn").onclick = () => {
+      render();
+      animate(pt(state.g), geos.p.ray, false, () => setTimeout(() => { if (state) render(); }, 700));
+    });
+    $("out").querySelectorAll(".explore").forEach(b => (b.onclick = () => {
+      const { S, states, idx } = state;
+      const st = states[idx];
+      const { move, next } = explore(S, st, +b.dataset.k);
+      states.length = idx + 1;
+      st.move = move;
+      if (next) { next.info = Simplex.analyze(S, next, state.rule); states.push(next); rebuildSeq(); go(state.g + 1); }
+      else { rebuildSeq(); render(); }
+    }));
+    $("out").querySelectorAll(".exch").forEach(b => (b.onclick = () => {
+      state.choices[+b.dataset.ex] = +b.dataset.k;
+      state.choices.length = +b.dataset.ex + 1;   // le scelte successive dipendono da questa
+      buildPipeline();
+      render();
+    }));
+    const ct = $("copytex");
+    if (ct) ct.onclick = () => {
+      const { S, states, idx } = state, st = states[idx];
+      const txt = tableauLatex(S, st, idx, st.move);
+      navigator.clipboard?.writeText(txt).then(() => ($("copied").textContent = "copiato"), () => prompt("Copia:", txt));
+    };
+  }
+
+  document.addEventListener("keydown", e => {
+    if (!state || (document.body.dataset.mode || "pl") !== "pl" || ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    if (e.key === "ArrowLeft") go(state.g - 1);
+    if (e.key === "ArrowRight") go(state.g + 1);
+  });
+
+  // ---------- Avvio ----------
+  $("preset").innerHTML = PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+  $("preset").onchange = () => { const p = PRESETS[+$("preset").value]; if (p.c) { paramCfg = {}; loadPreset(p); solve(); syncSteps(); } };
+  $("nvars").onchange = $("ncons").onchange = () => { buildGrid(true); $("preset").value = 0; buildParams(); syncSteps(); };
+  $("solve").onclick = () => solve();
+  $("signs").onchange = () => { $("grid").classList.toggle("signs", $("signs").checked); solve(); };
+  // pulsanti − / + dei campi numerici
+  const syncSteps = () => document.querySelectorAll(".numstep").forEach(w => {
+    const inp = w.querySelector("input"), v = +inp.value;
+    w.querySelectorAll("button").forEach(b => (b.disabled = +b.dataset.d < 0 ? v <= +inp.min : v >= +inp.max));
+  });
+  document.querySelectorAll(".numstep button").forEach(b => (b.onclick = () => {
+    const inp = $(b.dataset.for);
+    const v = Math.max(+inp.min, Math.min(+inp.max, (+inp.value || 0) + +b.dataset.d));
+    if (v === +inp.value) return;
+    inp.value = v;
+    inp.onchange();
+  }));
+  $("slideb").onchange = $("slideall").onchange = buildParams;
+  $("pmin").onclick = () => { $("params").classList.toggle("min"); $("pmin").textContent = $("params").classList.contains("min") ? "+" : "–"; };
+  $("showdual").onchange = () => { if (state) { state.showDual = $("showdual").checked; render(); } };
+  $("preset").value = 1;
+  loadPreset(PRESETS[1]);
+  solve();
+  syncSteps();
+  // problema del form, come lo legge solve()
+  function readProblem() {
+    const r = readRaw();
+    return { sense: r.sense, c: r.c.map(parseQ), rows: r.rows.map(x => ({ a: x.a.map(parseQ), op: x.op, b: parseQ(x.b) })), signs: r.signs };
+  }
+  window.PLUI = Object.assign(window.PLUI || {}, { systemTex, renderTex, texBlock, readProblem, planeSVG, signGroups, opTex, bounds: pre => geos[pre] && geos[pre].bounds });
+})();
+</script>
+<!-- ===================== SIMPLESSO SU RETE (MCFP) ===================== -->
+<script id="flow-engine">
+(function (root) {
+  "use strict";
+  const { Z } = root.Simplex;
+
+  // P = { nodes: [{ lab, b: Q }], arcs: [{ u, v, c: Q }] } (u, v indici dei nodi)
+  const numLab = s => (/^\d+$/.test(s) ? +s : NaN);
+  const cmpLab = (a, b) => { const x = numLab(a), y = numLab(b); return !isNaN(x) && !isNaN(y) ? x - y : String(a).localeCompare(String(b)); };
+  // ordine lessicografico degli archi (i, j): è l'ordine usato dalla regola di Bland e per le parità
+  function lexOrder(P) {
+    return P.arcs.map((_, e) => e).sort((e1, e2) => {
+      const a = P.arcs[e1], b = P.arcs[e2];
+      return cmpLab(P.nodes[a.u].lab, P.nodes[b.u].lab) || cmpLab(P.nodes[a.v].lab, P.nodes[b.v].lab) || e1 - e2;
+    });
+  }
+  function components(P, arcs) {
+    const par = P.nodes.map((_, i) => i);
+    const find = x => (par[x] === x ? x : (par[x] = find(par[x])));
+    let cyc = null;
+    for (const e of arcs) {
+      const a = find(P.arcs[e].u), b = find(P.arcs[e].v);
+      if (a === b) { if (cyc == null) cyc = e; } else par[a] = b;
+    }
+    return { count: new Set(P.nodes.map((_, i) => find(i))).size, cyc };
+  }
+  // albero ricoprente: m − 1 archi e nessun ciclo
+  function checkTree(P, T) {
+    const m = P.nodes.length;
+    if (T.length !== m - 1) return `un albero ricoprente di m = ${m} nodi ha m − 1 = ${m - 1} archi, ne hai scelti ${T.length}`;
+    const { cyc } = components(P, T);
+    if (cyc != null) return `gli archi scelti contengono un ciclo (ad esempio chiuso dall'arco ${arcLab(P, cyc)})`;
+    return null;
+  }
+  const arcLab = (P, e) => `(${P.nodes[P.arcs[e].u].lab},${P.nodes[P.arcs[e].v].lab})`;
+
+  // flusso di base: dalle foglie verso la radice (B f_B = b̃ risolto per sostituzione)
+  function treeFlow(P, T, rootN) {
+    const m = P.nodes.length, deg = new Array(m).fill(0);
+    T.forEach(e => { deg[P.arcs[e].u]++; deg[P.arcs[e].v]++; });
+    const r = P.nodes.map(nd => nd.b), used = new Set(), f = {}, steps = [];
+    const leaves = P.nodes.map((_, v) => v).filter(v => v !== rootN && deg[v] === 1).sort((a, b) => cmpLab(P.nodes[a].lab, P.nodes[b].lab));
+    while (leaves.length) {
+      const v = leaves.shift();
+      const e = T.find(x => !used.has(x) && (P.arcs[x].u === v || P.arcs[x].v === v));
+      if (e == null) continue;
+      used.add(e);
+      const a = P.arcs[e], out = a.u === v, w = out ? a.v : a.u;
+      f[e] = out ? r[v] : r[v].neg();
+      steps.push({ v, e, out, rv: r[v], val: f[e], w });
+      r[w] = r[w].add(r[v]);
+      if (--deg[w] === 1 && w !== rootN) leaves.push(w);
+    }
+    return { f, steps, rest: r[rootN] };
+  }
+  // potenziali di nodo: dalla radice verso le foglie (B^T λ = c_B con λ_radice = 0)
+  function potentials(P, T, rootN) {
+    const lam = P.nodes.map(() => null), steps = [], queue = [rootN];
+    lam[rootN] = Z;
+    while (queue.length) {
+      const x = queue.shift();
+      for (const e of T) {
+        const a = P.arcs[e];
+        if (a.u === x && lam[a.v] === null) { lam[a.v] = lam[x].sub(a.c); steps.push({ e, known: x, node: a.v, val: lam[a.v] }); queue.push(a.v); }
+        else if (a.v === x && lam[a.u] === null) { lam[a.u] = lam[x].add(a.c); steps.push({ e, known: x, node: a.u, val: lam[a.u] }); queue.push(a.u); }
+      }
+    }
+    return { lam, steps };
+  }
+  // ciclo formato dall'arco entrante (h,k), orientato concorde: h → k, poi da k a h lungo l'albero
+  function cycleFor(P, T, eIn) {
+    const a = P.arcs[eIn], s = a.v, t = a.u;
+    const prev = new Map([[s, null]]), queue = [s];
+    while (queue.length && !prev.has(t)) {
+      const x = queue.shift();
+      for (const e of T) {
+        const b = P.arcs[e], y = b.u === x ? b.v : b.v === x ? b.u : null;
+        if (y != null && !prev.has(y)) { prev.set(y, { e, from: x }); queue.push(y); }
+      }
+    }
+    const path = [];
+    for (let x = t; prev.get(x); x = prev.get(x).from) path.unshift({ e: prev.get(x).e, from: prev.get(x).from, to: x });
+    const plus = [eIn], minus = [];
+    path.forEach(stp => (P.arcs[stp.e].u === stp.from ? plus : minus).push(stp.e));
+    return { plus, minus, nodes: [a.u, ...path.map(stp => stp.from), a.u] };
+  }
+
+  function runFlow(P, T0, rootN, rule, choices = []) {
+    const order = lexOrder(P), states = [], seen = new Set();
+    let T = T0.slice();
+    for (let it = 0; it < 100; it++) {
+      const fl = treeFlow(P, T, rootN);
+      const f = P.arcs.map((_, e) => fl.f[e] || Z);
+      const po = potentials(P, T, rootN);
+      const chat = P.arcs.map((a, e) => (T.includes(e) ? null : a.c.sub(po.lam[a.u]).add(po.lam[a.v])));
+      const cost = P.arcs.reduce((s, a, e) => s.add(a.c.mul(f[e])), Z);
+      const st = { T: T.slice(), f, lam: po.lam, chat, cost, fsteps: fl.steps, lsteps: po.steps, degenerate: T.some(e => f[e].isZero()), it };
+      states.push(st);
+      const neg = order.filter(e => chat[e] && chat[e].sign() < 0);
+      if (!neg.length) { st.status = "optimal"; st.zeroN = order.filter(e => chat[e] && chat[e].isZero()); break; }
+      let ein = neg[0];
+      if (rule === "min") for (const e of neg) if (chat[e].cmp(chat[ein]) < 0) ein = e;
+      const cyc = cycleFor(P, T, ein);
+      Object.assign(st, { enter: ein, cycle: cyc, neg });
+      if (!cyc.minus.length) { st.status = "unbounded"; break; }
+      let delta = f[cyc.minus[0]];
+      for (const e of cyc.minus) if (f[e].cmp(delta) < 0) delta = f[e];
+      const ties = order.filter(e => cyc.minus.includes(e) && f[e].eq(delta));
+      const leave = ties.includes(choices[it]) ? choices[it] : ties[0];
+      Object.assign(st, { status: "step", delta, ties, leave, newCost: cost.add(chat[ein].mul(delta)) });
+      const key = T.slice().sort((x, y) => x - y).join(",");
+      if (seen.has(key)) { st.status = "cycle"; break; }
+      seen.add(key);
+      T = T.filter(e => e !== leave).concat(ein);
+    }
+    return states;
+  }
+
+  // albero ammissibile trovato con la prima fase del simplesso sul problema (riga della radice eliminata)
+  function autoTree(P, rootN) {
+    const rows = P.nodes.map((nd, i) => ({ i, a: P.arcs.map(a => (a.u === i ? root.Simplex.ONE : a.v === i ? root.Simplex.ONE.neg() : Z)), op: "=", b: nd.b })).filter(r => r.i !== rootN);
+    const S = root.Simplex.standardize({ sense: "min", c: P.arcs.map(a => a.c), rows });
+    const p1 = root.Simplex.phase1(S, "bland");
+    if (!p1.feasible) return { error: "non esiste un flusso ammissibile: la prima fase termina con ρ* > 0" };
+    const T = p1.final.basis.filter(j => j < P.arcs.length);
+    if (T.length !== P.nodes.length - 1) return { error: "non riesco a costruire un albero ricoprente: il grafo non è connesso" };
+    return { T };
+  }
+
+  root.Flow = { lexOrder, components, checkTree, arcLab, treeFlow, potentials, cycleFor, runFlow, autoTree, cmpLab };
+})(window);
+</script>
+
+<script id="flow-ui">
+(function () {
+  "use strict";
+  const { Q, Z, parseQ } = window.Simplex;
+  const F = window.Flow, U = window.PLUI;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const SUB = "₀₁₂₃₄₅₆₇₈₉";
+  const sub = s => String(s).split("").map(ch => (/\d/.test(ch) ? SUB[+ch] : ch)).join("");
+  const R = 16, W = 640, H = 440;
+
+  // dati degli esempi degli appunti (Problemi di flusso, esempi 1 e 2)
+  const PRESETS = [
+    { name: "— personalizzato —" },
+    { name: "Esempio 1 (base A⁽¹⁾, radice 1)", root: "1",
+      nodes: [["1", "5", 60, 170], ["2", "0", 160, 60], ["3", "0", 160, 170], ["4", "6", 160, 280], ["5", "0", 270, 170], ["6", "0", 270, 60], ["7", "-7", 380, 60], ["8", "-4", 380, 170]],
+      arcs: [["1", "2", "2", 1], ["1", "3", "3", 0], ["1", "4", "7", 1], ["2", "3", "5", 1], ["2", "6", "8", 0], ["3", "6", "2", 0], ["3", "5", "4", 0], ["4", "5", "4", 1], ["5", "6", "1", 1], ["5", "8", "2", 1], ["6", "7", "9", 1], ["7", "8", "2", 0]] },
+    { name: "Esempio 2 (base data, radice 5)", root: "5",
+      nodes: [["7", "-6", 200, 50], ["6", "0", 110, 95], ["2", "4", 290, 95], ["1", "0", 200, 205], ["5", "-6", 110, 315], ["3", "0", 290, 315], ["4", "8", 200, 360]],
+      arcs: [["6", "7", "10", 1], ["2", "7", "9", 1], ["7", "1", "5", 0], ["1", "6", "7", 1], ["1", "2", "7", 0], ["6", "5", "6", 0], ["2", "3", "6", 0], ["5", "1", "4", 0], ["3", "1", "4", 1], ["1", "4", "10", 0], ["4", "5", "8", 1], ["4", "3", "8", 1]] },
+    { name: "Esempio 1 senza base (albero trovato)", root: "1", from: 1, noTree: true },
+  ];
+
+  // modello dell'editor: valori come stringhe, come nei campi
+  let G = { nodes: [], arcs: [], root: 0 };
+  let mode = "move", fstate = null, choices = [];
+
+  function loadPreset(i) {
+    let p = PRESETS[i];
+    if (!p.nodes && p.from == null) return;
+    const src = p.from != null ? PRESETS[p.from] : p;
+    G = { nodes: src.nodes.map(([lab, b, x, y]) => ({ lab, b, x, y })), arcs: [], root: 0 };
+    const idx = lab => G.nodes.findIndex(nd => nd.lab === lab);
+    G.arcs = src.arcs.map(([u, v, c, t]) => ({ u: idx(u), v: idx(v), c, t: !p.noTree && !!t }));
+    G.root = Math.max(0, idx(p.root));
+    fitNodes();
+    choices = [];
+    fstate = null;
+    changed();
+  }
+  // riscala le posizioni per riempire l'area di disegno (lasciando spazio alle etichette)
+  function fitNodes() {
+    if (G.nodes.length < 2) return;
+    const xs = G.nodes.map(n => n.x), ys = G.nodes.map(n => n.y), M = 60;
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const sc = Math.min((W - 2 * M) / Math.max(x1 - x0, 1), (H - 2 * M) / Math.max(y1 - y0, 1));
+    const ox = (W - (x1 - x0) * sc) / 2, oy = (H - (y1 - y0) * sc) / 2;
+    G.nodes.forEach(n => { n.x = Math.round(ox + (n.x - x0) * sc); n.y = Math.round(oy + (n.y - y0) * sc); });
+  }
+
+  // ---------- disegno della rete ----------
+  function geom(a, b, bent) {
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const nx = -uy, ny = ux, off = bent ? 22 : 0;
+    const cx = (a.x + b.x) / 2 + nx * off, cy = (a.y + b.y) / 2 + ny * off;
+    // estremi accorciati del raggio del nodo, nella direzione della curva
+    const d1x = cx - a.x, d1y = cy - a.y, l1 = Math.hypot(d1x, d1y) || 1, d2x = cx - b.x, d2y = cy - b.y, l2 = Math.hypot(d2x, d2y) || 1;
+    const p = { x: a.x + d1x / l1 * R, y: a.y + d1y / l1 * R }, q = { x: b.x + d2x / l2 * (R + 2), y: b.y + d2y / l2 * (R + 2) };
+    const mx = bent ? (p.x + 2 * cx + q.x) / 4 : (p.x + q.x) / 2, my = bent ? (p.y + 2 * cy + q.y) / 4 : (p.y + q.y) / 2;
+    return { d: bent ? `M${p.x.toFixed(1)} ${p.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}` : `M${p.x.toFixed(1)} ${p.y.toFixed(1)} L${q.x.toFixed(1)} ${q.y.toFixed(1)}`, lx: mx + nx * 12, ly: my + ny * 12 };
+  }
+  // opts: { pre, arcStyle(e) → { col, w, dash }, arcLabel(e) → { t, col }, nodeNote(v) → { t, col }, hit }
+  function netSVG(nodes, arcs, o) {
+    const pre = o.pre;
+    const mk = (id, col) => `<marker id="${pre}${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" style="stroke:var(${col})" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>`;
+    let g = `<defs>${["--line", "--red", "--green", "--orange", "--purple"].map(c => mk(c.slice(2), c)).join("")}</defs>`;
+    const cx = nodes.reduce((s, n) => s + n.x, 0) / (nodes.length || 1), cy = nodes.reduce((s, n) => s + n.y, 0) / (nodes.length || 1);
+    arcs.forEach((a, e) => {
+      if (!nodes[a.u] || !nodes[a.v]) return;
+      const bent = arcs.some(b => b.u === a.v && b.v === a.u);
+      const gm = geom(nodes[a.u], nodes[a.v], bent);
+      const s = o.arcStyle(e);
+      if (o.hit) g += `<path d="${gm.d}" class="fhit" data-a="${e}" style="stroke:transparent;fill:none" stroke-width="14"/>`;
+      g += `<path d="${gm.d}" style="stroke:var(${s.col});fill:none" stroke-width="${s.w}" stroke-linecap="round"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} marker-end="url(#${pre}${s.col.slice(2)})" pointer-events="none"/>`;
+      const lb = o.arcLabel(e);
+      if (lb) g += `<text x="${gm.lx.toFixed(1)}" y="${gm.ly.toFixed(1)}" style="font-size:13px;fill:var(${lb.col});paint-order:stroke;stroke:var(--panel);stroke-width:3px" pointer-events="none">${esc(lb.t)}</text>`;
+    });
+    nodes.forEach((n, v) => {
+      const sel = o.nodeSel && o.nodeSel(v);
+      g += `<circle cx="${n.x}" cy="${n.y}" r="${R}" class="fnode" data-n="${v}" style="fill:var(--panel);stroke:var(${sel ? "--blue" : "--line"})" stroke-width="${sel ? 3 : 2}"/>`;
+      g += `<text x="${n.x}" y="${n.y}" style="font-size:14px;font-weight:600;fill:var(--text)" pointer-events="none">${esc(n.lab)}</text>`;
+      // divergenza fuori dal nodo, dalla parte opposta al centro del grafo
+      let dx = n.x - cx, dy = n.y - cy;
+      const L = Math.hypot(dx, dy) || 1;
+      dx /= L; dy /= L;
+      const nt = o.nodeNote(v);
+      if (nt) g += `<text x="${(n.x + dx * 33).toFixed(1)}" y="${(n.y + dy * 30).toFixed(1)}" style="font-size:13px;fill:var(${nt.col});paint-order:stroke;stroke:var(--panel);stroke-width:3px" pointer-events="none">${nt.t}</text>`;
+      const nt2 = o.nodeNote2 && o.nodeNote2(v);
+      if (nt2) g += `<text x="${(n.x - dx * 30 - dy * 4).toFixed(1)}" y="${(n.y - dy * 28 + dx * 4).toFixed(1)}" style="font-size:12px;font-weight:600;fill:var(${nt2.col});paint-order:stroke;stroke:var(--panel);stroke-width:3px" pointer-events="none">${nt2.t}</text>`;
+    });
+    return g;
+  }
+  const divTxt = s => { try { const q = parseQ(s); return q.sign() > 0 ? `+${q.pretty()}` : q.isZero() ? "" : q.pretty(); } catch (e) { return s; } };
+
+  // ---------- editor ----------
+  let drag = null, temp = null;
+  function renderEditor() {
+    const svg = $("fedit");
+    const body = netSVG(G.nodes, G.arcs, {
+      pre: "e", hit: true,
+      arcStyle: e => (G.arcs[e].t ? { col: "--red", w: 3.5 } : { col: "--line", w: 2 }),
+      arcLabel: e => ({ t: G.arcs[e].c, col: G.arcs[e].t ? "--red" : "--line" }),
+      nodeNote: v => { const t = divTxt(G.nodes[v].b); return t ? { t, col: "--line" } : null; },
+      nodeSel: v => v === G.root,
+    });
+    svg.innerHTML = body + (temp ? `<line x1="${temp.x1}" y1="${temp.y1}" x2="${temp.x2}" y2="${temp.y2}" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>` : "");
+    svg.dataset.mode = mode;
+  }
+  const svgPt = ev => { const svg = $("fedit"), p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  const nodeAt = pt => G.nodes.findIndex(n => Math.hypot(n.x - pt.x, n.y - pt.y) <= R + 4);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function nextLab() { let k = 1; while (G.nodes.some(n => n.lab === String(k))) k++; return String(k); }
+  function delNode(v) {
+    G.arcs = G.arcs.filter(a => a.u !== v && a.v !== v).map(a => ({ ...a, u: a.u > v ? a.u - 1 : a.u, v: a.v > v ? a.v - 1 : a.v }));
+    G.nodes.splice(v, 1);
+    if (G.root >= G.nodes.length || G.root === v) G.root = 0; else if (G.root > v) G.root--;
+  }
+  function bindEditor() {
+    const svg = $("fedit");
+    svg.addEventListener("pointerdown", ev => {
+      const pt = svgPt(ev), v = nodeAt(pt), ae = ev.target.dataset && ev.target.dataset.a;
+      if (mode === "move" && v >= 0) { drag = { v, dx: G.nodes[v].x - pt.x, dy: G.nodes[v].y - pt.y }; svg.setPointerCapture(ev.pointerId); }
+      else if (mode === "node" && v < 0) { G.nodes.push({ lab: nextLab(), b: "0", x: Math.round(clamp(pt.x, R, W - R)), y: Math.round(clamp(pt.y, R, H - R)) }); changed(); }
+      else if (mode === "arc" && v >= 0) { temp = { from: v, x1: G.nodes[v].x, y1: G.nodes[v].y, x2: pt.x, y2: pt.y }; svg.setPointerCapture(ev.pointerId); }
+      else if (mode === "tree" && ae != null) { G.arcs[+ae].t = !G.arcs[+ae].t; choices = []; changed(); }
+      else if (mode === "root" && v >= 0) { G.root = v; changed(); }
+      else if (mode === "del") {
+        if (v >= 0) { delNode(v); changed(); }
+        else if (ae != null) { G.arcs.splice(+ae, 1); changed(); }
+      }
+    });
+    svg.addEventListener("pointermove", ev => {
+      if (drag) { const pt = svgPt(ev); G.nodes[drag.v].x = Math.round(clamp(pt.x + drag.dx, R, W - R)); G.nodes[drag.v].y = Math.round(clamp(pt.y + drag.dy, R, H - R)); renderEditor(); }
+      else if (temp) { const pt = svgPt(ev); temp.x2 = pt.x; temp.y2 = pt.y; renderEditor(); }
+    });
+    svg.addEventListener("pointerup", ev => {
+      if (drag) { drag = null; scheduleSolve(); }
+      else if (temp) {
+        const v = nodeAt(svgPt(ev)), u = temp.from;
+        temp = null;
+        if (v >= 0 && v !== u && !G.arcs.some(a => a.u === u && a.v === v)) { G.arcs.push({ u, v, c: "1", t: false }); changed(); }
+        else renderEditor();
+      }
+    });
+    document.querySelectorAll("#ftools button").forEach(b => (b.onclick = () => { mode = b.dataset.mode; document.querySelectorAll("#ftools button").forEach(x => x.classList.toggle("on", x === b)); $("fhint").textContent = HINTS[mode]; renderEditor(); }));
+  }
+  const HINTS = {
+    move: "Trascina i nodi per sistemare il disegno.",
+    node: "Clicca in uno spazio vuoto per aggiungere un nodo (divergenza 0: la modifichi nella tabella).",
+    arc: "Trascina da un nodo a un altro per aggiungere l'arco (costo 1: lo modifichi nella tabella).",
+    tree: "Clicca gli archi per metterli o toglierli dall'albero di partenza T⁽⁰⁾ (in rosso). Senza archi selezionati l'albero viene cercato in automatico.",
+    root: "Clicca il nodo da usare come radice (λ = 0 e riga eliminata da A).",
+    del: "Clicca un nodo o un arco per eliminarlo.",
+  };
+
+  // ---------- tabelle ----------
+  function renderTables() {
+    const opts = sel => G.nodes.map((n, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${esc(n.lab)}</option>`).join("");
+    $("fnodes").innerHTML = `<tr><th>nodo</th><th>b<sub>i</sub></th><th>radice</th><th></th></tr>` + G.nodes.map((n, i) =>
+      `<tr><td><input class="num small" data-n="${i}" data-k="lab" value="${esc(n.lab)}"></td><td><input class="num small" data-n="${i}" data-k="b" value="${esc(n.b)}"></td><td><input type="radio" name="froot" data-root="${i}"${i === G.root ? " checked" : ""}></td><td><button class="copy" data-deln="${i}" title="Elimina il nodo">✕</button></td></tr>`).join("");
+    $("farcs").innerHTML = `<tr><th>da</th><th>a</th><th>c<sub>ij</sub></th><th>in T⁽⁰⁾</th><th></th></tr>` + G.arcs.map((a, e) =>
+      `<tr><td><select data-a="${e}" data-k="u">${opts(a.u)}</select></td><td><select data-a="${e}" data-k="v">${opts(a.v)}</select></td><td><input class="num small" data-a="${e}" data-k="c" value="${esc(a.c)}"></td><td><input type="checkbox" data-a="${e}" data-k="t"${a.t ? " checked" : ""}></td><td><button class="copy" data-dela="${e}" title="Elimina l'arco">✕</button></td></tr>`).join("");
+    $("fnodes").querySelectorAll("input[data-k]").forEach(inp => (inp.oninput = () => { G.nodes[+inp.dataset.n][inp.dataset.k] = inp.value; changed(true); }));
+    $("fnodes").querySelectorAll("[data-root]").forEach(inp => (inp.onchange = () => { G.root = +inp.dataset.root; changed(true); }));
+    $("fnodes").querySelectorAll("[data-deln]").forEach(b => (b.onclick = () => { delNode(+b.dataset.deln); changed(); }));
+    $("farcs").querySelectorAll("[data-k]").forEach(inp => (inp.oninput = inp.onchange = () => {
+      const a = G.arcs[+inp.dataset.a], k = inp.dataset.k;
+      if (k === "t") { a.t = inp.checked; choices = []; } else if (k === "c") a.c = inp.value; else a[k] = +inp.value;
+      changed(true);
+    }));
+    $("farcs").querySelectorAll("[data-dela]").forEach(b => (b.onclick = () => { G.arcs.splice(+b.dataset.dela, 1); changed(); }));
+  }
+
+  let solveT = null;
+  function changed(fromTable = false) {
+    $("fpreset").value = $("fpreset").value;   // il preset resta selezionato finché non si cambia esempio
+    if (!fromTable) renderTables();
+    renderEditor();
+    scheduleSolve();
+  }
+  function scheduleSolve() { clearTimeout(solveT); solveT = setTimeout(solveFlow, 120); }
+
+  // ---------- risoluzione ----------
+  function parsed() {
+    const nodes = G.nodes.map(n => ({ lab: n.lab, b: parseQ(n.b) }));
+    const arcs = G.arcs.map(a => ({ u: a.u, v: a.v, c: parseQ(a.c) }));
+    return { nodes, arcs };
+  }
+  function solveFlow() {
+    $("ferr").textContent = "";
+    const out = $("fout");
+    let P;
+    try { P = parsed(); } catch (e) { $("ferr").textContent = "Errore: " + e.message; out.innerHTML = ""; return; }
+    if (P.nodes.length < 2 || !P.arcs.length) { out.innerHTML = ""; fstate = null; return; }
+    const labs = P.nodes.map(n => n.lab);
+    if (new Set(labs).size !== labs.length) { $("ferr").textContent = "Due nodi hanno la stessa etichetta."; return; }
+    const sumB = P.nodes.reduce((s, n) => s.add(n.b), Z);
+    const conn = F.components(P, P.arcs.map((_, e) => e)).count === 1;
+    const T0 = G.arcs.map((a, e) => (a.t ? e : -1)).filter(e => e >= 0);
+    const rootN = Math.min(G.root, P.nodes.length - 1);
+    let err = null, auto = false, T = T0, bad = [];
+    if (!sumB.isZero()) err = `La somma delle divergenze è ${sumB.pretty()} ≠ 0: per la condizione necessaria di ammissibilità (Proprietà 2) Ω(MCFP) = ∅.`;
+    else if (!conn) err = "Il grafo non è connesso: non esiste un albero ricoprente.";
+    else if (T0.length) {
+      const msg = F.checkTree(P, T0);
+      if (msg) err = `Gli archi scelti non sono una base: ${msg}.`;
+      else {
+        const fl = F.treeFlow(P, T0, rootN);
+        bad = T0.filter(e => fl.f[e] && fl.f[e].sign() < 0);
+        if (bad.length) err = `L'albero è ricoprente ma non ammissibile: ${bad.map(e => `f${sub(G.nodes[P.arcs[e].u].lab + G.nodes[P.arcs[e].v].lab)} = ${fl.f[e].pretty()}`).join(", ")} &lt; 0.`;
+      }
+    } else {
+      const r = F.autoTree(P, rootN);
+      if (r.error) err = r.error; else { T = r.T; auto = true; }
+    }
+    const states = err ? [] : F.runFlow(P, T, rootN, $("frule").value, choices);
+    const prevIdx = fstate && fstate.idx, wasLast = fstate && fstate.idx === fstate.states.length - 1;
+    fstate = { P, states, rootN, auto, err, idx: 0 };
+    if (states.length && prevIdx != null) fstate.idx = wasLast ? states.length - 1 : Math.min(prevIdx, states.length - 1);
+    renderFlow();
+  }
+
+  // ---------- formule ----------
+  const fl = (P, e) => { const a = P.arcs[e], i = P.nodes[a.u].lab, j = P.nodes[a.v].lab; return `f_{${i.length > 1 || j.length > 1 ? `${i},${j}` : i + j}}`; };
+  const fh = (P, e) => { const a = P.arcs[e], i = P.nodes[a.u].lab, j = P.nodes[a.v].lab; return `f<sub>${i.length > 1 || j.length > 1 ? `${i},${j}` : i + j}</sub>`; };
+  const ch = (P, e) => { const a = P.arcs[e], i = P.nodes[a.u].lab, j = P.nodes[a.v].lab; return `ĉ<sub>${i.length > 1 || j.length > 1 ? `${i},${j}` : i + j}</sub>`; };
+  const lh = (P, v) => `λ<sub>${esc(P.nodes[v].lab)}</sub>`;
+  const al = (P, e) => esc(F.arcLab(P, e));
+  function formulationHTML(P) {
+    const n = P.arcs.length, inc = i => P.arcs.map(a => (a.u === i ? Simplex.ONE : a.v === i ? Simplex.ONE.neg() : Z));
+    const prim = U.systemTex({ pre: "(MCFP)", n, name: e => fl(P, e), head: "\\min", obj: P.arcs.map(a => a.c),
+      rows: P.nodes.map((nd, i) => ({ a: inc(i), rel: "=", rhs: nd.b.tex() })), signs: [{ vars: P.arcs.map((_, e) => e), rel: "\\geq", rhs: "0" }] });
+    const dual = U.systemTex({ pre: "(D)", n: P.nodes.length, name: v => `\\lambda_{${P.nodes[v].lab}}`, head: "\\max", obj: P.nodes.map(nd => nd.b),
+      rows: P.arcs.map(a => ({ a: P.nodes.map((_, i) => (i === a.u ? Simplex.ONE : i === a.v ? Simplex.ONE.neg() : Z)), rel: "\\leq", rhs: a.c.tex() })), signs: [{ vars: P.nodes.map((_, i) => i), rel: "\\text{libere}", rhs: "" }] });
+    const head = `<tr><th></th>${P.arcs.map((_, e) => `<th>${al(P, e)}</th>`).join("")}<th class="vl">b</th></tr>`;
+    const body = P.nodes.map((nd, i) => `<tr><td class="lab">${esc(nd.lab)}</td>${P.arcs.map(a => `<td>${a.u === i ? 1 : a.v === i ? "−1" : 0}</td>`).join("")}<td class="vl">${nd.b.pretty()}</td></tr>`).join("");
+    return `<section class="card"><h2>1. Formulazione</h2>
+      ${$("fdual").checked
+        ? `<div class="layout"><div><h3>Problema primale</h3>${U.texBlock(prim)}</div><div><h3>Duale</h3>${U.texBlock(dual)}<p class="note">Una variabile λ<sub>i</sub> libera per ogni nodo e un vincolo λ<sub>i</sub> − λ<sub>j</sub> ≤ c<sub>ij</sub> per ogni arco.</p></div></div>`
+        : `<h3>Problema primale</h3>${U.texBlock(prim)}`}
+      <details open><summary>Matrice di incidenza A (m = ${P.nodes.length} nodi, n = ${P.arcs.length} archi)</summary><div style="overflow-x:auto"><table class="tab mini">${head}${body}</table></div><p class="note">Ogni colonna ha +1 sulla coda dell'arco e −1 sulla testa: la somma delle righe è il vettore nullo, quindi rango(A) ≤ m − 1.</p></details>
+    </section>`;
+  }
+
+  // ---------- passi ----------
+  function viewSVG(P, st) {
+    const inT = new Set(st.T), cyc = st.cycle, plus = new Set(cyc ? cyc.plus : []), minus = new Set(cyc ? cyc.minus : []);
+    return `<svg class="plot fnet" viewBox="0 0 ${W} ${H}">${netSVG(G.nodes, G.arcs, {
+      pre: "v",
+      arcStyle: e => (e === st.enter ? { col: "--green", w: 3, dash: "7 5" } : e === st.leave ? { col: "--red", w: 3.5, dash: "3 4" } : inT.has(e) ? { col: "--red", w: 3.5 } : { col: "--line", w: 1.8 }),
+      arcLabel: e => {
+        const d = plus.has(e) ? " +δ" : minus.has(e) ? " −δ" : "";
+        if (inT.has(e)) return { t: `${st.f[e].pretty()}${d}`, col: minus.has(e) ? "--orange" : plus.has(e) ? "--green" : "--red" };
+        const c = st.chat[e];
+        return { t: `ĉ=${c.pretty()}${d}`, col: e === st.enter ? "--green" : c.sign() < 0 ? "--red" : "--line" };
+      },
+      nodeNote: v => { const t = divTxt(G.nodes[v].b); return t ? { t, col: "--line" } : null; },
+      nodeNote2: v => ({ t: `λ=${st.lam[v].pretty()}`, col: "--purple" }),
+      nodeSel: v => v === fstate.rootN,
+    })}</svg>`;
+  }
+  // A con le colonne dell'albero (B) evidenziate, e B in forma triangolare superiore (Lemma 1)
+  function incidenceHTML(P, st) {
+    const r = fstate.rootN, inT = new Set(st.T), cols = F.lexOrder(P);
+    const ent = (i, e) => { const a = P.arcs[e]; return a.u === i ? "1" : a.v === i ? "−1" : "0"; };
+    const cls = e => (e === st.enter ? "fcol-in" : e === st.leave ? "fcol-out" : inT.has(e) ? "fcol-t" : "");
+    let a = `<table class="tab mini finc"><tr><th></th>${cols.map(e => `<th class="${cls(e)}">${al(P, e)}</th>`).join("")}<th class="vl">b</th></tr>`;
+    P.nodes.forEach((nd, i) => {
+      a += `<tr class="${i === r ? "froot" : ""}"><td class="lab">${esc(nd.lab)}</td>${cols.map(e => `<td class="${cls(e)}">${ent(i, e)}</td>`).join("")}<td class="vl">${nd.b.pretty()}</td></tr>`;
+    });
+    a += `</table>`;
+    // ordine dalla radice verso le foglie: ogni nodo viene dopo l'arco che lo collega al padre, quindi B è triangolare superiore
+    const seq = st.lsteps.map(x => ({ v: x.node, e: x.e }));   // stesso ordine del calcolo dei λ (visita dalla radice)
+    let b = `<table class="tab mini finc"><tr><th></th>${seq.map(x => `<th>${al(P, x.e)}</th>`).join("")}<th class="vl">b̃</th></tr>`;
+    seq.forEach((x, k) => {
+      b += `<tr><td class="lab">${esc(P.nodes[x.v].lab)}</td>${seq.map((y, j) => `<td class="${j === k ? "fdiag" : ""}">${ent(x.v, y.e)}</td>`).join("")}<td class="vl">${P.nodes[x.v].b.pretty()}</td></tr>`;
+    });
+    b += `</table>`;
+    return `<div class="layout"><div><h3>Matrice di incidenza A</h3><div style="overflow-x:auto">${a}</div>
+        <p class="note">Colonne in ordine lessicografico. In rosso le colonne della base (archi dell'albero)${st.enter != null ? ", in verde quella dell'arco entrante" : ""}${st.leave != null ? ", barrata quella dell'arco uscente" : ""}. La riga della radice ${esc(P.nodes[r].lab)} (in grigio) è quella eliminata: Ã ha m − 1 righe.</p></div>
+      <div><h3>Base B (triangolare superiore)</h3><div style="overflow-x:auto">${b}</div>
+        <p class="note">Righe e colonne ordinate dalla radice verso le foglie (Lemma 1): ogni riga è il nodo che l'arco della diagonale collega all'albero. B f<sub>B</sub> = b̃ si risolve dal basso (dalle foglie), Bᵀλ = c<sub>B</sub> dall'alto (dalla radice).</p></div></div>`;
+  }
+
+  function stepHTML(P, st) {
+    const lab = v => esc(P.nodes[v].lab), r = fstate.rootN;
+    let h = `<div class="steps">`;
+    h += `<p><b>Albero</b> T<sup>(${st.it})</sup> = {${F.lexOrder(P).filter(e => st.T.includes(e)).map(e => al(P, e)).join(", ")}}, radice ${lab(r)}</p>`;
+    h += `<p><b>Flusso di base</b> (dalle foglie verso la radice): una foglia ha un solo arco nell'albero, quindi la sua equazione di conservazione ha una sola incognita.</p><ul class="plain">` +
+      st.fsteps.map(s => `<li>nodo ${lab(s.v)} (residuo ${s.rv.pretty()}): ${s.out ? `arco uscente ⇒ ${fh(P, s.e)} = ${s.rv.pretty()}` : `arco entrante ⇒ ${fh(P, s.e)} = −(${s.rv.pretty()}) = ${s.val.pretty()}`}</li>`).join("") + `</ul>`;
+    const terms = st.T.filter(e => !st.f[e].isZero()).map(e => `${P.arcs[e].c.pretty()}·${st.f[e].pretty()}`);
+    h += `<p><b>Costo</b> cᵀf = ${terms.join(" + ") || "0"} = ${st.cost.pretty()}</p>`;
+    if (st.degenerate) h += `<p><span class="badge b-orange">SBA degenere</span> un arco dell'albero ha flusso 0.</p>`;
+    h += `<p><b>Potenziali di nodo</b> (dalla radice verso le foglie): λ<sub>i</sub> − λ<sub>j</sub> = c<sub>ij</sub> sugli archi dell'albero, con ${lh(P, r)} = 0.</p><ul class="plain">` +
+      st.lsteps.map(s => { const a = P.arcs[s.e]; return a.v === s.node
+        ? `<li>${al(P, s.e)}: ${lh(P, a.v)} = ${lh(P, a.u)} − c = ${st.lam[a.u].pretty()} − ${a.c.pretty()} = ${s.val.pretty()}</li>`
+        : `<li>${al(P, s.e)}: ${lh(P, a.u)} = ${lh(P, a.v)} + c = ${st.lam[a.v].pretty()} + ${a.c.pretty()} = ${s.val.pretty()}</li>`; }).join("") + `</ul>`;
+    const order = F.lexOrder(P).filter(e => !st.T.includes(e));
+    h += `<p><b>Costi ridotti</b> ĉ<sub>ij</sub> = c<sub>ij</sub> − λ<sub>i</sub> + λ<sub>j</sub> (slack dei vincoli duali), archi fuori base in ordine lessicografico:</p>
+      <table class="tab mini"><tr><th>arco</th><th>c</th><th>λ<sub>i</sub></th><th>λ<sub>j</sub></th><th>ĉ</th></tr>` +
+      order.map(e => { const a = P.arcs[e], c = st.chat[e]; return `<tr${e === st.enter ? ` class="rowp"` : ""}><td class="lab">${al(P, e)}</td><td>${a.c.pretty()}</td><td>${st.lam[a.u].pretty()}</td><td>${st.lam[a.v].pretty()}</td><td class="${c.sign() < 0 ? "neg" : c.isZero() ? "zero" : ""}">${c.pretty()}</td></tr>`; }).join("") + `</table>`;
+    if (st.status === "optimal") {
+      h += `<p><span class="badge b-ok">Ottimo</span> ĉ<sub>ij</sub> ≥ 0 per ogni arco fuori base ⇒ STOP. Flusso ottimo di costo ${st.cost.pretty()}.</p>`;
+      if (st.zeroN.length) h += `<p><span class="badge b-blue">Possibili ottimi alternativi</span> ${st.zeroN.map(e => ch(P, e)).join(", ")} = 0${st.degenerate ? " (la soluzione è degenere: potrebbe essere lo stesso flusso)" : ""}.</p>`;
+      h += `<p class="note">λ è ammissibile per il duale (tutti i vincoli λ<sub>i</sub> − λ<sub>j</sub> ≤ c<sub>ij</sub> sono soddisfatti) e bᵀλ = ${P.nodes.reduce((s, nd, i) => s.add(nd.b.mul(st.lam[i])), Z).pretty()} = cᵀf.</p>`;
+      return h + `</div>`;
+    }
+    const e = st.enter;
+    h += `<p><b>Entra</b> ${al(P, e)}: ${$("frule").value === "bland" ? "primo arco fuori base, in ordine lessicografico, con ĉ &lt; 0 (regola di Bland: il calcolo si può fermare qui)" : "costo ridotto più negativo"}, ${ch(P, e)} = ${st.chat[e].pretty()}.</p>`;
+    const cyc = st.cycle;
+    h += `<p><b>Ciclo</b> (verso concorde a ${al(P, e)}): ${cyc.nodes.map(lab).join(" → ")}</p>`;
+    h += `<p>C⁺ = {${cyc.plus.map(x => al(P, x)).join(", ")}} (flusso +δ), C⁻ = {${cyc.minus.map(x => al(P, x)).join(", ") || "∅"}} (flusso −δ)</p>`;
+    if (st.status === "unbounded") return h + `<p><span class="badge b-red">Problema illimitato inferiormente</span> C⁻ = ∅: il ciclo è un circuito di costo ${st.chat[e].pretty()} &lt; 0 e il flusso può crescere senza limite (δ̂ = +∞).</p></div>`;
+    h += `<p><b>δ̂</b> = min{f<sub>ij</sub> : (i,j) ∈ C⁻} = min{${cyc.minus.map(x => `${fh(P, x)} = ${st.f[x].pretty()}`).join(", ")}} = ${st.delta.pretty()}</p>`;
+    h += `<p><b>Esce</b> ${al(P, st.leave)}${st.ties.length > 1 ? ` <span class="badge b-orange">parità tra ${st.ties.map(x => al(P, x)).join(", ")}</span>` : ""}</p>`;
+    if (st.ties.length > 1) h += `<p>${st.ties.map(x => `<button class="exch${x === st.leave ? " on" : ""}" data-it="${st.it}" data-e="${x}">esce ${al(P, x)}</button>`).join(" ")}</p>`;
+    if (st.delta.isZero()) h += `<p><span class="badge b-orange">Cambio di base degenere</span> δ̂ = 0: il flusso non cambia, cambia solo l'albero.</p>`;
+    h += `<p><b>Nuovo costo</b> cᵀf′ = cᵀf + ĉ·δ̂ = ${st.cost.pretty()} + (${st.chat[e].pretty()})·${st.delta.pretty()} = ${st.newCost.pretty()}</p>`;
+    if (st.status === "cycle") h += `<p><span class="badge b-red">Ciclo</span> l'albero è già comparso: con questa regola l'algoritmo cicla.</p>`;
+    return h + `</div>`;
+  }
+  function renderFlow() {
+    const out = $("fout");
+    if (!fstate) { out.innerHTML = ""; return; }
+    const { P, states, err, auto } = fstate;
+    let h = formulationHTML(P);
+    h += `<section class="card"><h2>2. Base iniziale</h2>`;
+    if (err) h += `<p class="err">${err}</p>`;
+    else if (auto) h += `<p>Non hai scelto archi per T⁽⁰⁾: ho trovato un albero ricoprente ammissibile con la prima fase del simplesso applicata al problema (riga della radice eliminata). <span class="note">La prima fase su rete non è negli appunti: negli esercizi l'albero di partenza è dato.</span></p>`;
+    else h += `<p>Gli archi scelti formano un albero ricoprente (m − 1 = ${P.nodes.length - 1} archi senza cicli) e il flusso associato è ≥ 0: è una base ammissibile.</p>`;
+    h += `</section>`;
+    if (states.length) {
+      const i = fstate.idx, st = states[i];
+      h += `<section class="card"><h2>3. Simplesso su rete <span class="note">(${$("frule").value === "bland" ? "regola di Bland" : "costo ridotto minimo"})</span></h2>
+        <div class="stepper"><button id="fprev" ${i === 0 ? "disabled" : ""}>◀ Indietro</button>${states.map((_, k) => `<button class="pill${k === i ? " on" : ""}" data-k="${k}">T<sup>(${k})</sup></button>`).join("")}<button id="fnext" ${i === states.length - 1 ? "disabled" : ""}>Avanti ▶</button><span class="kbd">frecce ← → da tastiera</span></div>
+        <div class="layout"><div>${viewSVG(P, st)}
+          <div class="legend"><span><i style="background:var(--red)"></i>albero T e flussi</span><span><i style="background:var(--line)"></i>archi fuori base e ĉ</span><span><i style="background:var(--green)"></i>arco entrante, C⁺</span><span><i style="background:var(--orange)"></i>C⁻</span><span><i style="background:var(--purple)"></i>potenziali λ</span></div></div>
+          <div>${stepHTML(P, st)}</div></div>
+        ${incidenceHTML(P, st)}
+      </section>`;
+    }
+    out.innerHTML = h;
+    U.renderTex(out);
+    $("fprev") && ($("fprev").onclick = () => go(fstate.idx - 1));
+    $("fnext") && ($("fnext").onclick = () => go(fstate.idx + 1));
+    out.querySelectorAll(".pill").forEach(b => (b.onclick = () => go(+b.dataset.k)));
+    out.querySelectorAll(".exch").forEach(b => (b.onclick = () => { choices[+b.dataset.it] = +b.dataset.e; choices.length = +b.dataset.it + 1; solveFlow(); }));
+  }
+  function go(k) { if (!fstate || !fstate.states.length) return; fstate.idx = Math.max(0, Math.min(fstate.states.length - 1, k)); renderFlow(); }
+
+  document.addEventListener("keydown", e => {
+    if (document.body.dataset.mode !== "flow" || !fstate || ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    if (e.key === "ArrowLeft") go(fstate.idx - 1);
+    if (e.key === "ArrowRight") go(fstate.idx + 1);
+  });
+
+  // ---------- tipo di problema ----------
+  function setMode(m) {
+    document.body.dataset.mode = m;
+    const flow = m === "flow", bb = m === "bb";
+    $("input-card").hidden = flow; $("out").hidden = flow || bb; $("flowapp").hidden = !flow; $("bbapp").hidden = !bb;
+    if (flow) $("params").hidden = true; else $("slideb").onchange && $("slideb").onchange();
+    $("subtitle").innerHTML = flow
+      ? "Problema del flusso di costo minimo: rete → albero ricoprente → flusso di base, potenziali λ, costi ridotti → ciclo e cambio di base. Calcoli in frazioni esatte."
+      : bb
+        ? "Programmazione lineare intera: rilassamento lineare di ogni sottoproblema, test di chiusura, separazione binaria e albero di branch and bound. Calcoli in frazioni esatte."
+        : "Forma standard → base iniziale → forma canonica → tableau T<sup>(0)</sup>, T<sup>(1)</sup>, … con il grafico per i problemi in 2 variabili. Calcoli in frazioni esatte.";
+    if (bb && window.BBUI) window.BBUI.solve(false);
+    try { localStorage.setItem("simplesso-mode", m); } catch (e) { /* niente */ }
+  }
+
+  $("fpreset").innerHTML = PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+  $("fpreset").onchange = () => loadPreset(+$("fpreset").value);
+  $("frule").onchange = () => { choices = []; solveFlow(); };
+  $("fdual").onchange = () => renderFlow();
+  $("faddnode").onclick = () => { G.nodes.push({ lab: nextLab(), b: "0", x: 60 + (G.nodes.length * 70) % 520, y: 60 + Math.floor(G.nodes.length / 8) * 70 }); changed(); };
+  $("faddarc").onclick = () => { if (G.nodes.length >= 2) { G.arcs.push({ u: 0, v: 1, c: "1", t: false }); changed(); } };
+  $("fclear").onclick = () => { G = { nodes: [], arcs: [], root: 0 }; $("fpreset").value = 0; choices = []; changed(); };
+  $("mode").onchange = () => setMode($("mode").value);
+  bindEditor();
+  $("fpreset").value = 1;
+  loadPreset(1);
+  let saved = "pl";
+  try { saved = localStorage.getItem("simplesso-mode") || "pl"; } catch (e) { /* niente */ }
+  $("mode").value = saved;
+  setMode(saved);
+})();
+</script>
+<!-- ===================== PROGRAMMAZIONE LINEARE INTERA (BRANCH AND BOUND) ===================== -->
+<script id="bb-engine">
+(function (root) {
+  "use strict";
+  const { Q, Z, ONE } = root.Simplex;
+  const floorQ = q => { let f = q.n / q.d; if (q.n % q.d !== 0n && q.n < 0n) f -= 1n; return new Q(f); };
+  const isInt = q => q.d === 1n;
+  const origX = (S, x) => { const o = new Array(S.n0).fill(Z); S.vars.forEach((v, k) => (o[v.j] = v.s < 0 ? o[v.j].sub(x[k]) : o[v.j].add(x[k]))); return o; };
+
+  // rilassato lineare risolto con il simplesso (prima fase se serve)
+  function solveLP(P, rule) {
+    const S = root.Simplex.standardize(P);
+    const fb = root.Simplex.findBasis(S, null);
+    if (fb.error) return { status: "error", msg: fb.error };
+    const phases = [];
+    let st, Sf = S;
+    if (fb.method === "phase1") {
+      const p1 = root.Simplex.phase1(S, rule);
+      phases.push({ kind: "p1", S: p1.Sa, states: p1.states });
+      if (!p1.feasible) return { status: "infeasible", rho: p1.rho, phases };
+      const { S2, basis } = root.Simplex.phase2From(S, p1);
+      const sts = root.Simplex.run(S2, basis, rule);
+      phases.push({ kind: "p2", S: S2, states: sts });
+      st = sts[sts.length - 1]; Sf = S2;
+    } else {
+      const sts = root.Simplex.run(S, fb.basis, rule);
+      phases.push({ kind: "p2", S, states: sts });
+      st = sts[sts.length - 1];
+    }
+    if (st.info.status === "unbounded") return { status: "unbounded", phases };
+    if (st.info.status !== "optimal") return { status: st.info.status, phases };
+    return { status: "optimal", x: origX(S, st.x), z: st.z, phases, S: Sf, st };
+  }
+
+  // P: problema come scritto (tutte le variabili decisionali intere).
+  // opt: { rule, visit: 'lifo'|'prio', pick: 'first'|'most', U0: Q|null }. Si lavora sul problema di minimo.
+  function branchAndBound(P, opt) {
+    const n = P.c.length, max = P.sense === "max";
+    const Pm = { ...P, sense: "min", c: max ? P.c.map(q => q.neg()) : P.c.slice() };
+    const nodes = [{ id: 0, parent: null, cons: [], depth: 0, prio: null }];
+    let Qs = [0], U = opt.U0 || null, xhat = null, L = null, stop = null;
+    const steps = [];
+    while (Qs.length && steps.length < 300) {
+      // scelta del candidato: LIFO (ultimo generato) o priorità (lower bound del padre più basso)
+      let pos = Qs.length - 1;
+      if (opt.visit === "prio") Qs.forEach((id, k) => { const a = nodes[id].prio, b = nodes[Qs[pos]].prio; if (a != null && (b == null || a.cmp(b) < 0)) pos = k; });
+      const id = Qs[pos], nd = nodes[id];
+      const step = { id, Qbefore: Qs.slice(), Ubefore: U, xhatBefore: xhat, Lbefore: L };
+      Qs = Qs.filter((_, k) => k !== pos);
+      const rows = [...Pm.rows, ...nd.cons.map(cn => ({ a: Array.from({ length: n }, (_, j) => (j === cn.j ? ONE : Z)), op: cn.op, b: cn.v }))];
+      const lp = solveLP({ ...Pm, rows }, opt.rule);
+      nd.lp = lp; nd.done = true;
+      if (lp.status === "infeasible" || lp.status === "error") nd.status = "infeasible";
+      else if (lp.status !== "optimal") { nd.status = "unbounded"; stop = "unbounded"; }
+      else {
+        nd.L = lp.z;
+        if (id === 0) L = lp.z;
+        if (U != null && lp.z.cmp(U) >= 0) nd.status = "bound";
+        else if (lp.x.every(isInt)) {
+          nd.status = "integer";
+          U = lp.z; xhat = lp.x;
+          if (U.sub(L).cmp(ONE) < 0) stop = "gap";
+        } else {
+          // variabile di branching: prima componente frazionaria, oppure la più frazionaria (parte frazionaria vicina a 1/2)
+          const fr = lp.x.map((q, j) => (isInt(q) ? -1 : j)).filter(j => j >= 0);
+          let j = fr[0];
+          if (opt.pick === "most") {
+            const dist = q => Math.abs(q.sub(floorQ(q)).toNumber() - 0.5);
+            for (const k of fr) if (dist(lp.x[k]) < dist(lp.x[j]) - 1e-12) j = k;
+          }
+          const a = floorQ(lp.x[j]);
+          nd.status = "branch"; nd.j = j; nd.alpha = a;
+          const c1 = { id: nodes.length, parent: id, cons: [...nd.cons, { j, op: "<=", v: a }], depth: nd.depth + 1, prio: lp.z };
+          const c2 = { id: nodes.length + 1, parent: id, cons: [...nd.cons, { j, op: ">=", v: a.add(ONE) }], depth: nd.depth + 1, prio: lp.z };
+          nodes.push(c1, c2);
+          nd.children = [c1.id, c2.id];
+          Qs.push(c1.id, c2.id);
+        }
+      }
+      Object.assign(step, { status: nd.status, Qafter: Qs.slice(), Uafter: U, xhatAfter: xhat, Lafter: L, stop, nodesCount: nodes.length });
+      steps.push(step);
+      if (stop) break;
+    }
+    return { nodes, steps, U, xhat, L, max, n, Pm, stop };
+  }
+
+  root.BB = { branchAndBound, solveLP, floorQ };
+})(window);
+</script>
+
+<script id="bb-ui">
+(function () {
+  "use strict";
+  const { Q, Z, parseQ } = window.Simplex;
+  const $ = id => document.getElementById(id);
+  const U_ = window.PLUI;
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const SUB = "₀₁₂₃₄₅₆₇₈₉";
+  const sub = s => String(s).split("").map(ch => (/\d/.test(ch) ? SUB[+ch] : ch)).join("");
+  const vec = x => `(${x.map(q => q.pretty()).join(", ")})ᵀ`;
+  const xn = j => `x${sub(j + 1)}`, xt = j => `x_{${j + 1}}`;
+  const Sn = id => `S${sub(id)}`, Sh = id => `S<sub>${id}</sub>`, Rh = id => `R<sub>${id}</sub>`, Lh = id => `L<sub>${id}</sub>`;
+  const consTxt = cn => `${xn(cn.j)} ${cn.op === "<=" ? "≤" : "≥"} ${cn.v.pretty()}`;
+  let bst = null;
+
+  function solveBB(live) {
+    if (document.body.dataset.mode !== "bb") return;
+    const out = $("bbout");
+    let P, U0 = null;
+    try {
+      P = U_.readProblem();
+      const u = $("bbU").value.trim();
+      if (u) { U0 = parseQ(u); if (P.sense === "max") U0 = U0.neg(); }
+    } catch (e) { out.innerHTML = `<section class="card"><p class="err">Errore: ${esc(e.message)}</p></section>`; return; }
+    const res = BB.branchAndBound(P, { rule: $("rule").value, visit: $("bbvisit").value, pick: $("bbvar").value, U0 });
+    const prev = bst;
+    bst = { P, res, k: 0 };
+    if (prev && live) bst.k = prev.k === prev.res.steps.length - 1 ? res.steps.length - 1 : Math.min(prev.k, res.steps.length - 1);
+    // vista del grafico fissata sul poliedro iniziale, così non salta da un nodo all'altro
+    bst.view = null;
+    if (P.c.length === 2) { graphSVG(res.nodes[0], null); bst.view = U_.bounds("b"); }
+    renderBB();
+  }
+
+  // ---------- sistemi ----------
+  function problemTex(P, extra, pre, relaxed) {
+    const n = P.c.length;
+    const rows = [...P.rows.map(r => ({ a: r.a, rel: U_.opTex[r.op], rhs: r.b.tex() })),
+      ...extra.map(cn => ({ a: Array.from({ length: n }, (_, j) => (j === cn.j ? Simplex.ONE : Z)), rel: U_.opTex[cn.op], rhs: cn.v.tex() }))];
+    const signs = U_.signGroups(P.signs || new Array(n).fill("ge"));
+    if (!relaxed) signs.push({ vars: Array.from({ length: n }, (_, j) => j), rel: "\\text{intere}", rhs: "" });
+    return U_.systemTex({ pre, n, name: xt, head: `\\${P.sense}`, obj: P.c, rows, signs });
+  }
+
+  // ---------- albero di branch and bound ----------
+  function treeSVG(res, k) {
+    const step = res.steps[k], cnt = step.nodesCount;
+    const nodes = res.nodes.slice(0, cnt);
+    const doneIds = new Set(res.steps.slice(0, k + 1).map(s => s.id));
+    const kids = id => (nodes[id].children || []).filter(c => c < cnt);
+    const width = id => { const ch = kids(id); return ch.length ? ch.reduce((s, c) => s + width(c), 0) : 1; };
+    const pos = {};
+    const place = (id, x0) => { const ch = kids(id); let x = x0; ch.forEach(c => { place(c, x); x += width(c); }); pos[id] = { x: x0 + width(id) / 2, y: nodes[id].depth }; };
+    place(0, 0);
+    const Wd = width(0), DX = 92, DY = 86, R = 19, M = 34;
+    const Wpx = Math.max(Wd * DX, 200), Hpx = (Math.max(...nodes.map(nd => nd.depth)) + 1) * DY + 20;
+    const X = id => M + pos[id].x * DX, Y = id => M + pos[id].y * DY;
+    let g = "";
+    nodes.forEach(nd => {
+      if (nd.parent == null) return;
+      const cn = nd.cons[nd.cons.length - 1], p = nd.parent;
+      g += `<line x1="${X(p)}" y1="${Y(p) + R}" x2="${X(nd.id)}" y2="${Y(nd.id) - R}" style="stroke:var(--line)" stroke-width="1.6"/>`;
+      const mx = (X(p) + X(nd.id)) / 2, my = (Y(p) + Y(nd.id)) / 2, left = X(nd.id) < X(p);
+      g += `<text x="${mx + (left ? -8 : 8)}" y="${my}" style="font-size:12px;fill:var(--muted);text-anchor:${left ? "end" : "start"}">${esc(consTxt(cn))}</text>`;
+    });
+    nodes.forEach(nd => {
+      const done = doneIds.has(nd.id), cur = nd.id === step.id;
+      const st = done ? nd.status : "queue";
+      const col = { infeasible: "--line", bound: "--line", integer: "--green", branch: "--red", unbounded: "--orange", queue: "--line" }[st];
+      g += `<circle cx="${X(nd.id)}" cy="${Y(nd.id)}" r="${R}" style="fill:var(--panel);stroke:var(${cur ? "--blue" : col})" stroke-width="${cur ? 3.5 : 2}"${st === "queue" ? ` stroke-dasharray="4 3"` : ""}/>`;
+      g += `<text x="${X(nd.id)}" y="${Y(nd.id)}" style="font-size:13px;font-weight:600;fill:var(--text)">${Sn(nd.id)}</text>`;
+      let lab = "";
+      if (done) lab = nd.status === "infeasible" ? "P = ∅" : nd.status === "unbounded" ? "illimitato" : `L = ${nd.L.pretty()}`;
+      const note = done ? { bound: " ≥ U", integer: " intero" }[nd.status] || "" : "in Q";
+      g += `<text x="${X(nd.id)}" y="${Y(nd.id) + R + 12}" style="font-size:11.5px;fill:var(${done && nd.status === "integer" ? "--green" : "--muted"})">${esc(lab + note)}</text>`;
+      if (done && (nd.status === "infeasible" || nd.status === "bound")) g += `<text x="${X(nd.id) + R + 6}" y="${Y(nd.id) - R + 4}" style="font-size:14px;font-weight:700;fill:var(--red)">×</text>`;
+    });
+    return `<svg class="plot bbtree" viewBox="0 0 ${Wpx + 2 * M} ${Hpx + M}" style="max-width:${Wpx + 2 * M}px">${g}</svg>`;
+  }
+
+  // ---------- grafico (2 variabili) ----------
+  function graphSVG(nd, k) {
+    const P = bst.P, res = bst.res;
+    const cons = [...P.rows.map((r, i) => ({ a: r.a.map(q => q.toNumber()), b: r.b.toNumber(), op: r.op, label: `v${sub(i + 1)}` })),
+      ...nd.cons.map(cn => ({ a: cn.j === 0 ? [1, 0] : [0, 1], b: cn.v.toNumber(), op: cn.op, label: consTxt(cn), hl: true }))];
+    const sg = P.signs || ["ge", "ge"];
+    const halfs = [0, 1].filter(j => sg[j] !== "free").map(j => ({ a: j === 0 ? [sg[j] === "le" ? 1 : -1, 0] : [0, sg[j] === "le" ? 1 : -1], b: 0 }));
+    const inP = (p, extra) => P.rows.every(r => { const v = r.a[0].toNumber() * p[0] + r.a[1].toNumber() * p[1], b = r.b.toNumber(); return r.op === "<=" ? v <= b + 1e-9 : r.op === ">=" ? v >= b - 1e-9 : Math.abs(v - b) < 1e-9; })
+      && halfs.every(h => h.a[0] * p[0] + h.a[1] * p[1] <= 1e-9)
+      && (!extra || nd.cons.every(cn => (cn.op === "<=" ? p[cn.j] <= cn.v.toNumber() + 1e-9 : p[cn.j] >= cn.v.toNumber() - 1e-9)));
+    const lp = nd.lp, ok = lp && lp.status === "optimal";
+    const cur = ok ? [lp.x[0].toNumber(), lp.x[1].toNumber()] : null;
+    const cmin = res.Pm.c;
+    const step = k != null ? res.steps[k] : null;
+    const xh = step ? step.xhatAfter : null;
+    return U_.planeSVG({
+      cons, halfs, names: ["x₁", "x₂"], pre: "b", path: [], view: bst.view,
+      obj: ok ? { c: [cmin[0].toNumber(), cmin[1].toNumber()], levelLabel: `${Lh(nd.id).replace(/<[^>]+>/g, "")} = ${lp.z.pretty()}`, vecLabel: `c = (${cmin[0].pretty()}, ${cmin[1].pretty()})` } : null,
+      cur, curColor: "var(--green)",
+      curLabel: () => `x*(R${sub(nd.id)}) = ${vec(lp.x)}`,
+      // punti interi: quelli di S in grigio, quelli ancora nel sottoproblema S_i più scuri
+      under: (X, Y, view, f) => {
+        let h = "";
+        const [[vx0, vy0], , [vx1, vy1]] = view;
+        for (let a = Math.ceil(vx0); a <= Math.floor(vx1); a++) for (let b = Math.ceil(vy0); b <= Math.floor(vy1); b++) {
+          if (!inP([a, b], false)) continue;
+          const here = inP([a, b], true);
+          h += `<circle cx="${f(X(a))}" cy="${f(Y(b))}" r="${here ? 3.6 : 2.6}" style="fill:var(${here ? "--text" : "--line"})" opacity="${here ? 0.85 : 0.45}"/>`;
+        }
+        return h;
+      },
+      over: (X, Y, view, f) => (xh ? `<rect x="${f(X(xh[0].toNumber()) - 7)}" y="${f(Y(xh[1].toNumber()) - 7)}" width="14" height="14" transform="rotate(45 ${f(X(xh[0].toNumber()))} ${f(Y(xh[1].toNumber()))})" style="fill:none;stroke:var(--orange)" stroke-width="2.5"/><text x="${f(X(xh[0].toNumber()) + 14)}" y="${f(Y(xh[1].toNumber()) + 14)}" style="font-size:12px;font-weight:600;fill:var(--orange);text-anchor:start;paint-order:stroke;stroke:var(--panel);stroke-width:3px">x̂ = ${esc(vec(xh))}</text>` : ""),
+    });
+  }
+
+  // ---------- tableau finale del rilassato ----------
+  function lpDetails(nd) {
+    const lp = nd.lp;
+    if (!lp || !lp.phases || !lp.phases.length) return "";
+    const ph = lp.phases[lp.phases.length - 1], st = ph.states[ph.states.length - 1], S = ph.S, N = S.N, m = S.m;
+    const nm = j => (ph.kind === "p1" && j >= S.art ? `α<sub>${j - S.art + 1}</sub>` : S.names && S.names[j] ? `x<sub>${S.names[j].d}</sub>${S.names[j].suf}` : `x<sub>${j + 1}</sub>`);
+    const iters = lp.phases.reduce((s, p0) => s + p0.states.length - 1, 0);
+    let t = `<table class="tab mini"><tr><th></th>${Array.from({ length: N }, (_, j) => `<th class="${st.basis.includes(j) ? "basic" : ""}${j === 0 ? " vl" : ""}">${nm(j)}</th>`).join("")}<th class="vl vr">B⁻¹b</th></tr>`;
+    st.T.forEach((row, i) => {
+      t += `<tr class="${i === m ? "costrow last" : i === 0 ? "first" : ""}"><td class="lab">${i === m ? (ph.kind === "p1" ? "ĉ / −ρ̄" : "ĉ / −z̄") : nm(st.basis[i])}</td>${row.map((v, j) => `<td class="${j === 0 ? "vl" : ""}${j === N ? " vl vr" : ""}${i === m && j < N && v.sign() < 0 ? " neg" : ""}">${v.pretty()}</td>`).join("")}</tr>`;
+    });
+    t += `</table>`;
+    const how = lp.phases.length > 1 ? "con la prima fase (nessuna base evidente) e poi la seconda" : "con la seconda fase partendo dalla base delle slack";
+    return `<details><summary>Simplesso di ${Rh(nd.id)}: ${iters} iterazion${iters === 1 ? "e" : "i"}, tableau finale</summary><p class="note">Risolto ${how}${lp.status === "infeasible" ? `: la prima fase termina con ρ* = ${lp.rho.pretty()} &gt; 0` : ""}. Per vedere tutti i passi, scrivi il rilassato nel tipo di problema "Programmazione lineare".</p><div style="overflow-x:auto">${t}</div></details>`;
+  }
+
+  // ---------- passo ----------
+  const qList = ids => (ids.length ? `{${ids.map(id => `(${Sh(id)})`).join(", ")}}` : "∅");
+  const uTxt = u => (u == null ? "+∞" : u.pretty());
+  function stepHTML(k) {
+    const res = bst.res, s = res.steps[k], nd = res.nodes[s.id], P = bst.P;
+    let h = `<div class="steps">`;
+    h += `<p><b>Nodo ${Sh(s.id)}</b> — Q = ${qList(s.Qbefore)}, U = ${uTxt(s.Ubefore)}${s.xhatBefore ? `, x̂ = ${vec(s.xhatBefore)}` : ""}${s.Lbefore != null ? `, L = ${s.Lbefore.pretty()}` : ""}</p>`;
+    h += `<p>Estraggo (${Sh(s.id)}) da Q ${$("bbvisit").value === "lifo" ? "(ultimo generato: visita in profondità)" : "(lower bound del padre più basso: visita per priorità)"} e risolvo il rilassato lineare (${Rh(s.id)}):</p>`;
+    h += U_.texBlock(problemTex(P, nd.cons, `(R_{${s.id}})`, true));
+    if (nd.status === "infeasible") h += `<p><span class="badge b-red">P<sub>${s.id}</sub> = ∅</span> (${Rh(s.id)}) è inammissibile ⇒ (${Sh(s.id)}) è inammissibile: <b>chiudo</b> (${Sh(s.id)}).</p>`;
+    else if (nd.status === "unbounded") h += `<p><span class="badge b-red">Rilassato illimitato</span> l'ipotesi del branch and bound (poliedro limitato) non vale: l'algoritmo si ferma.</p>`;
+    else {
+      const lp = nd.lp;
+      h += `<p>x*(${Rh(s.id)}) = ${vec(lp.x)}, ${Lh(s.id)} = cᵀx*(${Rh(s.id)}) = ${lp.z.pretty()}${s.id === 0 ? ` ⇒ L := ${Lh(0)} = ${lp.z.pretty()}` : ""}${res.max ? ` <span class="note">(nel problema di max: ${lp.z.neg().pretty()})</span>` : ""}</p>`;
+      if (nd.status === "bound") h += `<p><span class="badge b-orange">${Lh(s.id)} ≥ U</span> ${lp.z.pretty()} ≥ ${uTxt(s.Ubefore)}: z*<sub>PLI</sub> ≤ U ≤ ${Lh(s.id)} ≤ z*(${Sh(s.id)}), non conviene separare: <b>chiudo</b> (${Sh(s.id)}).</p>`;
+      else if (nd.status === "integer") {
+        h += `<p><span class="badge b-ok">x*(${Rh(s.id)}) ∈ S</span> ha componenti intere e ${Lh(s.id)} = ${lp.z.pretty()} &lt; U = ${uTxt(s.Ubefore)}: <b>chiudo</b> (${Sh(s.id)}) e aggiorno l'ottimo corrente: U = ${lp.z.pretty()}, x̂ = ${vec(lp.x)}.</p>`;
+        const gap = s.Uafter.sub(s.Lafter);
+        h += `<p><b>Test di arresto 2</b>: U − L = ${s.Uafter.pretty()} − (${s.Lafter.pretty()}) = ${gap.pretty()} ${gap.cmp(Simplex.ONE) < 0 ? "&lt; 1 ⇒ <b>STOP</b>" : "≥ 1: si prosegue"}.</p>`;
+      } else {
+        const j = nd.j;
+        h += `<p><span class="badge b-blue">Separazione</span> x*(${Rh(s.id)}) ∉ S e ${Lh(s.id)} &lt; U: scelgo ${xn(j)} = ${lp.x[j].pretty()} come variabile di branching (${$("bbvar").value === "first" ? "prima componente frazionaria" : "componente più frazionaria"}), α = ⌊${lp.x[j].pretty()}⌋ = ${nd.alpha.pretty()}:</p>`;
+        h += `<ul class="plain"><li>${xn(j)} ≤ ${nd.alpha.pretty()} genera (${Sh(nd.children[0])})</li><li>${xn(j)} ≥ ${nd.alpha.add(Simplex.ONE).pretty()} genera (${Sh(nd.children[1])})</li></ul>`;
+      }
+    }
+    h += `<p class="note">Dopo il passo: Q = ${qList(s.Qafter)}, U = ${uTxt(s.Uafter)}${s.xhatAfter ? `, x̂ = ${vec(s.xhatAfter)}` : ""}.</p>`;
+    h += lpDetails(nd);
+    if (k === res.steps.length - 1) {
+      const nLP = res.steps.length;
+      if (res.stop === "unbounded") h += "";
+      else if (res.xhat) h += `<div class="banner ok"><b>${res.stop === "gap" ? "STOP (U − L &lt; 1)" : "Q = ∅ ⇒ STOP"}</b> — x*(PLI) = x̂ = ${vec(res.xhat)}, z*(PLI) = U = ${res.U.pretty()}${res.max ? ` (valore del max: ${res.U.neg().pretty()})` : ""}. Risolti ${nLP} problemi di programmazione lineare.</div>`;
+      else h += `<div class="banner bad"><b>Q = ∅ e U = +∞</b> — nessuna soluzione intera ammissibile: (PLI) è inammissibile.</div>`;
+    }
+    return h + `</div>`;
+  }
+
+  function renderBB() {
+    const out = $("bbout");
+    if (!bst) { out.innerHTML = ""; return; }
+    const { P, res } = bst, k = bst.k, s = res.steps[k], nd = res.nodes[s.id];
+    let h = `<section class="card"><h2>1. Problema e rilassato lineare</h2><div class="layout"><div><h3>(PLI)</h3>${U_.texBlock(problemTex(P, [], "(PLI)", false))}</div><div><h3>Rilassato (PL)</h3>${U_.texBlock(problemTex(P, [], "(PL)", true))}</div></div>
+      <p class="note">${res.max ? "Il problema è di massimo: il branch and bound lavora sul minimo di −f, quindi L e U sono riferiti a min (−f) e alla fine si cambia segno. " : ""}Ogni nodo aggiunge al rilassato i vincoli di separazione dei suoi antenati.</p></section>`;
+    h += `<section class="card"><h2>2. Branch and bound</h2>
+      <div class="stepper"><button id="bbprev" ${k === 0 ? "disabled" : ""}>◀ Indietro</button>${res.steps.map((st, i) => `<button class="pill${i === k ? " on" : ""}" data-k="${i}">${Sh(st.id)}</button>`).join("")}<button id="bbnext" ${k === res.steps.length - 1 ? "disabled" : ""}>Avanti ▶</button><span class="kbd">frecce ← → da tastiera</span></div>
+      ${(() => {
+        const tree = `<h3>Albero di branch and bound</h3><div style="overflow-x:auto">${treeSVG(res, k)}</div>
+          <div class="legend"><span><i style="background:var(--blue)"></i>nodo corrente</span><span><i style="background:var(--red)"></i>separato</span><span><i style="background:var(--green)"></i>soluzione intera</span><span><i style="background:var(--line)"></i>chiuso (×) o in Q (tratteggiato)</span></div>`;
+        // con 2 variabili albero e grafico affiancati e i passi sotto, altrimenti albero e passi affiancati
+        if (P.c.length !== 2) return `<div class="layout"><div>${tree}<p class="note">Il grafico è disponibile solo con 2 variabili.</p></div><div>${stepHTML(k)}</div></div>`;
+        const graph = `<h3>Regione del sottoproblema</h3>${graphSVG(nd, k)}<div class="legend"><span><i style="background:var(--region);opacity:.5"></i>poliedro P${sub(s.id)} del rilassato</span><span><i style="background:var(--text)"></i>punti interi di S${sub(s.id)}</span><span><i style="background:var(--purple)"></i>vincoli di separazione</span><span><i style="background:var(--orange)"></i>ottimo corrente x̂</span></div>`;
+        return `<div class="layout bbpair"><div>${tree}</div><div>${graph}</div></div>${stepHTML(k)}`;
+      })()}</section>`;
+    out.innerHTML = h;
+    U_.renderTex(out);
+    $("bbprev").onclick = () => go(bst.k - 1);
+    $("bbnext").onclick = () => go(bst.k + 1);
+    out.querySelectorAll(".pill").forEach(b => (b.onclick = () => go(+b.dataset.k)));
+  }
+  function go(k) { if (!bst) return; bst.k = Math.max(0, Math.min(bst.res.steps.length - 1, k)); renderBB(); }
+
+  document.addEventListener("keydown", e => {
+    if (document.body.dataset.mode !== "bb" || !bst || ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    if (e.key === "ArrowLeft") go(bst.k - 1);
+    if (e.key === "ArrowRight") go(bst.k + 1);
+  });
+  ["bbvisit", "bbvar"].forEach(id => ($(id).onchange = () => solveBB(false)));
+  $("bbU").onchange = () => solveBB(false);
+  U_.onSolve = live => solveBB(live);
+  window.BBUI = { solve: solveBB };
+  if (document.body.dataset.mode === "bb") solveBB(false);
+})();
+</script>
+</body>
+</html>
