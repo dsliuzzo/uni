@@ -1,0 +1,523 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=1.9cm,top=1.7cm,bottom=1.9cm]{geometry}
+\usepackage{enumitem,multicol,array,fancyhdr,xcolor,titlesec,booktabs}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\setlength{\parindent}{0pt}
+\definecolor{acc}{RGB}{30,70,140}
+\titleformat{\section}{\Large\bfseries\color{acc}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{acc}}{}{0em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small OFA di Matematica --- Eserciziario}
+\fancyhead[R]{\small\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\opts}[4]{\par\vspace{3pt}%
+  \setlength{\tabcolsep}{4pt}\begin{tabular}{@{}>{\raggedright}p{0.32\linewidth}>{\raggedright}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}@{}}
+  (A)~#1 & (B)~#2 & (E)~nessuna delle precedenti\tabularnewline[3pt]
+  (C)~#3 & (D)~#4 & \end{tabular}}
+\newcommand{\soluz}[2]{\par\vspace{2pt}{\small\colorbox{acc!8}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Risposta (#1).} #2}}}}
+\setlist[enumerate]{label=\textbf{\arabic*.},itemsep=9pt,leftmargin=2.1em}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\small Università della Calabria --- Corsi di laurea in Ingegneria (DIMES)}\\[1.2cm]
+{\Huge\bfseries\color{acc} OFA di Matematica}\\[0.3cm]
+{\LARGE Eserciziario con simulazioni d'esame}\\[0.25cm]
+{\large 146 esercizi a risposta multipla con soluzioni commentate}
+\end{center}
+\vspace{0.8cm}
+
+\section*{Com'è fatta la prova}
+L'unico esempio fornito dal docente (\emph{OFA\_30-10-2026}) contiene \textbf{7 domande a risposta multipla}, ciascuna con cinque opzioni: (A), (B), (C), (D) e sempre \textbf{(E) nessuna delle precedenti}.
+Le domande sono soprattutto equazioni e disequazioni (esponenziali, fratte, irrazionali, logaritmiche) più una di aritmetica (mcm).
+Le risposte sbagliate proposte nascono quasi sempre da \textbf{errori tipici}: soluzioni fuori dal campo di esistenza, zeri del denominatore non esclusi, verso della disuguaglianza non invertito, condizioni sulle radici dimenticate.
+L'opzione (E) è a volte quella giusta: nell'esempio lo è nella domanda 7.
+
+\section*{Com'è organizzato il fascicolo}
+\begin{enumerate}[label=\arabic*.,itemsep=2pt]
+\item \textbf{La prova d'esempio risolta}, domanda per domanda.
+\item \textbf{Esercizi per argomento}, nello stesso formato dell'esame e nell'ordine del programma del precorso (prof.ssa Carbone, A.A.~2026/27).
+\item \textbf{5 simulazioni complete} da 7 domande, costruite come la prova d'esempio.
+\item \textbf{Griglia delle risposte} e \textbf{soluzioni commentate} di tutti gli esercizi, in fondo al fascicolo.
+\end{enumerate}
+
+\section*{Consigli (generali, non indicati dal docente)}
+\begin{itemize}[itemsep=2pt]
+\item Prima di risolvere scrivi sempre il \textbf{campo di esistenza} (denominatori $\ne0$, argomenti dei logaritmi $>0$, radicandi delle radici pari $\ge0$) e alla fine controlla le soluzioni.
+\item Nelle disequazioni fratte \textbf{non moltiplicare} per il denominatore: porta tutto a primo membro e usa la tabella dei segni.
+\item Con base $0<a<1$ (esponenziali e logaritmi) il verso della disuguaglianza \textbf{si inverte}.
+\item Con una sostituzione ($t=e^x$, $t=\ln x$, \dots) ricordati di tornare alla $x$ e dei vincoli su $t$ (per esempio $e^x>0$).
+\item Spesso conviene \textbf{verificare} le opzioni sostituendo un valore semplice di $x$: è un controllo veloce per scartare quelle sbagliate.
+\item Fai le simulazioni a tempo e senza guardare le soluzioni; poi correggi con la griglia e rileggi le soluzioni degli errori.
+\end{itemize}
+
+\vfill
+{\small Gli esercizi sono originali, scritti sul modello della prova d'esempio e del programma del precorso; i risultati sono stati controllati con un programma di calcolo simbolico (le poche domande di logica, a mano).}
+\newpage
+\tableofcontents
+\newpage
+\section{La prova d'esempio risolta}
+\begin{enumerate}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $e^{2x}+e^{x}-6=0$\opts{$x=2$ o $x=-3$}{$x=-2$ o $x=3$}{$x=\ln 2$}{non esiste $x\in\mathbb{R}$}\soluz{C}{Con $t=e^x>0$: $t^2+t-6=0\Rightarrow t=2$ o $t=-3$. Il valore $t=-3$ è impossibile perché $e^x>0$; da $e^x=2$ si ottiene $x=\ln 2$.}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x-3}{x^2-9}\le 0$\opts{$x=3$}{$x=-3$ o $x=3$}{$x<-3$}{non esiste $x\in\mathbb{R}$}\soluz{C}{Campo di esistenza: $x\ne\pm3$. Per $x\ne 3$ la frazione vale $\frac{1}{x+3}$, che è $\le 0$ per $x<-3$ (non è mai nulla). Trappola: $x=3$ annulla il numeratore ma anche il denominatore, quindi va escluso.}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac12+\dfrac{3}{x-2}\ge\dfrac{x+1}{4}$\opts{$x\le-2$ o $2<x\le5$}{$-2\le x<2$ o $x\ge5$}{$x\ne2$}{non esiste $x\in\mathbb{R}$}\soluz{A}{Si porta tutto a primo membro con denominatore $4(x-2)$: $\frac{2(x-2)+12-(x+1)(x-2)}{4(x-2)}=\frac{-x^2+3x+10}{4(x-2)}=\frac{-(x-5)(x+2)}{4(x-2)}\ge0$, cioè $\frac{(x-5)(x+2)}{x-2}\le0$. Tabella dei segni (zeri in $-2,2,5$): $x\le-2$ o $2<x\le5$.}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt{x^2+2x+4}<x+4$\opts{$x>-4$}{$x>-2$}{$x<-2$}{per ogni $x\in\mathbb{R}$}\soluz{B}{Il radicando ha $\Delta<0$, quindi è sempre positivo. Serve $x+4>0$ e, elevando al quadrato, $x^2+2x+4<x^2+8x+16\Rightarrow -6x<12\Rightarrow x>-2$. Mettendo a sistema con $x>-4$: $x>-2$.}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Determinare il minimo comune multiplo tra $\{24,36,40\}$\opts{$4$}{$120$}{$360$}{$1$}\soluz{C}{$24=2^3\cdot3$, $36=2^2\cdot3^2$, $40=2^3\cdot5$. Il mcm prende i fattori comuni e non comuni con l'esponente massimo: $2^3\cdot3^2\cdot5=360$ ($4$ è il MCD).}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\ln x-4+\dfrac{3}{\ln x}\le0$\opts{$0<x<1$ o $e\le x\le e^3$}{$x<1$ o $e\le x\le e^3$}{$1<x\le e$ o $x\ge e^3$}{$x<0$ o $1\le x\le 3$}\soluz{A}{Campo di esistenza: $x>0$, $x\ne1$. Con $t=\ln x$: $\frac{t^2-4t+3}{t}=\frac{(t-1)(t-3)}{t}\le0\Rightarrow t<0$ o $1\le t\le3$, cioè $0<x<1$ o $e\le x\le e^3$. La (B) dimentica $x>0$.}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\ln(x+2)+\ln(x-1)=\ln2+\ln5$\opts{$x=-4$}{$x=-4$ o $x=3$}{per ogni $x\in\mathbb{R}$}{non esiste $x\in\mathbb{R}$}\soluz{E}{Campo di esistenza: $x>1$. Si ottiene $(x+2)(x-1)=10\Rightarrow x^2+x-12=0\Rightarrow x=3$ o $x=-4$. Si scarta $x=-4$ perché è fuori dal campo di esistenza: resta solo $x=3$, che non compare tra (A)--(D).}\end{minipage}
+\end{enumerate}
+\newpage\section{Esercizi per argomento}
+\subsection{Logica e insiemi}
+\begin{enumerate}[start=1]
+\item \begin{minipage}[t]{\linewidth}La negazione di «Tutti gli studenti hanno superato l'esame» è\opts{«Almeno uno studente non ha superato l'esame»}{«Almeno uno studente ha superato l'esame»}{«Tutti gli studenti non hanno superato l'esame»}{«Nessuno studente ha superato l'esame»}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La negazione di «$x>2$ e $y\le1$» è\opts{$x>2$ o $y\le1$}{$x\le2$ o $y>1$}{$x<2$ o $y>1$}{$x\le2$ e $y>1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Quale proposizione è equivalente a «Se piove, allora la strada è bagnata»?\opts{«Piove e la strada è bagnata»}{«Se non piove, allora la strada non è bagnata»}{«Se la strada è bagnata, allora piove»}{«Se la strada non è bagnata, allora non piove»}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La negazione di «$\exists\,x\in\mathbb{R}:\ x^2+1=0$» è\opts{$\exists\,x\in\mathbb{R}:\ x^2+1<0$}{$\forall\,x\in\mathbb{R}:\ x^2+1\ne0$}{$\forall\,x\in\mathbb{R}:\ x^2+1=0$}{$\exists\,x\in\mathbb{R}:\ x^2+1\ne0$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Siano $A=\{x\in\mathbb{R}: x^2<4\}$ e $B=\{x\in\mathbb{R}: x\ge1\}$. Allora $A\cap B$ è\opts{$[1,2]$}{$(-2,1]$}{$(-2,+\infty)$}{$[1,2)$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Quale delle seguenti affermazioni è vera?\opts{$\exists\,x\in\mathbb{R}:\ x^2<0$}{$\forall\,x\in\mathbb{R}:\ x^2\ge0$}{$\forall\,x\in\mathbb{R}:\ \sqrt{x^2}=x$}{$\forall\,x\in\mathbb{R}:\ x^2>0$}\end{minipage}
+\end{enumerate}
+\subsection{Aritmetica, potenze e polinomi}
+\begin{enumerate}[start=7]
+\item \begin{minipage}[t]{\linewidth}Il massimo comune divisore tra $84$ e $120$ è\opts{$12$}{$840$}{$24$}{$6$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il minimo comune multiplo tra $\{18,30,45\}$ è\opts{$180$}{$270$}{$90$}{$3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\dfrac{2^5\cdot4^3}{8^3}$ è\opts{$2$}{$4$}{$\frac12$}{$8$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Per $a,b>0$, l'espressione $\left(a^3b^{-2}\right)^2\cdot a^{-4}b^{5}$ è uguale a\opts{$a^{2}b^{9}$}{$a^{-1}b^{3}$}{$a^2b$}{$a^{10}b$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Lo sviluppo di $(2x-3)^2$ è\opts{$4x^2-6x+9$}{$4x^2-9$}{$4x^2-12x+9$}{$2x^2-12x+9$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La scomposizione di $x^3-8$ è\opts{$(x-2)(x^2-2x+4)$}{$(x-2)(x^2+2x+4)$}{$(x+2)(x^2-2x+4)$}{$(x-2)^3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Quoziente $Q(x)$ e resto $R$ della divisione $(2x^3-3x^2+4x-5):(x-2)$ sono\opts{$Q=2x^2+x+2$, $R=-1$}{$Q=2x^2-7x+18$, $R=-41$}{$Q=2x^2+x+6$, $R=7$}{$Q=2x^2+x+6$, $R=-7$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il resto della divisione di $P(x)=x^4-3x^2+2x-1$ per $(x+1)$ è\opts{$-5$}{$-3$}{$-1$}{$5$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Per $x\ne\pm3$, la frazione $\dfrac{x^2-9}{x^2+6x+9}$ si semplifica in\opts{$\dfrac{x-3}{x+3}$}{$\dfrac{x+3}{x-3}$}{$-1$}{$\dfrac{1}{x+3}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\left(\dfrac23-\dfrac14\right):\dfrac56$ è\opts{$2$}{$\frac{5}{12}$}{$\frac{25}{72}$}{$\frac12$}\end{minipage}
+\end{enumerate}
+\subsection{Rette ed equazioni e disequazioni di primo grado}
+\begin{enumerate}[start=17]
+\item \begin{minipage}[t]{\linewidth}L'equazione della retta passante per $A(1,2)$ e $B(3,8)$ è\opts{$y=-3x+5$}{$y=\frac13x+\frac53$}{$y=3x+1$}{$y=3x-1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La retta parallela a $2x-y+5=0$ e passante per $P(1,3)$ è\opts{$y=-2x+5$}{$y=2x+5$}{$y=-\frac12x+\frac72$}{$y=2x+1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La retta perpendicolare a $y=\frac23x-1$ e passante per l'origine è\opts{$y=-\frac32x$}{$y=\frac32x$}{$y=\frac23x$}{$y=-\frac23x$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il coefficiente angolare della retta $3x+2y-6=0$ è\opts{$-\frac32$}{$-\frac23$}{$\frac32$}{$3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il fascio di rette passanti per il punto $P(2,-1)$ ha equazione ($m\in\mathbb{R}$)\opts{$y-1=m(x+2)$}{$y=mx-1$}{$y+1=m(x-2)$}{$y+1=m(x+2)$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il punto di intersezione tra le rette $y=2x-3$ e $x+y=6$ è\opts{$(1,5)$}{$(2,4)$}{$(3,-3)$}{$(3,3)$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $3(x-2)-2(x+1)>4-x$\opts{$x>-6$}{$x>4$}{$x<6$}{$x\ge6$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x-1}{3}-\dfrac{2x+1}{2}\ge x$\opts{$x\ge-\frac12$}{$x\le\frac12$}{$x\ge\frac12$}{per ogni $x\in\mathbb{R}$}\end{minipage}
+\end{enumerate}
+\subsection{Parabole, equazioni e disequazioni di secondo grado}
+\begin{enumerate}[start=25]
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $x^2-5x+6<0$\opts{$x<2$ o $x>3$}{$2<x<3$}{$-3<x<-2$}{per ogni $x\in\mathbb{R}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $-x^2+4x-4\ge0$\opts{$x=2$}{per ogni $x\in\mathbb{R}$}{non esiste $x\in\mathbb{R}$}{$x\ne2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $x^2+x+1>0$\opts{per ogni $x\in\mathbb{R}$}{$x<-1$ o $x>0$}{$x>-1$}{non esiste $x\in\mathbb{R}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $2x^2-3x-2\ge0$\opts{$x\ge2$}{$x\le-2$ o $x\ge\frac12$}{$-\frac12\le x\le2$}{$x<-\frac12$ o $x>2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $(x-1)(x+3)\le5$\opts{$-2\le x\le4$}{per ogni $x\in\mathbb{R}$}{$-3\le x\le1$}{$x\le-4$ o $x\ge2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il vertice della parabola $y=x^2-6x+5$ è\opts{$(3,-4)$}{$(3,4)$}{$(6,5)$}{$(-3,32)$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}L'equazione $x^2-2x+k=0$ ha due soluzioni reali distinte se e solo se\opts{$k<1$}{$k<4$}{$k>1$}{$k\le1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}I punti di intersezione tra la parabola $y=x^2-4$ e la retta $y=3x$ sono\opts{non si intersecano}{$(4,12)$ e $(1,3)$}{$(-4,-12)$ e $(1,3)$}{$(4,12)$ e $(-1,-3)$}\end{minipage}
+\end{enumerate}
+\subsection{Iperbole equilatera e valore assoluto}
+\begin{enumerate}[start=33]
+\item \begin{minipage}[t]{\linewidth}Riguardo al grafico di $y=\dfrac2x$ (iperbole equilatera), quale affermazione è vera?\opts{ha per asintoti le rette $y=x$ e $y=-x$}{è crescente in $(0,+\infty)$}{interseca l'asse $x$ in $x=2$}{passa per il punto $(-1,-2)$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}I punti di intersezione tra l'iperbole $y=\dfrac1x$ e la retta $y=4x$ sono\opts{$\left(\frac12,2\right)$ e $\left(-\frac12,-2\right)$}{solo $\left(\frac12,2\right)$}{non si intersecano}{$\left(2,\frac12\right)$ e $\left(-2,-\frac12\right)$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $|2x-3|=5$\opts{non esiste $x\in\mathbb{R}$}{$x=4$ o $x=-1$}{$x=4$}{$x=-4$ o $x=1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $|x-1|<3$\opts{$-4<x<2$}{$x<4$}{$-2<x<4$}{$x<-2$ o $x>4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $|x+2|\ge2x-1$\opts{$x\le3$}{$-2\le x\le3$}{$x\ge3$}{$-\frac13\le x\le3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $|x^2-4|=x+2$\opts{$x=-2$, $x=1$, $x=3$}{$x=-1$ o $x=2$}{$x=-2$ o $x=3$}{$x=1$ o $x=3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $|x-3|<-1$\opts{per ogni $x\in\mathbb{R}$}{non esiste $x\in\mathbb{R}$}{$2<x<4$}{$x<2$ o $x>4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $|x-2|>|x+4|$\opts{$x<1$}{$x<-1$}{per ogni $x\in\mathbb{R}$}{$x>-1$}\end{minipage}
+\end{enumerate}
+\subsection{Funzioni pari e dispari}
+\begin{enumerate}[start=41]
+\item \begin{minipage}[t]{\linewidth}La funzione $f(x)=x^3-x$ è\opts{sia pari sia dispari}{dispari}{pari}{né pari né dispari}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Quale delle seguenti funzioni è pari?\opts{$f(x)=x^3+x$}{$f(x)=x^2+|x|$}{$f(x)=e^x$}{$f(x)=x^2+x$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Quale delle seguenti funzioni è dispari?\opts{$f(x)=\sin x+\cos x$}{$f(x)=x\sin x$}{$f(x)=|x^3|$}{$f(x)=\dfrac{x}{x^2+1}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La funzione $f(x)=e^x-e^{-x}$ è\opts{pari}{sia pari sia dispari}{né pari né dispari}{dispari}\end{minipage}
+\end{enumerate}
+\subsection{Equazioni e disequazioni fratte}
+\begin{enumerate}[start=45]
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x+1}{x-2}>0$\opts{$x<-1$ o $x>2$}{$x>2$}{$-1<x<2$}{$x\le-1$ o $x>2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x-3}{x+1}\le2$\opts{$x<-5$ o $x>-1$}{$x\ge-5$}{$-5\le x<-1$}{$x\le-5$ o $x\ge-1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x^2-4}{x^2-x}\ge0$\opts{$x\le-2$ o $0<x<1$ o $x\ge2$}{$-2\le x<0$ o $1<x\le2$}{$x\le-2$ o $x\ge2$}{$x\le-2$ o $0\le x\le1$ o $x\ge2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac1x<1$\opts{$0<x<1$}{$x>1$}{$x<0$ o $x>1$}{$x\ne0$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\dfrac{x^2-1}{x-1}=2$\opts{$x=1$ o $x=-1$}{non esiste $x\in\mathbb{R}$}{$x=-1$}{$x=1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\dfrac{3}{x-2}+\dfrac1x=\dfrac{4}{x(x-2)}$\opts{$x=\frac32$ o $x=2$}{non esiste $x\in\mathbb{R}$}{$x=2$}{$x=\frac32$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x}{x-1}\ge\dfrac{1}{x+1}$\opts{$x<-1$ o $x>1$}{$x\le-1$ o $x\ge1$}{per ogni $x\ne\pm1$}{$-1<x<1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x^2-5x+6}{x^2+1}<0$\opts{$2\le x\le3$}{$-1<x<1$ o $2<x<3$}{$x<2$ o $x>3$}{non esiste $x\in\mathbb{R}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x+2}{x^2-4}\ge0$\opts{$x\ge-2$}{$x\ge2$}{$x=-2$ o $x>2$}{$x>2$}\end{minipage}
+\end{enumerate}
+\subsection{Radicali, equazioni e disequazioni irrazionali}
+\begin{enumerate}[start=54]
+\item \begin{minipage}[t]{\linewidth}Il valore di $\sqrt{50}-\sqrt{18}+\sqrt8$ è\opts{$4\sqrt2$}{$\sqrt{40}$}{$6\sqrt2$}{$2\sqrt{10}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Razionalizzando, $\dfrac{2}{\sqrt5-\sqrt3}$ diventa\opts{$\sqrt5+\sqrt3$}{$2(\sqrt5+\sqrt3)$}{$\sqrt5-\sqrt3$}{$\dfrac{\sqrt5+\sqrt3}{2}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Per $a>0$, $\sqrt[3]{8a^6}\cdot\sqrt{a^{-2}}$ è uguale a\opts{$2a$}{$2a^3$}{$2a^2$}{$4a$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\sqrt{x+3}=x+1$\opts{$x=1$ o $x=-2$}{non esiste $x\in\mathbb{R}$}{$x=-2$}{$x=1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt{x^2-3x}>x-1$\opts{$x\le0$ o $x\ge3$}{$x<1$}{$x\le0$}{$x<-1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt{2x-1}<x-2$\opts{$x\ge5$}{$x>2$}{$\frac12\le x<1$ o $x>5$}{$x<1$ o $x>5$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt{x+5}\ge x-1$\opts{$-1\le x\le4$}{$-5\le x\le4$}{$x\ge-5$}{$1\le x\le4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\sqrt{x+1}+\sqrt{x-4}=5$\opts{$x=3$}{$x=8$ o $x=0$}{$x=8$}{non esiste $x\in\mathbb{R}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt[3]{x-2}<1$\opts{$x<3$}{$x<-1$}{$2\le x<3$}{$x>3$}\end{minipage}
+\end{enumerate}
+\subsection{Esponenziali}
+\begin{enumerate}[start=63]
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $2^{x+1}=16$\opts{$x=4$}{$x=3$}{$x=8$}{$x=7$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $9^{x}-4\cdot3^x+3=0$\opts{$x=1$ o $x=3$}{$x=1$}{$x=0$ o $x=1$}{non esiste $x\in\mathbb{R}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\left(\frac12\right)^x>8$\opts{$x<-3$}{$x>-3$}{$x<3$}{$x>3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $4^x-2^{x+1}-8\le0$\opts{$-2\le x\le4$}{$x\ge2$}{$-1\le x\le2$}{$x\le2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $e^{2x}-3e^x+2>0$\opts{$x<0$ o $x>\ln2$}{$0<x<\ln2$}{$x<1$ o $x>2$}{$x>\ln2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $5^{x^2-3x}=\dfrac1{25}$\opts{non esiste $x\in\mathbb{R}$}{$x=-1$ o $x=-2$}{$x=1$ o $x=2$}{$x=2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $2^x=3$\opts{$x=\dfrac32$}{$x=\dfrac{\ln2}{\ln3}$}{$x=\dfrac{\ln3}{\ln2}$}{$x=\ln\dfrac32$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $e^x+e^{-x}=2$\opts{non esiste $x\in\mathbb{R}$}{$x=0$ o $x=1$}{$x=1$}{$x=\ln2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $2^x\cdot4^{x-1}\ge8$\opts{$x>\frac53$}{$x\ge1$}{$x\ge\frac52$}{$x\le\frac53$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $e^x>-1$\opts{$x>-1$}{$x>0$}{per ogni $x\in\mathbb{R}$}{non esiste $x\in\mathbb{R}$}\end{minipage}
+\end{enumerate}
+\subsection{Logaritmi}
+\begin{enumerate}[start=73]
+\item \begin{minipage}[t]{\linewidth}Il valore di $\log_2 32-\log_3\dfrac19+\log_{10}1000$ è\opts{$0$}{$8$}{$10$}{$6$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\ln\left(e^3\sqrt e\right)$ è\opts{$3\sqrt e$}{$\frac32$}{$\frac72$}{$3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\log_2 12-\log_2 3$ è\opts{$1$}{$2$}{$4$}{$\log_2 9$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\log_4 8$ è\opts{$2$}{$\frac32$}{$\frac12$}{$\frac23$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $e^{2\ln3}$ è\opts{$9$}{$3^e$}{$6$}{$\ln 9$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\log_2(x-1)=3$\opts{$x=9$}{$x=5$}{$x=7$}{$x=4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\log_3 x+\log_3(x-2)=1$\opts{non esiste $x\in\mathbb{R}$}{$x=3$}{$x=-1$}{$x=3$ o $x=-1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\ln(x+1)<\ln(2x-3)$\opts{$x>-1$}{$\frac32<x<4$}{$x<4$}{$x>4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\log_{1/2}(x-2)\ge-1$\opts{$2<x\le\frac52$}{$x\ge4$}{$2\le x\le4$}{$x\le4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\ln^2x-\ln x-2=0$\opts{$x=2$ o $x=-1$}{$x=e^2$}{$x=e^2$ o $x=\frac1e$}{$x=e^{-2}$ o $x=e$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\ln(x^2-3)\le0$\opts{$-2\le x\le2$}{$-\sqrt3<x<\sqrt3$}{$x\le-2$ o $x\ge2$}{$-2\le x<-\sqrt3$ o $\sqrt3<x\le2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\log_2 x>\log_4(x+2)$\opts{$x>2$}{$0<x<2$}{$x<-1$ o $x>2$}{$x>0$}\end{minipage}
+\end{enumerate}
+\subsection{Geometria analitica, triangoli e coordinate polari}
+\begin{enumerate}[start=85]
+\item \begin{minipage}[t]{\linewidth}La distanza tra i punti $A(-1,2)$ e $B(3,-1)$ è\opts{$\sqrt7$}{$\sqrt{13}$}{$5$}{$25$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Un triangolo rettangolo ha ipotenusa $13$ e un cateto $5$. La sua area è\opts{$65$}{$60$}{$\frac{65}{2}$}{$30$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Due triangoli simili hanno due lati corrispondenti lunghi $4$ e $6$. Se l'area del primo è $20$, l'area del secondo è\opts{$30$}{$45$}{$\frac{40}{3}$}{$36$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La circonferenza $x^2+y^2-4x+6y-3=0$ ha\opts{centro $(-4,6)$ e raggio $3$}{centro $(-2,3)$ e raggio $4$}{centro $(2,-3)$ e raggio $\sqrt3$}{centro $(2,-3)$ e raggio $4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La circonferenza di centro $C(1,-2)$ passante per $P(4,2)$ ha equazione\opts{$(x-1)^2+(y+2)^2=5$}{$(x+1)^2+(y-2)^2=25$}{$(x-4)^2+(y-2)^2=25$}{$(x-1)^2+(y+2)^2=25$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La retta $y=x+k$ è tangente alla circonferenza $x^2+y^2=2$ per\opts{$k=\pm4$}{$k=\pm2$}{$k=2$}{$k=\pm\sqrt2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il punto di coordinate polari $\rho=2$, $\theta=\frac{2\pi}{3}$ ha coordinate cartesiane\opts{$(-\sqrt3,1)$}{$(-1,\sqrt3)$}{$(1,\sqrt3)$}{$(\sqrt3,-1)$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il punto $P(-2,2)$ in coordinate polari $(\rho,\theta)$, con $\theta\in[0,2\pi)$, è\opts{$\left(2\sqrt2,\frac{7\pi}4\right)$}{$\left(2\sqrt2,\frac{\pi}4\right)$}{$\left(2\sqrt2,\frac{3\pi}4\right)$}{$\left(2,\frac{3\pi}4\right)$}\end{minipage}
+\end{enumerate}
+\subsection{Trigonometria}
+\begin{enumerate}[start=93]
+\item \begin{minipage}[t]{\linewidth}L'angolo di $150^\circ$ in radianti è\opts{$\frac{5\pi}3$}{$\frac{2\pi}3$}{$\frac{3\pi}4$}{$\frac{5\pi}6$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\sin\frac{7\pi}6$ è\opts{$-\frac{\sqrt3}2$}{$\frac{\sqrt3}2$}{$\frac12$}{$-\frac12$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\cos\frac{5\pi}3+\sin\frac{3\pi}2$ è\opts{$\frac12$}{$-\frac12$}{$-\frac32$}{$\frac32$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\tan\frac{2\pi}3$ è\opts{$-1$}{$-\sqrt3$}{$\sqrt3$}{$-\frac{\sqrt3}3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Se $\sin\alpha=\frac35$ e $\frac\pi2<\alpha<\pi$, allora $\cos\alpha$ vale\opts{$-\frac45$}{$\frac25$}{$\frac45$}{$-\frac34$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\arcsin\left(-\frac12\right)$ è\opts{$\frac{7\pi}6$}{$-\frac\pi3$}{$\frac{11\pi}6$}{$-\frac\pi6$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\arccos\left(-\frac{\sqrt2}2\right)$ è\opts{$\frac{\pi}4$}{$\frac{3\pi}4$}{$\frac{5\pi}4$}{$-\frac{\pi}4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\arctan\sqrt3+\arctan(-1)$ è\opts{$\frac{\pi}{12}$}{$-\frac{\pi}{12}$}{$\frac{\pi}{6}$}{$\frac{7\pi}{12}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}La retta passante per l'origine che forma un angolo di $\frac\pi3$ con il semiasse positivo delle $x$ è\opts{$y=\frac12x$}{$y=\frac{\sqrt3}3x$}{$y=-\sqrt3\,x$}{$y=\sqrt3\,x$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni di $\sin x=\frac12$ nell'intervallo $[0,2\pi)$\opts{$x=\frac\pi3$ o $x=\frac{2\pi}3$}{$x=\frac\pi6$ o $x=\frac{7\pi}6$}{$x=\frac\pi6$ o $x=\frac{11\pi}6$}{$x=\frac\pi6$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni di $\tan x=1$ nell'intervallo $[0,2\pi)$\opts{$x=\frac\pi4$ o $x=\frac{7\pi}4$}{$x=\frac\pi4$}{$x=\frac\pi4$ o $x=\frac{3\pi}4$}{$x=\frac\pi4$ o $x=\frac{5\pi}4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni di $2\cos^2x-\cos x-1=0$ nell'intervallo $[0,2\pi)$\opts{$x=0$, $x=\frac{\pi}3$, $x=\frac{5\pi}3$}{$x=\frac{2\pi}3$ o $x=\frac{4\pi}3$}{$x=0$ o $x=\pi$}{$x=0$, $x=\frac{2\pi}3$, $x=\frac{4\pi}3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere $\cos x>\frac12$ nell'intervallo $[0,2\pi)$\opts{$0\le x<\frac\pi3$ o $\frac{5\pi}3<x<2\pi$}{$0\le x<\frac\pi6$ o $\frac{11\pi}6<x<2\pi$}{$\frac\pi3<x<\frac{5\pi}3$}{$0\le x<\frac\pi3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere $2\sin x+\sqrt3<0$ nell'intervallo $[0,2\pi)$\opts{$0\le x<\frac{4\pi}3$ o $\frac{5\pi}3<x<2\pi$}{$\frac{7\pi}6<x<\frac{11\pi}6$}{$\frac{\pi}3<x<\frac{2\pi}3$}{$\frac{4\pi}3<x<\frac{5\pi}3$}\end{minipage}
+\end{enumerate}
+\subsection{Cenni ai numeri complessi}
+\begin{enumerate}[start=107]
+\item \begin{minipage}[t]{\linewidth}Il valore di $i^{23}$ è\opts{$i$}{$1$}{$-1$}{$-i$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il prodotto $(2+3i)(1-i)$ è\opts{$-1+i$}{$5-i$}{$2-3i$}{$5+i$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il modulo di $3-4i$ è\opts{$-1$}{$5$}{$7$}{$25$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il quoziente $\dfrac{1+i}{1-i}$ è\opts{$1+i$}{$i$}{$1$}{$-i$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Le soluzioni in $\mathbb{C}$ dell'equazione $z^2+2z+5=0$ sono\opts{$z=1\pm2i$}{$z=-1\pm2i$}{non ci sono soluzioni in $\mathbb{C}$}{$z=-1\pm4i$}\end{minipage}
+\end{enumerate}
+\newpage\section{Simulazione d'esame 1}
+\begin{center}\textbf{\large Esame OFA di Matematica}\end{center}\vspace{4pt}\noindent Cognome \rule{4.2cm}{0.4pt}\quad Nome \rule{4.2cm}{0.4pt}\quad CdS \rule{2.6cm}{0.4pt}\vspace{10pt}
+\begin{enumerate}[itemsep=16pt]
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $e^{2x}-5e^{x}+6=0$\opts{$x=2$ o $x=3$}{non esiste $x\in\mathbb{R}$}{$x=\ln6$}{$x=\ln2$ o $x=\ln3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x-1}{x^2-1}>0$\opts{$x>1$}{$-1<x<1$ o $x>1$}{$x>-1$}{$x<-1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $1+\dfrac{3}{x-1}\ge\dfrac{x}{2}$\opts{$x\ne1$}{$x\le-1$ o $1\le x\le4$}{$-1\le x<1$ o $x\ge4$}{$x\le-1$ o $1<x\le4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt{x^2-2x+5}<x+1$\opts{$x<1$}{per ogni $x\in\mathbb{R}$}{$x>1$}{$x>-1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Determinare il massimo comune divisore tra $\{48,180\}$\opts{$12$}{$6$}{$36$}{$720$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\ln x-\dfrac{2}{\ln x}\ge1$\opts{$\frac1e\le x<1$ o $x\ge e^2$}{$x\ge e^2$}{$-1\le x<0$ o $x\ge2$}{$0<x\le\frac1e$ o $1<x\le e^2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\ln(x-1)+\ln(x+1)=\ln3$\opts{$x=-2$}{non esiste $x\in\mathbb{R}$}{$x=\sqrt2$}{$x=2$ o $x=-2$}\end{minipage}
+\end{enumerate}
+\newpage\section{Simulazione d'esame 2}
+\begin{center}\textbf{\large Esame OFA di Matematica}\end{center}\vspace{4pt}\noindent Cognome \rule{4.2cm}{0.4pt}\quad Nome \rule{4.2cm}{0.4pt}\quad CdS \rule{2.6cm}{0.4pt}\vspace{10pt}
+\begin{enumerate}[itemsep=16pt]
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $4^{x}-3\cdot2^{x}-4=0$\opts{$x=4$}{non esiste $x\in\mathbb{R}$}{$x=2$}{$x=2$ o $x=-1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x+4}{x^2-16}<0$\opts{$-4<x<4$}{$x<-4$ o $-4<x<4$}{$x<4$}{$x>4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $1+\dfrac{3}{x-2}\le\dfrac{x+1}{3}$\opts{$-1\le x\le2$ o $x\ge5$}{$x\le-1$ o $2<x\le5$}{$x\ge5$}{$-1\le x<2$ o $x\ge5$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt{x+2}>x$\opts{$x\ge-2$}{$-1<x<2$}{$-2<x<2$}{$0\le x<2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Determinare il minimo comune multiplo tra $\{12,18,30\}$\opts{$180$}{$360$}{$6$}{$90$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\log_2^2x-3\log_2x+2<0$\opts{$1<x<2$}{$2<x<4$}{$e<x<e^2$}{$x<2$ o $x>4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\log(x+3)=2\log(x+1)$\opts{$x=-2$}{$x=1$}{non esiste $x\in\mathbb{R}$}{$x=1$ o $x=-2$}\end{minipage}
+\end{enumerate}
+\newpage\section{Simulazione d'esame 3}
+\begin{center}\textbf{\large Esame OFA di Matematica}\end{center}\vspace{4pt}\noindent Cognome \rule{4.2cm}{0.4pt}\quad Nome \rule{4.2cm}{0.4pt}\quad CdS \rule{2.6cm}{0.4pt}\vspace{10pt}
+\begin{enumerate}[itemsep=16pt]
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $3^{x+1}+3^{x}=36$\opts{$x=9$}{$x=2$}{$x=3$}{non esiste $x\in\mathbb{R}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $|x-2|\le2x+1$\opts{$x\ge\frac13$}{$x\ge-3$}{$x\ge2$}{$\frac13\le x\le2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x^2-1}{x^2-4x}\le0$\opts{$-1\le x<0$ o $1\le x<4$}{$-1\le x\le1$}{$-1\le x\le0$ o $1\le x\le4$}{$x\le-1$ o $0<x\le1$ o $x>4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt{4-x}\le x-2$\opts{$x\ge3$}{$x\le0$ o $x\ge3$}{$3\le x\le4$}{$2\le x\le4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni di $\sin x=-\frac{\sqrt3}2$ nell'intervallo $[0,2\pi)$\opts{$x=\frac{4\pi}3$ o $x=\frac{5\pi}3$}{$x=\frac{7\pi}6$ o $x=\frac{11\pi}6$}{$x=\frac{\pi}3$ o $x=\frac{2\pi}3$}{$x=-\frac{\pi}3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\ln x+\dfrac{4}{\ln x}\ge5$\opts{$e\le x\le e^4$}{$0<x\le1$ o $x\ge4$}{$1<x\le e$ o $x\ge e^4$}{$0<x\le e$ o $x\ge e^4$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\log_2(x+1)-\log_2(x-1)=1$\opts{non esiste $x\in\mathbb{R}$}{$x=-3$}{$x=1$}{$x=\frac13$}\end{minipage}
+\end{enumerate}
+\newpage\section{Simulazione d'esame 4}
+\begin{center}\textbf{\large Esame OFA di Matematica}\end{center}\vspace{4pt}\noindent Cognome \rule{4.2cm}{0.4pt}\quad Nome \rule{4.2cm}{0.4pt}\quad CdS \rule{2.6cm}{0.4pt}\vspace{10pt}
+\begin{enumerate}[itemsep=16pt]
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $e^{x}-6e^{-x}=1$\opts{$x=\ln3$ o $x=-\ln2$}{$x=\ln3$}{$x=3$ o $x=-2$}{non esiste $x\in\mathbb{R}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x^2+2x}{x+2}\le0$\opts{$x\le0$}{$x<-2$ o $-2<x\le0$}{$-2<x\le0$}{$x\le-2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{2}{x-3}\ge\dfrac{1}{x+1}$\opts{$x\ge-5$}{$-5\le x\le-1$ o $x\ge3$}{$-5\le x<-1$ o $x>3$}{$x\le-5$ o $-1<x<3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt{x^2-4}<2x-1$\opts{per ogni $x\in\mathbb{R}$}{$x\ge2$}{$x>\frac12$}{$x\le-2$ o $x\ge2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Il valore di $\dfrac{3^4\cdot9^{-1}}{\sqrt[3]{27}}$ è\opts{$27$}{$\frac13$}{$9$}{$3$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{e^x-2}{e^x-1}\le0$\opts{$0<x<\ln2$}{$0\le x\le\ln2$}{$x<0$ o $x\ge\ln2$}{$1<x\le2$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\log_3(x^2-8x)=2$\opts{$x=9$}{non esiste $x\in\mathbb{R}$}{$x=-1$}{$x=9$ o $x=-1$}\end{minipage}
+\end{enumerate}
+\newpage\section{Simulazione d'esame 5}
+\begin{center}\textbf{\large Esame OFA di Matematica}\end{center}\vspace{4pt}\noindent Cognome \rule{4.2cm}{0.4pt}\quad Nome \rule{4.2cm}{0.4pt}\quad CdS \rule{2.6cm}{0.4pt}\vspace{10pt}
+\begin{enumerate}[itemsep=16pt]
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $2^{2x+1}-5\cdot2^{x}+2=0$\opts{$x=1$}{$x=2$ o $x=\frac12$}{$x=1$ o $x=-1$}{non esiste $x\in\mathbb{R}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{x-5}{25-x^2}\ge0$\opts{$x<-5$}{$x<-5$ o $x=5$}{$x>-5$}{$x\le-5$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\dfrac{2x}{x+1}\ge1$\opts{$-1<x\le1$}{$x<-1$ o $x>1$}{$x\ge1$}{$x\le-1$ o $x\ge1$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\sqrt{x^2+3}>2-x$\opts{$x>2$}{$\frac14<x\le2$}{per ogni $x\in\mathbb{R}$}{$x>\frac14$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni di $2\sin^2x-\sin x=0$ nell'intervallo $[0,2\pi)$\opts{$x\in\{0,\pi\}$}{$x\in\left\{0,\frac\pi6,\frac{5\pi}6,\pi\right\}$}{$x\in\left\{\frac\pi6,\frac{5\pi}6\right\}$}{$x\in\left\{0,\frac\pi6,\pi\right\}$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Risolvere la disequazione $\log_{1/3}(2x-1)>-2$\opts{$\frac12<x<1$}{$x>5$}{$x<5$}{$\frac12<x<5$}\end{minipage}
+\item \begin{minipage}[t]{\linewidth}Trovare le soluzioni dell'equazione $\ln x+\ln(x+3)=\ln4$\opts{non esiste $x\in\mathbb{R}$}{$x=1$ o $x=-4$}{$x=1$}{$x=-4$}\end{minipage}
+\end{enumerate}
+\newpage\section{Griglia delle risposte}
+\subsection{Esercizi per argomento}
+{\small\begin{center}
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}\hline
+\textbf{n.} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15\\\hline
+\textbf{risp.} & \textbf{A} & \textbf{B} & \textbf{D} & \textbf{B} & \textbf{D} & \textbf{B} & \textbf{A} & \textbf{C} & \textbf{B} & \textbf{C} & \textbf{C} & \textbf{B} & \textbf{C} & \textbf{A} & \textbf{A}\\\hline\end{tabular}\\[6pt]
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}\hline
+\textbf{n.} & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25 & 26 & 27 & 28 & 29 & 30\\\hline
+\textbf{risp.} & \textbf{D} & \textbf{D} & \textbf{D} & \textbf{A} & \textbf{A} & \textbf{C} & \textbf{D} & \textbf{E} & \textbf{E} & \textbf{B} & \textbf{A} & \textbf{A} & \textbf{E} & \textbf{E} & \textbf{A}\\\hline\end{tabular}\\[6pt]
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}\hline
+\textbf{n.} & 31 & 32 & 33 & 34 & 35 & 36 & 37 & 38 & 39 & 40 & 41 & 42 & 43 & 44 & 45\\\hline
+\textbf{risp.} & \textbf{A} & \textbf{D} & \textbf{D} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{A} & \textbf{A} & \textbf{B} & \textbf{B} & \textbf{B} & \textbf{B} & \textbf{D} & \textbf{D} & \textbf{A}\\\hline\end{tabular}\\[6pt]
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}\hline
+\textbf{n.} & 46 & 47 & 48 & 49 & 50 & 51 & 52 & 53 & 54 & 55 & 56 & 57 & 58 & 59 & 60\\\hline
+\textbf{risp.} & \textbf{E} & \textbf{A} & \textbf{C} & \textbf{B} & \textbf{D} & \textbf{A} & \textbf{E} & \textbf{D} & \textbf{A} & \textbf{A} & \textbf{A} & \textbf{D} & \textbf{C} & \textbf{E} & \textbf{B}\\\hline\end{tabular}\\[6pt]
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}\hline
+\textbf{n.} & 61 & 62 & 63 & 64 & 65 & 66 & 67 & 68 & 69 & 70 & 71 & 72 & 73 & 74 & 75\\\hline
+\textbf{risp.} & \textbf{C} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{A} & \textbf{D} & \textbf{A} & \textbf{C} & \textbf{C} & \textbf{E} & \textbf{E} & \textbf{C} & \textbf{C} & \textbf{C} & \textbf{B}\\\hline\end{tabular}\\[6pt]
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}\hline
+\textbf{n.} & 76 & 77 & 78 & 79 & 80 & 81 & 82 & 83 & 84 & 85 & 86 & 87 & 88 & 89 & 90\\\hline
+\textbf{risp.} & \textbf{B} & \textbf{A} & \textbf{A} & \textbf{B} & \textbf{D} & \textbf{E} & \textbf{C} & \textbf{D} & \textbf{A} & \textbf{C} & \textbf{D} & \textbf{B} & \textbf{D} & \textbf{D} & \textbf{B}\\\hline\end{tabular}\\[6pt]
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}\hline
+\textbf{n.} & 91 & 92 & 93 & 94 & 95 & 96 & 97 & 98 & 99 & 100 & 101 & 102 & 103 & 104 & 105\\\hline
+\textbf{risp.} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{D} & \textbf{B} & \textbf{B} & \textbf{A} & \textbf{D} & \textbf{B} & \textbf{A} & \textbf{D} & \textbf{E} & \textbf{D} & \textbf{D} & \textbf{A}\\\hline\end{tabular}\\[6pt]
+\begin{tabular}{|l|c|c|c|c|c|c|}\hline
+\textbf{n.} & 106 & 107 & 108 & 109 & 110 & 111\\\hline
+\textbf{risp.} & \textbf{D} & \textbf{D} & \textbf{D} & \textbf{B} & \textbf{B} & \textbf{B}\\\hline\end{tabular}\\[6pt]
+\end{center}}
+\subsection{Simulazioni d'esame}
+\begin{center}\begin{tabular}{|l|ccccccc|}\hline
+& 1 & 2 & 3 & 4 & 5 & 6 & 7\\\hline
+Simulazione 1 & \textbf{D} & \textbf{B} & \textbf{D} & \textbf{C} & \textbf{A} & \textbf{A} & \textbf{E}\\
+Simulazione 2 & \textbf{C} & \textbf{B} & \textbf{D} & \textbf{E} & \textbf{A} & \textbf{B} & \textbf{B}\\
+Simulazione 3 & \textbf{B} & \textbf{A} & \textbf{A} & \textbf{C} & \textbf{A} & \textbf{C} & \textbf{E}\\
+Simulazione 4 & \textbf{B} & \textbf{B} & \textbf{C} & \textbf{B} & \textbf{D} & \textbf{E} & \textbf{D}\\
+Simulazione 5 & \textbf{C} & \textbf{A} & \textbf{E} & \textbf{D} & \textbf{B} & \textbf{D} & \textbf{C}\\
+\hline\end{tabular}\end{center}
+\bigskip\section{Soluzioni commentate}
+\small
+\subsection*{Esercizi per argomento}
+\subsection{Logica e insiemi}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[1. (A)] La negazione di «per ogni $x$ vale $P$» è «esiste almeno un $x$ per cui $P$ non vale». «Nessuno» è il contrario, non la negazione.
+\item[2. (B)] Leggi di De Morgan: $\overline{A\wedge B}=\overline A\vee\overline B$. Inoltre la negazione di $x>2$ è $x\le2$, non $x<2$.
+\item[3. (D)] $A\Rightarrow B$ equivale alla contronominale $\overline B\Rightarrow\overline A$. Le altre due implicazioni (inversa e contraria) non sono equivalenti.
+\item[4. (B)] $\overline{\exists x: P(x)}=\forall x: \overline{P(x)}$: il quantificatore cambia e la proprietà si nega.
+\item[5. (D)] $A=(-2,2)$, quindi $A\cap B=\{1\le x<2\}=[1,2)$. Il $2$ non c'è perché $x^2<4$ è stretta.
+\item[6. (B)] Il quadrato di un reale non è mai negativo, ma vale $0$ per $x=0$, quindi la disuguaglianza stretta è falsa. Inoltre $\sqrt{x^2}=|x|$, che è diverso da $x$ per $x<0$.
+\end{description}
+\subsection{Aritmetica, potenze e polinomi}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[7. (A)] $84=2^2\cdot3\cdot7$, $120=2^3\cdot3\cdot5$. Il MCD prende i soli fattori comuni con l'esponente minimo: $2^2\cdot3=12$ ($840$ è il mcm).
+\item[8. (C)] $18=2\cdot3^2$, $30=2\cdot3\cdot5$, $45=3^2\cdot5$, quindi il mcm è $2\cdot3^2\cdot5=90$.
+\item[9. (B)] Tutto in base $2$: $\frac{2^5\cdot2^6}{2^9}=2^{5+6-9}=2^2=4$.
+\item[10. (C)] $(a^3b^{-2})^2=a^6b^{-4}$; poi $a^{6-4}b^{-4+5}=a^2b$.
+\item[11. (C)] $(A-B)^2=A^2-2AB+B^2=4x^2-12x+9$. Il doppio prodotto non si dimentica.
+\item[12. (B)] Differenza di cubi: $A^3-B^3=(A-B)(A^2+AB+B^2)$ con $A=x$, $B=2$.
+\item[13. (C)] Ruffini con radice $2$ sui coefficienti $2,-3,4,-5$: $2;\ 2\cdot2-3=1;\ 1\cdot2+4=6;\ 6\cdot2-5=7$. La (B) usa per errore $-2$.
+\item[14. (A)] Teorema del resto: il resto è $P(-1)=1-3-2-1=-5$. Con $P(1)=-1$ si otterrebbe il resto della divisione per $x-1$.
+\item[15. (A)] $x^2-9=(x-3)(x+3)$ e $x^2+6x+9=(x+3)^2$: si semplifica un fattore $x+3$.
+\item[16. (D)] $\frac23-\frac14=\frac{8-3}{12}=\frac5{12}$, poi $\frac5{12}\cdot\frac65=\frac12$. Dividere significa moltiplicare per il reciproco.
+\end{description}
+\subsection{Rette ed equazioni e disequazioni di primo grado}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[17. (D)] $m=\frac{8-2}{3-1}=3$; poi $y-2=3(x-1)\Rightarrow y=3x-1$. Verifica: $B$: $3\cdot3-1=8$.
+\item[18. (D)] La retta data è $y=2x+5$, quindi $m=2$. Poi $y-3=2(x-1)\Rightarrow y=2x+1$. La (C) è la perpendicolare.
+\item[19. (A)] Rette perpendicolari: $m\cdot m'=-1$, quindi $m'=-\frac32$. La retta passa per l'origine, perciò $q=0$.
+\item[20. (A)] Esplicitando: $y=-\frac32x+3$. In generale, per $ax+by+c=0$ si ha $m=-\frac ab$.
+\item[21. (C)] Fascio proprio di centro $(x_0,y_0)$: $y-y_0=m(x-x_0)$. Con $(2,-1)$: $y+1=m(x-2)$. Manca solo la retta verticale $x=2$.
+\item[22. (D)] Sostituendo: $x+2x-3=6\Rightarrow x=3$, $y=3$. Il punto $(1,5)$ sta solo sulla seconda retta.
+\item[23. (E)] $3x-6-2x-2>4-x\Rightarrow x-8>4-x\Rightarrow 2x>12\Rightarrow x>6$. La (B) nasce dall'errore di segno $-2(x+1)=-2x+2$. La soluzione corretta non compare tra (A)--(D).
+\item[24. (E)] Moltiplicando per $6$: $2x-2-6x-3\ge6x\Rightarrow-10x\ge5\Rightarrow x\le-\frac12$. Dividendo per un numero negativo il verso cambia; la (A) dimentica di cambiarlo.
+\end{description}
+\subsection{Parabole, equazioni e disequazioni di secondo grado}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[25. (B)] Radici $2$ e $3$; la parabola ha concavità verso l'alto, quindi è negativa tra le radici.
+\item[26. (A)] $-x^2+4x-4=-(x-2)^2$, che è $\le0$ per ogni $x$ e vale $0$ solo in $x=2$. Quindi l'unica soluzione è $x=2$.
+\item[27. (A)] $\Delta=1-4<0$ e $a>0$: la parabola sta tutta sopra l'asse $x$.
+\item[28. (E)] $x=\frac{3\pm\sqrt{9+16}}{4}=\frac{3\pm5}{4}$, cioè $2$ e $-\frac12$. Con $a>0$ e il segno $\ge$ si prendono gli intervalli esterni, estremi compresi. La soluzione corretta non compare tra (A)--(D).
+\item[29. (E)] Non si può ragionare fattore per fattore perché a destra c'è $5$, non $0$. Si sviluppa: $x^2+2x-8\le0\Rightarrow(x+4)(x-2)\le0\Rightarrow-4\le x\le2$.
+\item[30. (A)] $x_V=-\frac{b}{2a}=3$, $y_V=9-18+5=-4$.
+\item[31. (A)] Servono $\Delta>0$: $4-4k>0\Rightarrow k<1$. Con $k=1$ le soluzioni coincidono ($\Delta=0$).
+\item[32. (D)] $x^2-4=3x\Rightarrow x^2-3x-4=0\Rightarrow x=4$ o $x=-1$; le ordinate si ricavano da $y=3x$.
+\end{description}
+\subsection{Iperbole equilatera e valore assoluto}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[33. (D)] $y(-1)=-2$. Gli asintoti sono gli assi cartesiani; la funzione è decrescente su ciascuno dei due intervalli e non vale mai $0$.
+\item[34. (A)] $\frac1x=4x\Rightarrow x^2=\frac14\Rightarrow x=\pm\frac12$; poi $y=4x=\pm2$.
+\item[35. (B)] $2x-3=5\Rightarrow x=4$ oppure $2x-3=-5\Rightarrow x=-1$.
+\item[36. (C)] $|A|<k$ con $k>0$ equivale a $-k<A<k$: $-3<x-1<3\Rightarrow-2<x<4$.
+\item[37. (A)] Per $x\ge-2$: $x+2\ge2x-1\Rightarrow x\le3$, quindi $-2\le x\le3$. Per $x<-2$: $-x-2\ge2x-1\Rightarrow x\le-\frac13$, vero per tutti gli $x<-2$. L'unione dei due casi dà $x\le3$.
+\item[38. (A)] Per $|x|\ge2$: $x^2-4=x+2\Rightarrow x^2-x-6=0\Rightarrow x=3$ o $x=-2$ (entrambe accettabili). Per $|x|<2$: $4-x^2=x+2\Rightarrow x^2+x-2=0\Rightarrow x=1$ (accettabile) o $x=-2$ (già trovata).
+\item[39. (B)] Un valore assoluto non è mai negativo, quindi non può essere minore di $-1$.
+\item[40. (B)] Entrambi i membri sono $\ge0$, quindi si può elevare al quadrato: $x^2-4x+4>x^2+8x+16\Rightarrow-12x>12\Rightarrow x<-1$.
+\end{description}
+\subsection{Funzioni pari e dispari}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[41. (B)] $f(-x)=-x^3+x=-(x^3-x)=-f(x)$.
+\item[42. (B)] $f$ è pari se $f(-x)=f(x)$: $(-x)^2+|-x|=x^2+|x|$. La (A) è dispari, la (D) e la (C) non sono né pari né dispari.
+\item[43. (D)] $f(-x)=\frac{-x}{x^2+1}=-f(x)$. Invece $x\sin x$ è pari, perché è prodotto di due funzioni dispari.
+\item[44. (D)] $f(-x)=e^{-x}-e^{x}=-(e^x-e^{-x})=-f(x)$.
+\end{description}
+\subsection{Equazioni e disequazioni fratte}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[45. (A)] Numeratore positivo per $x>-1$, denominatore per $x>2$. La frazione è positiva fuori da $[-1,2]$; $x=-1$ va escluso perché la disuguaglianza è stretta.
+\item[46. (E)] Non si moltiplica per $x+1$, che può essere negativo. $\frac{x-3-2(x+1)}{x+1}\le0\Rightarrow\frac{-x-5}{x+1}\le0\Rightarrow\frac{x+5}{x+1}\ge0$, quindi $x\le-5$ o $x>-1$. La (B) è l'errore tipico di chi moltiplica. La soluzione corretta non compare tra (A)--(D).
+\item[47. (A)] $N\ge0$ per $x\le-2$ o $x\ge2$; $D=x(x-1)>0$ per $x<0$ o $x>1$. Con la tabella dei segni (punti $-2,0,1,2$) si ottiene $+,-,+,-,+$. Gli zeri del denominatore restano esclusi.
+\item[48. (C)] $\frac{1-x}{x}<0\Rightarrow\frac{x-1}{x}>0\Rightarrow x<0$ o $x>1$. La (B) dimentica che per $x<0$ la frazione è negativa, quindi sicuramente minore di $1$.
+\item[49. (B)] Campo di esistenza: $x\ne1$. Semplificando si ha $x+1=2\Rightarrow x=1$, che però è escluso: l'equazione non ha soluzioni.
+\item[50. (D)] Campo di esistenza: $x\ne0,2$. Moltiplicando per $x(x-2)$: $3x+x-2=4\Rightarrow x=\frac32$, che è accettabile.
+\item[51. (A)] $\frac{x(x+1)-(x-1)}{(x-1)(x+1)}=\frac{x^2+1}{(x-1)(x+1)}\ge0$. Il numeratore è sempre positivo, quindi basta $(x-1)(x+1)>0$.
+\item[52. (E)] Il denominatore $x^2+1$ è sempre positivo e non pone condizioni, quindi conta solo $x^2-5x+6<0$, cioè $2<x<3$ (estremi esclusi).
+\item[53. (D)] Campo di esistenza: $x\ne\pm2$. Per $x\ne-2$ la frazione vale $\frac1{x-2}$, che è positiva per $x>2$. Il punto $x=-2$ annulla anche il denominatore, quindi non è soluzione.
+\end{description}
+\subsection{Radicali, equazioni e disequazioni irrazionali}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[54. (A)] $5\sqrt2-3\sqrt2+2\sqrt2=4\sqrt2$. Si portano fuori i quadrati: $50=25\cdot2$, $18=9\cdot2$, $8=4\cdot2$.
+\item[55. (A)] Si moltiplica sopra e sotto per $\sqrt5+\sqrt3$: il denominatore diventa $5-3=2$, che si semplifica con il $2$ al numeratore.
+\item[56. (A)] $\sqrt[3]{8a^6}=2a^2$ e $\sqrt{a^{-2}}=a^{-1}$ (per $a>0$); il prodotto è $2a$.
+\item[57. (D)] Serve $x+1\ge0$. Elevando al quadrato: $x+3=x^2+2x+1\Rightarrow x^2+x-2=0\Rightarrow x=1$ o $x=-2$. Si scarta $-2$: si avrebbe $\sqrt1=-1$, falso.
+\item[58. (C)] Campo di esistenza: $x\le0$ o $x\ge3$. Se $x-1<0$ la disuguaglianza è vera in tutto il campo di esistenza, cioè per $x\le0$. Se $x\ge1$: $x^2-3x>x^2-2x+1\Rightarrow x<-1$, incompatibile. Soluzione: $x\le0$.
+\item[59. (E)] Sistema: $2x-1\ge0$, $x-2>0$, $2x-1<(x-2)^2$. L'ultima dà $x^2-6x+5>0$, cioè $x<1$ o $x>5$. Intersecando con $x>2$: $x>5$. La soluzione corretta non compare tra (A)--(D).
+\item[60. (B)] Primo caso, $x-1<0$ e $x\ge-5$: vera per $-5\le x<1$. Secondo caso, $x\ge1$: $x+5\ge(x-1)^2\Rightarrow x^2-3x-4\le0\Rightarrow-1\le x\le4$, quindi $1\le x\le4$. L'unione è $-5\le x\le4$.
+\item[61. (C)] Campo di esistenza: $x\ge4$. Isolando e quadrando: $x+1=25-10\sqrt{x-4}+x-4\Rightarrow\sqrt{x-4}=2\Rightarrow x=8$. Verifica: $3+2=5$.
+\item[62. (A)] La radice cubica è definita per ogni $x$ e conserva il verso: $x-2<1\Rightarrow x<3$. La (C) impone per errore il radicando $\ge0$.
+\end{description}
+\subsection{Esponenziali}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[63. (B)] $2^{x+1}=2^4\Rightarrow x+1=4\Rightarrow x=3$.
+\item[64. (C)] Con $t=3^x$: $t^2-4t+3=0\Rightarrow t=1$ o $t=3$, cioè $x=0$ o $x=1$. La (A) dà i valori di $t$, non quelli di $x$.
+\item[65. (A)] $\left(\frac12\right)^x=2^{-x}>2^3\Rightarrow-x>3\Rightarrow x<-3$. Con base minore di $1$ il verso si inverte.
+\item[66. (D)] Con $t=2^x>0$: $t^2-2t-8\le0\Rightarrow-2\le t\le4$. Siccome $t>0$, resta $2^x\le4$, cioè $x\le2$. La (A) è la soluzione in $t$.
+\item[67. (A)] Con $t=e^x$: $(t-1)(t-2)>0\Rightarrow t<1$ o $t>2$, cioè $e^x<1\Rightarrow x<0$ oppure $e^x>2\Rightarrow x>\ln2$.
+\item[68. (C)] $\frac1{25}=5^{-2}$, quindi $x^2-3x=-2\Rightarrow x^2-3x+2=0\Rightarrow x=1$ o $x=2$.
+\item[69. (C)] $x=\log_2 3=\frac{\ln3}{\ln2}$ (cambio di base). Attenzione: $\frac{\ln3}{\ln2}\ne\ln\frac32$.
+\item[70. (E)] Con $t=e^x$: $t+\frac1t=2\Rightarrow t^2-2t+1=0\Rightarrow t=1$, quindi l'unica soluzione è $x=0$.
+\item[71. (E)] $2^x\cdot2^{2x-2}=2^{3x-2}\ge2^3\Rightarrow3x-2\ge3\Rightarrow x\ge\frac53$. La soluzione corretta non compare tra (A)--(D).
+\item[72. (C)] $e^x>0>-1$ per ogni $x$: non serve nessun calcolo (e $\ln(-1)$ non esiste).
+\end{description}
+\subsection{Logaritmi}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[73. (C)] $\log_2 32=5$, $\log_3\frac19=-2$, $\log_{10}1000=3$, quindi $5-(-2)+3=10$.
+\item[74. (C)] $e^3\sqrt e=e^{3+\frac12}=e^{7/2}$, quindi il logaritmo vale $\frac72$.
+\item[75. (B)] $\log_a b-\log_a c=\log_a\frac bc$: $\log_2 4=2$. Attenzione: la differenza dei logaritmi non è il logaritmo della differenza.
+\item[76. (B)] Cambio di base: $\log_4 8=\frac{\log_2 8}{\log_2 4}=\frac32$. Verifica: $4^{3/2}=8$.
+\item[77. (A)] $e^{2\ln3}=\left(e^{\ln3}\right)^2=3^2=9$.
+\item[78. (A)] $x-1=2^3=8\Rightarrow x=9$, che è accettabile ($x>1$).
+\item[79. (B)] Campo di esistenza: $x>2$. Si ottiene $x(x-2)=3\Rightarrow x^2-2x-3=0\Rightarrow x=3$ o $x=-1$; la seconda è fuori dal campo di esistenza.
+\item[80. (D)] Campo di esistenza: $x>-1$ e $x>\frac32$. Il logaritmo naturale è crescente: $x+1<2x-3\Rightarrow x>4$.
+\item[81. (E)] Campo di esistenza: $x>2$. Con base $\frac12<1$ il verso si inverte: $x-2\le\left(\frac12\right)^{-1}=2\Rightarrow x\le4$. Soluzione: $2<x\le4$. La soluzione corretta non compare tra (A)--(D).
+\item[82. (C)] Con $t=\ln x$: $t^2-t-2=0\Rightarrow t=2$ o $t=-1$, cioè $x=e^2$ o $x=e^{-1}$. Entrambe sono positive, quindi accettabili.
+\item[83. (D)] Campo di esistenza: $x^2>3$. Inoltre $\ln A\le0\Leftrightarrow0<A\le1$, quindi $x^2\le4$. Mettendo insieme: $3<x^2\le4$.
+\item[84. (A)] Campo di esistenza: $x>0$. Cambio di base: $\log_4(x+2)=\frac12\log_2(x+2)$, quindi $\log_2 x^2>\log_2(x+2)\Rightarrow x^2-x-2>0$, cioè $x<-1$ o $x>2$. Con $x>0$: $x>2$.
+\end{description}
+\subsection{Geometria analitica, triangoli e coordinate polari}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[85. (C)] $d=\sqrt{(3+1)^2+(-1-2)^2}=\sqrt{16+9}=5$.
+\item[86. (D)] Pitagora: l'altro cateto è $\sqrt{169-25}=12$. Area $=\frac{5\cdot12}{2}=30$. La (B) dimentica di dividere per $2$.
+\item[87. (B)] Il rapporto di similitudine è $k=\frac64=\frac32$; le aree stanno nel rapporto $k^2=\frac94$, quindi $20\cdot\frac94=45$.
+\item[88. (D)] Centro $\left(-\frac a2,-\frac b2\right)=(2,-3)$; raggio $r=\sqrt{4+9+3}=4$.
+\item[89. (D)] $r=\overline{CP}=\sqrt{9+16}=5$, quindi $(x-1)^2+(y+2)^2=r^2=25$. La (A) usa $r$ al posto di $r^2$.
+\item[90. (B)] La distanza dal centro $O$ deve essere uguale al raggio: $\frac{|k|}{\sqrt2}=\sqrt2\Rightarrow|k|=2$. Allo stesso risultato si arriva imponendo $\Delta=0$.
+\item[91. (B)] $x=\rho\cos\theta=2\cdot\left(-\frac12\right)=-1$, $y=\rho\sin\theta=2\cdot\frac{\sqrt3}{2}=\sqrt3$.
+\item[92. (C)] $\rho=\sqrt{4+4}=2\sqrt2$. Il punto sta nel II quadrante e $\tan\theta=-1$, quindi $\theta=\frac{3\pi}4$ (non $-\frac\pi4$, che è nel IV quadrante).
+\end{description}
+\subsection{Trigonometria}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[93. (D)] $\alpha_{rad}=\alpha^\circ\cdot\frac{\pi}{180}=\frac{150\pi}{180}=\frac{5\pi}{6}$.
+\item[94. (D)] $\frac{7\pi}6=\pi+\frac\pi6$ è nel III quadrante, dove il seno è negativo: $-\sin\frac\pi6=-\frac12$.
+\item[95. (B)] $\cos\frac{5\pi}3=\cos\left(-\frac\pi3\right)=\frac12$ e $\sin\frac{3\pi}2=-1$; la somma è $-\frac12$.
+\item[96. (B)] $\tan\frac{2\pi}{3}=\frac{\sin(2\pi/3)}{\cos(2\pi/3)}=\frac{\sqrt3/2}{-1/2}=-\sqrt3$.
+\item[97. (A)] $\cos^2\alpha=1-\frac9{25}=\frac{16}{25}$. Nel II quadrante il coseno è negativo, quindi $\cos\alpha=-\frac45$.
+\item[98. (D)] L'arcoseno ha valori in $\left[-\frac\pi2,\frac\pi2\right]$: l'unico angolo lì con seno $-\frac12$ è $-\frac\pi6$.
+\item[99. (B)] L'arcocoseno ha valori in $[0,\pi]$: l'angolo lì con coseno $-\frac{\sqrt2}2$ è $\frac{3\pi}4$.
+\item[100. (A)] $\arctan\sqrt3=\frac\pi3$ e $\arctan(-1)=-\frac\pi4$, quindi $\frac\pi3-\frac\pi4=\frac\pi{12}$.
+\item[101. (D)] Il coefficiente angolare è la tangente dell'angolo: $m=\tan\frac\pi3=\sqrt3$.
+\item[102. (E)] Il seno vale $\frac12$ in $\frac\pi6$ e nell'angolo supplementare $\pi-\frac\pi6=\frac{5\pi}6$. La soluzione corretta non compare tra (A)--(D).
+\item[103. (D)] La tangente ha periodo $\pi$: $x=\frac\pi4+k\pi$, cioè $\frac\pi4$ e $\frac{5\pi}4$ nell'intervallo.
+\item[104. (D)] Con $t=\cos x$: $2t^2-t-1=0\Rightarrow t=1$ o $t=-\frac12$. Da $\cos x=1$ si ha $x=0$; da $\cos x=-\frac12$ si ha $x=\frac{2\pi}3,\frac{4\pi}3$.
+\item[105. (A)] Sulla circonferenza goniometrica, $\cos x>\frac12$ quando l'ascissa supera $\frac12$: è l'arco intorno a $0$, da $-\frac\pi3$ a $\frac\pi3$. Nell'intervallo $[0,2\pi)$ questo arco si spezza in due pezzi.
+\item[106. (D)] $\sin x<-\frac{\sqrt3}2$: il seno vale $-\frac{\sqrt3}2$ in $\frac{4\pi}3$ e $\frac{5\pi}3$, ed è minore tra questi due angoli. La (B) risolve $\sin x<-\frac12$.
+\end{description}
+\subsection{Cenni ai numeri complessi}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[107. (D)] Le potenze di $i$ si ripetono ogni $4$: $23=4\cdot5+3$, quindi $i^{23}=i^3=-i$.
+\item[108. (D)] $2-2i+3i-3i^2=2+i+3=5+i$, perché $i^2=-1$.
+\item[109. (B)] $|a+bi|=\sqrt{a^2+b^2}=\sqrt{9+16}=5$.
+\item[110. (B)] Si moltiplica per il coniugato del denominatore: $\frac{(1+i)^2}{(1-i)(1+i)}=\frac{2i}{2}=i$.
+\item[111. (B)] $z=\frac{-2\pm\sqrt{4-20}}2=\frac{-2\pm4i}{2}=-1\pm2i$. In $\mathbb{C}$ un'equazione di secondo grado ha sempre soluzioni.
+\end{description}
+\subsection{Simulazione 1}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[1. (D)] Con $t=e^x$: $t^2-5t+6=0\Rightarrow t=2$ o $t=3$, cioè $x=\ln2$ o $x=\ln3$.
+\item[2. (B)] Campo di esistenza: $x\ne\pm1$. Per $x\ne1$ la frazione vale $\frac1{x+1}>0\Leftrightarrow x>-1$. Bisogna però togliere $x=1$: la (C) lo include.
+\item[3. (D)] Con denominatore comune $2(x-1)$: $\frac{2(x-1)+6-x(x-1)}{2(x-1)}=\frac{-x^2+3x+4}{2(x-1)}=\frac{-(x-4)(x+1)}{2(x-1)}\ge0$, cioè $\frac{(x-4)(x+1)}{x-1}\le0$. Con la tabella dei segni: $x\le-1$ o $1<x\le4$.
+\item[4. (C)] Il radicando ha $\Delta<0$, quindi è sempre positivo. Serve $x+1>0$ e $x^2-2x+5<x^2+2x+1\Rightarrow x>1$. Il sistema dà $x>1$.
+\item[5. (A)] $48=2^4\cdot3$, $180=2^2\cdot3^2\cdot5$, quindi il MCD è $2^2\cdot3=12$ ($720$ è il mcm).
+\item[6. (A)] Campo di esistenza: $x>0$, $x\ne1$. Con $t=\ln x$: $\frac{t^2-t-2}{t}=\frac{(t-2)(t+1)}{t}\ge0\Rightarrow-1\le t<0$ o $t\ge2$, cioè $e^{-1}\le x<1$ o $x\ge e^2$. La (C) è la soluzione in $t$.
+\item[7. (E)] Campo di esistenza: $x>1$. Si ottiene $(x-1)(x+1)=3\Rightarrow x^2=4\Rightarrow x=\pm2$. Si scarta $-2$ e resta solo $x=2$, che non compare tra (A)--(D).
+\end{description}
+\subsection{Simulazione 2}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[1. (C)] Con $t=2^x>0$: $t^2-3t-4=0\Rightarrow t=4$ o $t=-1$. Si scarta $t=-1$ perché $2^x>0$; da $2^x=4$ si ha $x=2$.
+\item[2. (B)] Campo di esistenza: $x\ne\pm4$. Per $x\ne-4$ la frazione vale $\frac1{x-4}<0\Leftrightarrow x<4$. Togliendo $x=-4$: $x<-4$ o $-4<x<4$.
+\item[3. (D)] Con denominatore $3(x-2)$: $\frac{3(x-2)+9-(x+1)(x-2)}{3(x-2)}=\frac{-x^2+4x+5}{3(x-2)}=\frac{-(x-5)(x+1)}{3(x-2)}\le0$, cioè $\frac{(x-5)(x+1)}{x-2}\ge0$. Soluzione: $-1\le x<2$ o $x\ge5$.
+\item[4. (E)] Per $-2\le x<0$ è sempre vera, perché la radice è $\ge0>x$. Per $x\ge0$: $x+2>x^2\Rightarrow-1<x<2$, quindi $0\le x<2$. L'unione è $-2\le x<2$. La (B) dimentica il primo caso. La soluzione corretta non compare tra (A)--(D).
+\item[5. (A)] $12=2^2\cdot3$, $18=2\cdot3^2$, $30=2\cdot3\cdot5$, quindi il mcm è $2^2\cdot3^2\cdot5=180$.
+\item[6. (B)] Con $t=\log_2x$: $(t-1)(t-2)<0\Rightarrow1<t<2$, cioè $2<x<4$. La base è $2$, non $e$.
+\item[7. (B)] Campo di esistenza: $x>-1$. Si ha $\log(x+3)=\log(x+1)^2\Rightarrow x+3=x^2+2x+1\Rightarrow x^2+x-2=0\Rightarrow x=1$ o $x=-2$; si scarta $-2$.
+\end{description}
+\subsection{Simulazione 3}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[1. (B)] Raccogliendo $3^x$: $3^x(3+1)=36\Rightarrow3^x=9\Rightarrow x=2$.
+\item[2. (A)] Per $x\ge2$: $x-2\le2x+1\Rightarrow x\ge-3$, quindi tutti gli $x\ge2$. Per $x<2$: $2-x\le2x+1\Rightarrow x\ge\frac13$. L'unione è $x\ge\frac13$.
+\item[3. (A)] Zeri del numeratore $\pm1$, del denominatore $0$ e $4$. Con la tabella dei segni si ottiene $+,-,+,-,+$, quindi $-1\le x<0$ o $1\le x<4$ (gli zeri del denominatore sono esclusi).
+\item[4. (C)] Sistema: $4-x\ge0$, $x-2\ge0$, $4-x\le(x-2)^2$. L'ultima dà $x^2-3x\ge0$, cioè $x\le0$ o $x\ge3$. Intersecando con $2\le x\le4$: $3\le x\le4$.
+\item[5. (A)] Il seno è negativo nel III e nel IV quadrante; l'angolo di riferimento è $\frac\pi3$: $\pi+\frac\pi3$ e $2\pi-\frac\pi3$. La (D) è fuori dall'intervallo richiesto.
+\item[6. (C)] Campo di esistenza: $x>0$, $x\ne1$. Con $t=\ln x$: $\frac{t^2-5t+4}{t}=\frac{(t-1)(t-4)}{t}\ge0\Rightarrow0<t\le1$ o $t\ge4$, cioè $1<x\le e$ o $x\ge e^4$.
+\item[7. (E)] Campo di esistenza: $x>1$. $\log_2\frac{x+1}{x-1}=1\Rightarrow x+1=2(x-1)\Rightarrow x=3$, che è accettabile e non compare tra (A)--(D).
+\end{description}
+\subsection{Simulazione 4}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[1. (B)] Moltiplicando per $e^x$: $t^2-t-6=0$ con $t=e^x$, quindi $t=3$ o $t=-2$. Si scarta $t=-2$ e resta $x=\ln3$.
+\item[2. (B)] Campo di esistenza: $x\ne-2$. Per $x\ne-2$ la frazione vale $\frac{x(x+2)}{x+2}=x\le0$; bisogna però togliere $x=-2$.
+\item[3. (C)] $\frac{2(x+1)-(x-3)}{(x-3)(x+1)}=\frac{x+5}{(x-3)(x+1)}\ge0$. Con la tabella dei segni (punti $-5,-1,3$): $-5\le x<-1$ o $x>3$. La (A) moltiplica in croce senza studiare i segni.
+\item[4. (B)] Sistema: $x^2-4\ge0$, $2x-1>0$, $x^2-4<(2x-1)^2$. L'ultima diventa $3x^2-4x+5>0$, vera sempre ($\Delta<0$). Restano $|x|\ge2$ e $x>\frac12$, cioè $x\ge2$.
+\item[5. (D)] $\frac{3^4\cdot3^{-2}}{3}=3^{4-2-1}=3$.
+\item[6. (E)] Con $t=e^x$: $\frac{t-2}{t-1}\le0\Rightarrow1<t\le2$, cioè $0<x\le\ln2$. Per $x=0$ il denominatore si annulla, quindi $0$ è escluso. La soluzione corretta non compare tra (A)--(D).
+\item[7. (D)] $x^2-8x=9\Rightarrow x=9$ o $x=-1$. Il campo di esistenza è $x^2-8x>0$, cioè $x<0$ o $x>8$: sono accettabili entrambe. Il logaritmo è di $x^2-8x$, non di $x$.
+\end{description}
+\subsection{Simulazione 5}
+\begin{description}[itemsep=3pt,leftmargin=0pt]
+\item[1. (C)] $2^{2x+1}=2\cdot(2^x)^2$, quindi con $t=2^x$: $2t^2-5t+2=0\Rightarrow t=2$ o $t=\frac12$, cioè $x=1$ o $x=-1$.
+\item[2. (A)] $25-x^2=-(x-5)(x+5)$, quindi per $x\ne\pm5$ la frazione vale $-\frac1{x+5}\ge0\Leftrightarrow x<-5$. Il punto $x=5$ non appartiene al campo di esistenza.
+\item[3. (E)] $\frac{2x-(x+1)}{x+1}=\frac{x-1}{x+1}\ge0\Rightarrow x<-1$ o $x\ge1$. Si esclude $-1$, che annulla il denominatore. La soluzione corretta non compare tra (A)--(D).
+\item[4. (D)] Se $2-x<0$ è vera, perché la radice è positiva: $x>2$. Se $x\le2$: $x^2+3>4-4x+x^2\Rightarrow x>\frac14$. L'unione è $x>\frac14$.
+\item[5. (B)] Raccogliendo: $\sin x(2\sin x-1)=0$, quindi $\sin x=0$ ($x=0,\pi$) oppure $\sin x=\frac12$ ($x=\frac\pi6,\frac{5\pi}6$). Non si divide per $\sin x$, altrimenti si perdono soluzioni.
+\item[6. (D)] Campo di esistenza: $x>\frac12$. La base $\frac13$ è minore di $1$, quindi il verso si inverte: $2x-1<\left(\frac13\right)^{-2}=9\Rightarrow x<5$.
+\item[7. (C)] Campo di esistenza: $x>0$. $x(x+3)=4\Rightarrow x^2+3x-4=0\Rightarrow x=1$ o $x=-4$; si scarta $-4$.
+\end{description}
+\end{document}

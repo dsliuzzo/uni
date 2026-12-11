@@ -605,3 +605,210 @@ Come nel B-tree si cerca la foglia e, se è piena, la si sdoppia, con crescita v
 La chiave si toglie sempre dalla foglia, senza sostituirla con il massimo tra i più piccoli come nel [[Organizzazione fisica#^caso-4|caso 4]] del B-tree. Sotto soglia valgono le stesse regole: ridistribuzione con un fratello o accorpamento. Il separatore nel nodo foglia si cambia o elimina solo in quei casi; altrimenti può restare, anche se la chiave non esiste più, perché serve solo a indirizzare la ricerca.
 
 Le foglie sono riempite in media al $69 \%$.
+
+
+# Transazioni e controllo della concorrenza
+I DBMS hanno già cablata al loro interno la gestione della concorrenza, oltre all'efficienza delle strutture dati: quando arrivano più richieste contemporanee, è il sistema a occuparsi di eseguirle correttamente. Alla base della concorrenza c'è la **transazione**.
+
+## Transazione
+**Esempio.** Dato lo schema
+$$
+\begin{aligned}
+&\text{Fattura (}\underline{\text{numero, anno, }}\text{cliente, data)} \\
+&\text{Composizione(}\underline{\text{fattura\_numero, fattura\_anno, prodotto}}\text{, qta)} \\
+&\text{Prodotto (}\underline{\text{codice,}}\text{ nome, prezzo)} \\
+&\text{Cliente (}\underline{\text{PIVA}}\text{, nome, cognome)}
+\end{aligned}
+$$
+quando aggiungo una fattura devo inserirla nella tabella $\text{Fattura}$, ma allo stesso tempo devo inserire in $\text{Composizione}$ le tuple $\text{fattura, prodotto}$ e, se non presente, il $\text{Cliente}$. Queste operazioni, se eseguite singolarmente, non corrispondono all'aggiunta di una fattura: accorpate, invece, costituiscono un insieme di operazioni attinente al mondo reale. Abbiamo quindi definito una **transazione**.
+
+Se una di queste operazioni fallisce (per esempio si inserisce in $\text{Composizione}$ un prodotto che non esiste), il DBMS non prosegue ed esegue un `ROLLBACK`: annulla le operazioni già eseguite. Non avrebbe senso, infatti, memorizzare una fattura con solo 5 prodotti su 10: la transazione è **atomica**, cioè indivisibile.
+
+>[!important] Definizione
+>Una transazione è un insieme di operazioni elementari (unità di programma) che modifica lo stato di una base di dati, ovvero il suo contenuto.
+
+>[!question] Osservazione
+>Il concetto di transazione equivale a quello di **[[1. Gestione dei processi#Stato del processo|processo]]** nei [[Sistemi operativi|sistemi operativi]]: ogni accesso alla base di dati (inserire una fattura, prelevare, effettuare un bonifico) è una transazione.
+
+La concorrenza, quindi, non va gestita tra le singole operazioni, ma tra diverse **transazioni**: ovvero tra più utenti che tentano di eseguire lo stesso gruppo di operazioni. Non è possibile eseguire le operazioni singolarmente, in quanto non sono operazioni significative da sole.
+
+**Quindi**, una transazione è un meccanismo per il quale o eseguo tutte insieme le operazioni oppure, se qualcuna non ha successo, le annullo. Quando si scrive una serie di operazioni, lo stato viene finalizzato solo dopo aver eseguito tutte le operazioni.
+
+>[!important] Transazione in SQL
+>```sql
+>BEGIN TRANSACTION
+>  INSERT ...
+>  SELECT ...
+>  DELETE ...
+>END TRANSACTION
+>COMMIT
+>```
+
+## ACID
+La gestione del DB garantisce che vengano rispettate le proprietà descritte dall'acronimo **ACID**.
+Per gli esempi si considera il trasferimento di 50 euro dal conto $A$ al conto $B$: la transazione legge $A$, lo diminuisce di 50 e lo scrive, poi legge $B$, lo aumenta di 50 e lo scrive.
+
+**Atomicità**
+Tutte le operazioni della transazione vengono riflesse nella base di dati oppure nessuna. Se un guasto avviene dopo la scrittura di $A$ ma prima di quella di $B$, i 50 euro sparirebbero: il sistema annulla quindi le modifiche già fatte, come se la transazione non fosse mai iniziata. Per farlo tiene su disco un **log** con i vecchi valori dei dati modificati. È responsabilità del DBMS (*recovery system*).
+
+**Consistenza**
+Eseguita da sola, a partire da uno stato consistente, una transazione deve lasciare la base di dati in uno stato consistente: nell'esempio la somma $A + B$ resta invariata. Va oltre i vincoli di integrità dichiarati in [[SQL#Chiavi esterne|SQL]] ([[Modello relazionale#Vincolo di chiave primaria|chiavi]], [[Modello relazionale#Vincolo di integrità referenziale|vincoli di integrità referenziale]], `CHECK`): comprende anche i vincoli propri dell'applicazione, troppo complessi da esprimere in SQL, e garantirli è responsabilità del **programmatore** che scrive la transazione. Durante l'esecuzione lo stato può essere temporaneamente inconsistente (dopo aver scritto $A$ e prima di scrivere $B$); non deve esserlo prima né dopo.
+
+**Isolamento**
+Anche con più transazioni in esecuzione concorrente, ciascuna deve comportarsi come se fosse sola: il risultato è equivalente a quello di una qualche esecuzione **seriale**, cioè una dopo l'altra. Senza isolamento, una seconda transazione che legge $A$ e $B$ a metà del trasferimento vedrebbe una somma sbagliata e, se poi scrivesse in base a quei valori, lascerebbe la base di dati inconsistente. Eseguire le transazioni in serie risolverebbe il problema, ma peggiorerebbe molto le prestazioni: per questo si ammette la concorrenza, controllata dal *concurrency-control system*.
+
+**Durabilità**
+Una volta che la transazione termina con successo e l'utente ne è stato avvisato, le modifiche restano anche in caso di guasto successivo. Si garantisce scrivendo su disco gli aggiornamenti prima del termine della transazione, oppure scrivendo su disco informazioni sufficienti a ricostruirli al riavvio. Anche questo è compito del *recovery system*.
+
+>[!question] Durabilità non significa immutabilità
+>La durabilità non vieta di modificare i dati: una nuova transazione può cambiare ciò che ha scritto una precedente (per esempio, una transazione aggiunge 1000 euro a un conto e una successiva li spende). Garantisce che le modifiche di una transazione terminata con successo non vadano perse a causa di un guasto: restano finché una nuova transazione non le cambia esplicitamente. Perciò, se inserisco una fattura, spengo il server e lo riaccendo due giorni dopo, la fattura deve esserci ancora, non basta che sia stata scritta in memoria centrale.
+
+>[!question] Osservazione
+>L'isolamento è una forma di consistenza, legata allo svolgimento **in contemporanea** delle transazioni. La consistenza riguarda invece la **singola** transazione: deve trovare i dati consistenti all'inizio e lasciarli consistenti alla fine.
+
+## Isolamento
+Un criterio pratico per verificare l'isolamento: se una transazione legge un valore (per esempio $1000$), ogni volta che lo rilegge deve trovare lo stesso valore. Se ne trova uno diverso, vuol dire che nel frattempo qualcun altro lo ha modificato. Con una buona gestione della concorrenza, invece, ogni transazione non si accorge che ce ne sono altre.
+
+Supponiamo di dover eseguire due transazioni ($T_1 \to +100$, $T_2 \to +200$) che modificano la stessa cella della base di dati ($A=1000$). Le transazioni sono costituite dalle seguenti operazioni:
+$$
+T_1 :\begin{cases} \text{read(A)} \\ A = A +100 \\ \text{write(A)} \end{cases} \qquad T_2 :\begin{cases} \text{read(A)} \\ A = A +200 \\ \text{write(A)} \end{cases}
+$$
+
+**Schedule**
+Quando arrivano più transazioni, il DBMS ne stabilisce l'ordine di esecuzione, ovvero una **schedulazione** (*schedule*): una priorità non **globale**, ma operazione per operazione, in modo da consentire che le transazioni siano isolate. Lo schedule deve però rispettare l'ordine delle operazioni all'interno di ciascuna transazione: per esempio, la quinta operazione dello schedule può essere la terza operazione di $T_2$, ma deve venire dopo le prime due di $T_2$.
+
+**Scheduler**
+Lo **schedulatore** (*[[1. Gestione dei processi#Scheduling della CPU|scheduler]]*) è il componente del DBMS che raccoglie le transazioni man mano che arrivano e le riordina facendo interleaving, ma assicurandosi che non vengano sovrascritti i dati nella stessa area del DBMS.
+
+>[!question] Osservazione
+>Il DBMS si comporta come il sistema operativo con il *time sharing* (vedi lo [[1. Gestione dei processi#Round Robin (RR)|scheduling Round Robin]]): assegna a ogni processo un piccolo intervallo di tempo (per esempio un millisecondo), poi lo ferma e passa al successivo. In un secondo avanzano così migliaia di processi e l'utente non si accorge di nulla.
+
+Una schedulazione **seriale** esegue le transazioni una dopo l'altra: si sceglie un ordine e ciascuna transazione viene eseguita per intero, dall'inizio alla fine, prima che inizi la successiva. Garantisce l'isolamento, ma è poco utilizzata:
+- una transazione lunga fa attendere tutte le altre, anche quelle brevissime (come alla cassa del supermercato, dove si lascia passare avanti chi ha pochi articoli). Il tempo totale per completarle tutte non cambia, ma intercalando le operazioni ogni transazione avanza e ne vengono completate di più nel tempo;
+- spesso le transazioni accedono a risorse diverse, e quindi possono procedere in parallelo. Come in un PC in cui, mentre un programma esegue un calcolo lungo, si usano comunque scheda di rete, video e disco: se si dovesse aspettare la fine del calcolo, lo schermo resterebbe fermo.
+
+In alternativa si ricorre all'**interfogliamento** (*interleaving*): le operazioni di transazioni diverse vengono alternate. Non può però essere casuale: un [[1. Gestione dei processi#Produttore consumatore|interleaving]] scorretto può dare risultati sbagliati, come nell'esempio seguente.
+
+|     | $T_1$         | $T_2$         |
+| --- | ------------- | ------------- |
+| 1   | read(A)       |               |
+| 2   | $A = A + 100$ |               |
+| 3   |               | read(A)       |
+| 4   |               | $A = A + 200$ |
+| 5   | write(A)      |               |
+| 6   |               | write(A)      |
+
+Partendo da $A = 1000$, $T_1$ e $T_2$ leggono entrambe $1000$ e calcolano rispettivamente $1100$ e $1200$. Poi $T_1$ scrive $1100$ e $T_2$ la sovrascrive con $1200$: il risultato finale è $A = 1200$, mentre quello corretto sarebbe $1300$. L'aggiornamento di $T_1$ è andato perso: non c'è isolamento.
+
+### Lucchetti
+Il DBMS implementa dei meccanismi simili a quelli dei sistemi operativi ([[1. Gestione dei processi#Semafori|semafori]]): ogni volta che tento l'accesso ad una risorsa si richiede un **lucchetto** (*lock*). Ne esistono due tipi:
+- **lock-S(A)**: lucchetto condiviso con altre transazioni;
+- **lock-X(A)**: lucchetto esclusivo.
+
+Leggere senza modificare non crea conflitti con altri processi che devono solo leggere (vedi [[1. Gestione dei processi#Problema dei lettori-scrittori|problema dei lettori-scrittori]]).
+Se invece io leggo e modifico, modifico qualcosa che altri hanno letto e hanno dato per solida nel DB: chi legge si trova in conflitto con chi scrive.
+
+Quando qualcuno vuole leggere solo una risorsa richiede un lucchetto di tipo shared: se arriva un altro e lo richiede shared, lo schedulatore lo concede anche a lui, ma se lo richiede esclusivo no.
+
+Quindi, quando una transazione deve accedere a una risorsa lo richiede in base alle operazioni che deve eseguire:
+- prima del primo accesso al dato si esegue un `lock`: `lock-S` se si deve solo leggere, `lock-X` se si deve leggere e/o scrivere;
+- dopo l'ultimo accesso al dato si esegue un `unlock`.
+
+Quindi:
+$$
+T_1 :\begin{cases} \text{lock-X(A)} \\ \text{read(A)} \\ A = A +100 \\ \text{write(A)} \\ \text{unlock-X(A)} \end{cases} \qquad T_2 :\begin{cases} \text{lock-X(A)} \\ \text{read(A)} \\ A = A +200 \\ \text{write(A)} \\ \text{unlock-X(A)} \end{cases}
+$$
+
+| | $T_1$ | $T_2$ |
+|---|---|---|
+| 1 | lock-X(A) | |
+| 2 | read(A) | |
+| 3 | $A = A + 100$ | |
+| 4 | | lock-X(A) |
+| 5 | write(A) | |
+| 6 | unlock-X(A) | |
+| 7 | | read(A) |
+| 8 | | $A = A + 200$ |
+| 9 | | write(A) |
+
+dove:
+- **1)** viene effettuato il `grant lock-X(A) to T1`;
+- **4)** viene eseguito il `wait T2 on lock-X(A)`;
+- **6)** viene rilasciato il lock e assegnato alla transazione successiva: `release lock-X(A); grant lock-X(A) to T2`.
+
+Lo schedulatore continua quindi a usare il time sharing, ma si appoggia ai lucchetti: quando il tempo viene assegnato a una transazione che richiede un lucchetto non concedibile (qui $T_2$ su $A$, perché il `lock-X` è esclusivo), questa viene messa in attesa. Riparte quando il lucchetto viene rilasciato.
+
+In questo esempio lo schedulatore non ha effettuato interleaving, ma ha serializzato le operazioni in quanto la zona critica era la medesima. Tuttavia, se successivamente le stesse transazioni operassero su zone critiche diverse lo schedulatore le parallelizzerebbe.
+
+Le **[[1. Gestione dei processi#Race condition|sezioni critiche]]** (le operazioni comprese tra `lock` e `unlock`) vengono quindi eseguite in serie, mentre tutto il resto resta interfogliato: i lucchetti non riportano alla modalità seriale, ma simulano il parallelismo ovunque non sia pericoloso. Sulle sezioni critiche l'interleaving darebbe invece risultati sbagliati.
+
+### Un secondo esempio
+Nell'esempio iniziale $T_1$ e $T_2$ operavano su un'unica risorsa $A$: c'era quindi una sola sezione critica e i lucchetti bastavano a serializzare le operazioni. Qui ciascuna transazione opera invece su **due** risorse, $A$ e $B$, e ha due sezioni critiche distinte, una per risorsa:
+- $T_1$ **trasferisce** 100 euro da $A$ a $B$;
+- $T_2$ applica un **interesse del 10%** sia ad $A$ sia a $B$.
+
+Il trasferimento è atomico: non può esistere uno stato in cui da $A$ sono stati tolti 100 euro che non sono ancora arrivati su $B$.
+$$
+T_1 :\begin{cases} \text{lock-X(A)} \\ \text{read(A)} \\ A = A -100 \\ \text{write(A)} \\ \text{unlock-X(A)} \\ \text{lock-X(B)} \\ \text{read(B)} \\ B = B + 100 \\ \text{write(B)} \\ \text{unlock-X(B)}\end{cases} \qquad T_2 :\begin{cases} \text{lock-X(A)} \\ \text{read(A)} \\ A = A \cdot 1{,}1 \\ \text{write(A)} \\ \text{unlock-X(A)} \\ \text{lock-X(B)} \\ \text{read(B)} \\ B = B \cdot 1{,}1 \\ \text{write(B)} \\ \text{unlock-X(B)}\end{cases}
+$$
+
+| | $T_1$ | $T_2$ |
+|---|---|---|
+| 1 | lock-X(A) | |
+| 2 | read(A) | |
+| 3 | $A = A - 100$ | |
+| 4 | write(A) | |
+| 5 | unlock-X(A) | |
+| 6 | | lock-X(A) |
+| 7 | | read(A) |
+| 8 | | $A = A \cdot 1{,}1$ |
+| 9 | | write(A) |
+| 10 | | unlock-X(A) |
+| 11 | | lock-X(B) |
+| 12 | | read(B) |
+| 13 | | $B = B \cdot 1{,}1$ |
+| 14 | | write(B) |
+| 15 | | unlock-X(B) |
+| 16 | lock-X(B) | |
+| 17 | read(B) | |
+| 18 | $B = B + 100$ | |
+| 19 | write(B) | |
+| 20 | unlock-X(B) | |
+
+Partendo da $A = 1000$ e $B = 1000$, i valori cambiano così:
+$$
+A:\; 1000 \xrightarrow{T_1} 900 \xrightarrow{T_2} 990
+\qquad
+B:\; 1000 \xrightarrow{T_2} 1100 \xrightarrow{T_1} 1200
+$$
+
+Se invece le transazioni fossero eseguite in modo seriale si otterrebbe:
+- $T_1$ poi $T_2$: $A = 1000 \to 900 \to 990$, $\quad B = 1000 \to 1100 \to 1210$;
+- $T_2$ poi $T_1$ (ordine inverso): $A = 1000 \to 1100 \to 1000$, $\quad B = 1000 \to 1100 \to 1200$.
+
+Lo schedule con i lock produce $A = 990$ e $B = 1200$, diverso da entrambi i risultati seriali: $A$ è stata modificata prima da $T_1$ e poi da $T_2$, mentre $B$ prima da $T_2$ e poi da $T_1$. Quindi i lock da soli non bastano a garantire l'isolamento.
+
+Un risultato è ragionevole quando coincide con quello di uno schedule **seriale**, cioè in cui le transazioni sono eseguite una dopo l'altra, senza interruzione ($T_1$ poi $T_2$, oppure $T_2$ poi $T_1$). I due schedule seriali possono dare risultati diversi, ma sono entrambi accettabili: ciascuna transazione è eseguita come se fosse sola. Lo schedule con i lock, invece, non coincide con nessuno dei due: tra le due sezioni critiche di $T_1$, $T_2$ opera su $A$ e $B$ vedendo un'$A$ già diminuita e una $B$ non ancora aumentata, cioè uno stato inconsistente. Quindi non basta prendere e rilasciare un lucchetto per ogni singola sezione critica.
+
+Il problema si risolve rilasciando il lucchetto su $A$ solo **dopo** aver preso quello su $B$: $T_1$ mantiene $A$ finché non ha acquisito anche $B$, e $T_2$, che ha bisogno di $A$, resta in attesa.
+
+## 2-Phase Locking
+Per distribuire i lucchetti in questo modo si segue il **protocollo a due fasi** (*2-phase locking*): ogni transazione è divisa in due fasi consecutive.
+- **1° fase: granting** (acquisizione). La transazione può solo *acquisire* lucchetti, senza rilasciarne nessuno.
+- **2° fase: shrinking** (rilascio). Dal momento in cui rilascia il primo lucchetto può solo *rilasciare* lucchetti: non ne può mai più acquisire.
+
+Nell'esempio, $T_1$ e $T_2$ diventano:
+$$
+T_1 :\begin{cases} \text{lock-X(A)} \\ \text{read(A)} \\ A = A -100 \\ \text{write(A)} \\ \text{lock-X(B)} \\ \text{unlock-X(A)} \\ \text{read(B)} \\ B = B + 100 \\ \text{write(B)} \\ \text{unlock-X(B)}\end{cases} \qquad T_2 :\begin{cases} \text{lock-X(A)} \\ \text{read(A)} \\ A = A \cdot 1{,}1 \\ \text{write(A)} \\ \text{lock-X(B)} \\ \text{unlock-X(A)} \\ \text{read(B)} \\ B = B \cdot 1{,}1 \\ \text{write(B)} \\ \text{unlock-X(B)}\end{cases}
+$$
+Se $T_1$ ottiene per prima il lucchetto su $A$, $T_2$ deve attendere finché $T_1$ non lo rilascia; ma $T_1$ lo rilascia solo dopo aver già preso $B$, quindi $T_2$ non può inserirsi tra le due sezioni critiche di $T_1$ e attende anche la fine di $B$. Se tutte le transazioni rispettano questo protocollo, gli effetti dello schedule sono gli stessi di uno schedule seriale. Un caso particolare, ma più pesante, è prendere tutti i lucchetti all'inizio e rilasciarli alla fine.
+
+## Serializzabilità
+Generalmente, la proprietà di **serializzabilità** enuncia che:
+
+>[!important] Serializzabilità
+>Uno schedule $S$ si dice **serializzabile** quando $S$ è equivalente ad uno schedule seriale.
+
+dove *equivalente* implica che portano allo stesso risultato.
+
+Uno schedule seriale garantisce l'isolamento, ma uno schedule serializzabile non è necessariamente seriale: può contenere interleaving, purché il suo risultato sia equivalente a quello di uno schedule seriale. Uno schedule di un DBMS deve essere serializzabile, ed è questo che lo schedulatore cerca di ottenere: il protocollo a due fasi è un modo per riuscirci.

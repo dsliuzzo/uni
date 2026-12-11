@@ -2134,17 +2134,14 @@ Serve a scegliere quali campioni di RTT usare per la stima di SRTT. In caso di r
 - nel calcolo di SRTT e SDEV **non devono** entrare i campioni relativi a segmenti ritrasmessi: il TCP aggiorna le stime solo con i segmenti trasmessi una sola volta. L'unica eccezione è l'opzione *timestamp*, che rimuove l'ambiguità;
 - l'RTO dei segmenti ritrasmessi si calcola con il **backoff esponenziale**, finché non arriva il riscontro di un segmento non ritrasmesso; a quel punto si riattiva l'algoritmo di Jacobson.
 
-%%Correzioni rispetto alle slide: la slide 27 scrive "evitare (congestion control) o risolvere (congestion avoidance)", invertito; "Source Quence" -> Source Quench; la somma dello slow start parte da k=0.%%
-
 ### Controllo di congestione
-
 Il controllo di congestione ha lo scopo di **evitare** (*congestion avoidance*) o **risolvere** (*congestion control*) le situazioni di sovraccarico nella inter-rete, limitando il traffico offerto alla rete. Le difficoltà sono diverse:
 - IP non ha alcun meccanismo per rilevare e controllare la congestione;
 - il TCP è un protocollo end-to-end e può rilevare e controllare la congestione solo in modo **indiretto**;
 - la conoscenza dello stato della rete da parte delle entità TCP è imperfetta, a causa dei ritardi variabili;
 - le entità TCP non cooperano tra loro, anzi **competono** per le risorse: vanno in competizione anche i flussi di una stessa sorgente.
 
-![[Protocolli-TCP-13.svg|center]]
+![[Protocolli-TCP-13.svg|center|789]]
 La figura mostra le due vie con cui la sorgente può sapere della congestione: un **feedback diretto dalla rete** (un router avvisa la sorgente) oppure un **feedback via receiver**, cioè dedotto da come risponde la destinazione. Il TCP, che è end-to-end, può usare solo il secondo.
 
 Il meccanismo *sliding window* del controllo di flusso funziona da estremo a estremo: serve a evitare che un trasmettitore veloce sovraccarichi un ricevitore lento, ma non tiene conto della congestione di rete, e il collo di bottiglia può essere la rete e non il ricevitore. Tuttavia, in modo implicito e con alcune limitazioni, può proteggere sia il destinatario sia la rete:
@@ -2174,17 +2171,20 @@ Sono stati definiti dei meccanismi aggiuntivi, presenti nelle varie versioni del
 
 I primi tre sono in [[#Controllo e recupero di errore|controllo di errore TCP]]; gli altri agiscono sulla dimensione della finestra del sender.
 
-**Slow Start.** Proposto da Jacobson, evita la congestione nella fase di **avvio** della connessione espandendo gradualmente la finestra del sender: regola l'emissione dei segmenti all'inizio per raggiungere il ritmo a regime senza causare congestione. Si definisce una **congestion window** (*cwnd*, misurata in segmenti) che aumenta progressivamente; la finestra effettivamente usata dal sender (*allowed window*) è
+#### Slow Start
+Proposto da Jacobson, evita la congestione nella fase di **avvio** della connessione espandendo gradualmente la finestra del sender: regola l'emissione dei segmenti all'inizio per raggiungere il ritmo a regime senza causare congestione. Si definisce una **congestion window** (*cwnd*, misurata in segmenti) che aumenta progressivamente; la finestra effettivamente usata dal sender (*allowed window*) è
 $$
 awnd=\min\,[\,RW,\ cwnd\,]
 $$
-dove $RW$ sono i crediti (in segmenti) concessi nell'ultimo ACK ($=RCV.WND/MSS$). Controllo di flusso e controllo di congestione lavorano quindi **in parallelo**: la cwnd è una struttura dati della sorgente, mentre RW è decisa dalla destinazione (campo *Window*), e facendo il minimo prevale l'uno o l'altro, in logica cautelativa. Al primo segmento (all'avvio della connessione o alla ripartenza dopo un timeout) $cwnd=1$ (si può partire anche da 2); per ogni segmento riscontrato cwnd aumenta di 1 fino a un massimo $M_{wnd}$: $cwnd=\min[\,M_{wnd},\ cwnd+1\,]$. La finestra di congestione massima evita la **cannibalizzazione della banda**, cioè che alcuni elementi della rete cerchino di prendersi tutta la banda disponibile.
+dove $RW$ sono i crediti (in segmenti) concessi nell'ultimo ACK ($=RCV.WND/MSS$). Controllo di flusso e controllo di congestione lavorano quindi **in parallelo**: la cwnd è una struttura dati della sorgente, mentre RW è decisa dalla destinazione (campo *Window*), e facendo il minimo prevale l'uno o l'altro, in logica cautelativa. Al primo segmento (all'avvio della connessione o alla ripartenza dopo un timeout) $cwnd=1$ (si può partire anche da 2); per ogni segmento riscontrato cwnd aumenta di 1 fino a un massimo $M_{wnd}$
+$$cwnd=\min[\,M_{wnd},\ cwnd+1\,]$$
+La finestra di congestione massima evita la **cannibalizzazione della banda**, cioè che alcuni elementi della rete cerchino di prendersi tutta la banda disponibile.
 
 ![[Protocolli-TCP-slow-start-lavagna.svg|center]]
 
 ![[Protocolli-TCP-cwnd-rw-lavagna.svg|center]]
 
-![[Protocolli-TCP-14.svg|center]]
+![[Protocolli-TCP-14.svg|center|651]]
 La figura mostra la crescita della finestra nell'esempio delle slide (MSS $=100$ byte): all'arrivo del primo ACK il TCP apre cwnd a 2 e invia 2 segmenti; quando questi sono riscontrati la finestra avanza di 1 segmento per ogni ACK, quindi può inviare 4 segmenti, poi 8, e così via. La cwnd **raddoppia a ogni RTT**: la crescita è esponenziale.
 
 Lo slow start impiega $RTT\cdot\log_2(MaxWin)$ a raggiungere la finestra massima $MaxWin$; se la rete è congestionata gli ACK impiegano più tempo ad arrivare e lo slow start diventa più lento.
@@ -2192,10 +2192,8 @@ Lo slow start impiega $RTT\cdot\log_2(MaxWin)$ a raggiungere la finestra massima
 >[!question] Byte trasmessi in slow start
 >Al tempo 0 si trasmette 1 segmento di lunghezza MSS, al tempo RTT 2 segmenti, al tempo 2RTT 4 segmenti; al tempo $k\cdot RTT$ si spediscono $2^k$ segmenti, cioè $2^k\cdot MSS$ byte. In un tempo $N\cdot RTT$, se resta $CW<RW$ (con $CW=MSS\cdot 2^k$), il totale dei byte trasmessi è
 >$$
->\sum_{k=0}^{N} 2^k\cdot MSS = MSS\cdot\frac{1-2^{N+1}}{1-2} = MSS\,(2^{N+1}-1) \ \text{byte}
+>\sum_{k=0}^{N} 2^k\cdot MSS = MSS\cdot\frac{1-2^{N+1}}{1-2} = MSS\,(2^{N+1}-1) \quad \text{byte}
 >$$
->>[!attention] Indice della somma
->>La slide 43 scrive la somma con $k=1,\dots,N$, ma il primo segmento parte al tempo 0 ($k=0$): con $k$ da 1 il risultato sarebbe $MSS\,(2^{N+1}-2)$, e il risultato $MSS\,(2^{N+1}-1)$ della slide torna solo partendo da $k=0$.
 >
 >A un certo punto lo slow start deve terminare: si va **a regime**, cioè si raggiunge la saturazione. La finestra di ricezione è un certo numero di volte l'MSS, $RW=m\cdot MSS$. L'ipotesi che la rete non si congestioni serve perché, se si registra una perdita (e quindi c'è una slow start threshold), alcuni segmenti vengono inviati in slow start e altri in congestion avoidance, e i conti seguenti non valgono più. Se $RW=m\cdot MSS$ e la rete non si congestiona, lo slow start finisce quando $CW>RW$:
 >$$
@@ -2214,6 +2212,25 @@ Lo slow start impiega $RTT\cdot\log_2(MaxWin)$ a raggiungere la finestra massima
 >$$
 >L=\lfloor\log_2 m\rfloor+\left\lceil\frac{B-MSS\,(2^{\lfloor\log_2 m\rfloor+1}-1)}{m\cdot MSS}\right\rceil
 >$$
+>
+>>[!check] Esempio
+>>$MSS=1$, $RW=10$ quindi $m=10$. Ogni RTT si spediscono $\min(CW,RW)$ segmenti:
+>>
+>>| Turno (RTT) | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+>>|---|---|---|---|---|---|---|---|
+>>| Segmenti inviati | 1 | 2 | 4 | 8 | **10** | 10 | 10 |
+>>| Totale | 1 | 3 | 7 | 15 | 25 | 35 | 45 |
+>>
+>>- Al turno 4 il raddoppio darebbe 16, ma $16>10$: si va **a regime**.
+>>- $n_{inf}=\lfloor\log_2 10\rfloor=3$ (ultimo turno di slow start, $2^3=8\le 10<16$).
+>>- In slow start passano $1+2+4+8=15=2^{3+1}-1$ segmenti, cioè $MSS\,(2^{n_{inf}+1}-1)$; poi $m=10$ per turno.
+>>
+>>$L$ è il numero di RTT per finire la trasmissione (indice dell'ultimo turno, contando da 0). File da $B=40$:
+>>1. Sta tutto in slow start? $40>15$, no.
+>>2. Restano $40-15=25$ segmenti, a 10 per turno: $\lceil 25/10\rceil=3$ turni.
+>>3. $L=3+3=6$: al turno 6 il totale è $45\ge 40$, tempo $6\cdot RTT$.
+>>
+>>Con $B=10$ invece passa tutto in slow start: $L=\lceil\log_2(1+10)-1\rceil=3$.
 
 >[!question] Domanda d'orale
 >Date alcune caratteristiche della rete, in quanto tempo viene trasferito un file di una certa dimensione $B$?
@@ -2223,9 +2240,10 @@ Lo slow start impiega $RTT\cdot\log_2(MaxWin)$ a raggiungere la finestra massima
 >
 >Se nella rete non ci sono perdite, ragionando in termini di RTT si riesce a rispondere con le formule di $L$ viste sopra.
 
-**Congestion Avoidance.** Regola l'ampiezza della finestra in caso di congestione **durante** la connessione. È innescata da un timeout (ritrasmissione) e controlla il flusso della sorgente per permettere alla congestione di esaurirsi ed evitare di sovraccaricare la rete. Usare lo slow start in caso di congestione sarebbe troppo aggressivo, perché la crescita della finestra è esponenziale. Allo scadere di un timeout:
+#### Congestion Avoidance
+Regola l'ampiezza della finestra in caso di congestione **durante** la connessione. È innescata da un timeout (ritrasmissione) e controlla il flusso della sorgente per permettere alla congestione di esaurirsi ed evitare di sovraccaricare la rete. Usare lo slow start in caso di congestione sarebbe troppo aggressivo, perché la crescita della finestra è esponenziale. Allo scadere di un timeout:
 - si dimezza la finestra: $cwnd=cwnd/2$;
-- a ogni ACK cwnd cresce **linearmente**: $cwnd \mathrel{+}= 1/cwnd$;
+- a ogni ACK cwnd cresce **linearmente**: $cwnd = cwnd + 1/cwnd$ (ogni ACK aggiunge 1: +1 MSS per RTT);
 - si invia $\min(RW,\ cwnd)$.
 
 Nella congestion avoidance si è registrata una perdita e si è **cauti**: a ogni ACK ricevuto $cwnd \mathrel{+}= 1/cwnd$, invece di aumentare di 1 per ogni ACK come nello slow start. Su un'intera finestra (cwnd ACK) la crescita è quindi di 1 segmento per RTT, e la pendenza della curva dipende dal valore della congestion window nel momento in cui si registra la perdita.
@@ -2243,7 +2261,7 @@ Usata da sola, questa procedura limiterebbe molto la connessione se l'evento di 
 
 ![[Protocolli-TCP-ssthresh-lavagna.svg|center]]
 
-![[Protocolli-TCP-15.svg|center]]
+![[Protocolli-TCP-15.svg|center|585]]
 La figura mostra cwnd nel tempo: all'inizio cresce in modo esponenziale (slow start) fino al timeout; allora la soglia diventa metà del valore raggiunto, cwnd riparte da 1 e cresce di nuovo in modo esponenziale fino alla soglia, poi solo linearmente (congestion avoidance).
 
 >[!check] Congestion Avoidance: esempio
