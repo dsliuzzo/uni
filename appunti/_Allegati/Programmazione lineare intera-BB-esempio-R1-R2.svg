@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290">
+<style> text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central} .t{font-size:12px} .ti{font-size:14px;font-style:italic} .r{fill:#e07b6a} </style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrowr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#e07b6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g transform="translate(20,20)">
+<polygon points="40.0,220.0 400.0,220.0 340.0,160.0 120.0,50.0 40.0,130.0" fill="none" stroke="#b8b8b8" stroke-width="1.5"/>
+<polygon points="40.0,220.0 100.0,220.0 100.0,70.0 40.0,130.0" fill="#b8b8b8" fill-opacity="0.15" stroke="#b8b8b8" stroke-width="1.5"/>
+<polygon points="160.0,220.0 400.0,220.0 340.0,160.0 160.0,70.0" fill="#b8b8b8" fill-opacity="0.15" stroke="#b8b8b8" stroke-width="1.5"/>
+<line x1="40" y1="220" x2="448.0" y2="220" stroke="#b8b8b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="40" y1="220" x2="40" y2="10.0" stroke="#b8b8b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text class="ti" x="456.0" y="234">x₁</text><text class="ti" x="26" y="10.0">x₂</text>
+<text class="t" x="100.0" y="234">1</text>
+<text class="t" x="160.0" y="234">2</text>
+<text class="t" x="220.0" y="234">3</text>
+<text class="t" x="280.0" y="234">4</text>
+<text class="t" x="340.0" y="234">5</text>
+<text class="t" x="400.0" y="234">6</text>
+<text class="t" x="30" y="160.0">1</text>
+<text class="t" x="30" y="100.0">2</text>
+<text class="t" x="30" y="40.0">3</text>
+<text class="t" x="30" y="234">0</text>
+<line x1="40" y1="220" x2="61.0" y2="262.0" stroke="#b8b8b8" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text class="t" x="91.0" y="262.0">(1, −2)ᵀ</text>
+<circle cx="40.0" cy="220.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="100.0" cy="220.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="160.0" cy="220.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="220.0" cy="220.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="280.0" cy="220.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="340.0" cy="220.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="400.0" cy="220.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="40.0" cy="160.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="100.0" cy="160.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="160.0" cy="160.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="220.0" cy="160.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="280.0" cy="160.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="340.0" cy="160.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="100.0" cy="100.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="160.0" cy="100.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<circle cx="220.0" cy="100.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<line x1="100.0" y1="220" x2="100.0" y2="46.0" stroke="#b8b8b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<line x1="160.0" y1="220" x2="160.0" y2="46.0" stroke="#b8b8b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text class="t" x="70.0" y="202.0">x₁ ≤ 1</text><text class="t" x="238.0" y="202.0">x₁ ≥ 2</text>
+<circle cx="100.0" cy="70.0" r="4" fill="#b8b8b8"/>
+<text class="t" x="100.0" y="36.0">x*(R₁) = (1, 5/2)ᵀ</text>
+<circle cx="160.0" cy="70.0" r="4" fill="#b8b8b8"/>
+<text class="t" x="222.0" y="68.0">x*(R₂) = (2, 5/2)ᵀ</text>
+<text class="ti" x="70.0" y="182.8">P₁</text><text class="ti" x="238.0" y="182.8">P₂</text>
+</g></svg>
