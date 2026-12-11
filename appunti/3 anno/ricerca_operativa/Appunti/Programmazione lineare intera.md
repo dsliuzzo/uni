@@ -662,6 +662,8 @@ $$
 
 La $x_{1}$ è fissata ad un valore intero, non può essere ulteriormente vincolata. 
 
+Dopo l'aggiornamento con $(S_8)$ il test di arresto 2 non scatta: $U - L = -3 + 13/3 = 4/3 \geq 1$. Per questo serve risolvere anche $(R_7)$.
+
 **Nodo $S_7$** — $Q = \{(S_7)\}$, $U = -3$, $\hat{x} = (1,2)^\top$, $L = -13/3$
 Estraiamo $(S_7)$ e risolviamo il suo rilassato $(R_7)$: $x^*(R_7) = (0, 3/2)^\top \notin S$, ma $L_7 = -3 \geq U$, quindi $(S_7)$ può essere chiuso. Essendo vuota la lista dei sottoproblemi, l'algoritmo termina. La soluzione ottima è
 $$
@@ -679,8 +681,8 @@ $$
 La variabile $x_{1}$ è fissata dai vincoli di segno del problema iniziale e dai vincoli di branching $x_{1} \leq 0 \wedge x_{1} \geq 0 \implies x_{1} = 0$ 
 
 ![[Programmazione lineare intera-BB-esempio-finale.svg|center|480]]
+
 L'algoritmo ha completato l'esecuzione dopo aver risolto **9 problemi di programmazione lineare** ($R_0, \dots, R_8$).
 
->[!question] Osservazioni
->- L'esempio usa le scelte classiche viste sopra: rilassamento lineare, separazione binaria, visita in profondità (LIFO), e nessuna euristica iniziale ($U = +\infty$).
->- Dopo l'aggiornamento con $(S_8)$ il test di arresto 2 non scatta: $U - L = -3 + 13/3 = 4/3 \geq 1$. Per questo serve risolvere anche $(R_7)$.
+>[!question] Osservazione
+>L'esempio usa le scelte classiche viste sopra: rilassamento lineare, separazione binaria, visita in profondità (LIFO), e nessuna euristica iniziale ($U = +\infty$).
