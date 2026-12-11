@@ -5,14 +5,14 @@
 <text class="t" x="266.6" y="87.0" style="text-anchor:end">x₁ ≤ 1</text>
 <line x1="342.4" y1="60.1" x2="427.6" y2="129.9" stroke="#b8b8b8" stroke-width="1.5"/>
 <text class="t" x="393.4" y="87.0" style="text-anchor:start">x₁ ≥ 2</text>
-<line x1="207.6" y1="150.1" x2="122.4" y2="219.9" stroke="#b8b8b8" stroke-width="1.5"/>
-<text class="t" x="156.6" y="177.0" style="text-anchor:end">x₂ ≤ 2</text>
-<line x1="225.1" y1="155.2" x2="244.9" y2="214.8" stroke="#b8b8b8" stroke-width="1.5"/>
-<text class="t" x="243.4" y="177.0" style="text-anchor:start">x₂ ≥ 3</text>
 <line x1="433.5" y1="154.6" x2="406.5" y2="215.4" stroke="#b8b8b8" stroke-width="1.5"/>
 <text class="t" x="411.6" y="177.0" style="text-anchor:end">x₂ ≤ 2</text>
 <line x1="450.6" y1="152.0" x2="509.4" y2="218.0" stroke="#b8b8b8" stroke-width="1.5"/>
 <text class="t" x="488.4" y="177.0" style="text-anchor:start">x₂ ≥ 3</text>
+<line x1="207.6" y1="150.1" x2="122.4" y2="219.9" stroke="#b8b8b8" stroke-width="1.5"/>
+<text class="t" x="156.6" y="177.0" style="text-anchor:end">x₂ ≤ 2</text>
+<line x1="225.1" y1="155.2" x2="244.9" y2="214.8" stroke="#b8b8b8" stroke-width="1.5"/>
+<text class="t" x="243.4" y="177.0" style="text-anchor:start">x₂ ≥ 3</text>
 <line x1="102.2" y1="244.0" x2="67.8" y2="306.0" stroke="#b8b8b8" stroke-width="1.5"/>
 <text class="t" x="76.6" y="267.0" style="text-anchor:end">x₁ ≤ 0</text>
 <line x1="118.9" y1="243.3" x2="161.1" y2="306.7" stroke="#b8b8b8" stroke-width="1.5"/>
@@ -26,13 +26,6 @@
 <circle cx="440" cy="140" r="16" fill="none" stroke="#e07b6a" stroke-width="2"/>
 <text class="ti r" x="440" y="140">S₂</text>
 <text class="t" x="470" y="140" style="text-anchor:start">L₂ = −3</text>
-<circle cx="110" cy="230" r="16" fill="none" stroke="#e07b6a" stroke-width="2"/>
-<text class="ti r" x="110" y="230">S₅</text>
-<text class="t" x="80" y="230" style="text-anchor:end">L₅ = −7/2</text>
-<rect x="231" y="211" width="38" height="38" fill="none" stroke="#e07b6a" stroke-width="1.5"/>
-<circle cx="250" cy="230" r="16" fill="none" stroke="#e07b6a" stroke-width="2"/>
-<text class="ti r" x="250" y="230">S₆</text>
-<text class="t" x="280" y="230" style="text-anchor:start">P₆ = ∅</text>
 <rect x="381" y="211" width="38" height="38" fill="none" stroke="#e07b6a" stroke-width="1.5"/>
 <circle cx="400" cy="230" r="16" fill="none" stroke="#e07b6a" stroke-width="2"/>
 <text class="ti r" x="400" y="230">S₃</text>
@@ -41,6 +34,14 @@
 <circle cx="520" cy="230" r="16" fill="none" stroke="#e07b6a" stroke-width="2"/>
 <text class="ti r" x="520" y="230">S₄</text>
 <text class="t" x="520" y="262">P₄ = ∅</text>
+<circle cx="110" cy="230" r="16" fill="none" stroke="#e07b6a" stroke-width="2"/>
+<text class="ti r" x="110" y="230">S₅</text>
+<text class="t" x="80" y="230" style="text-anchor:end">L₅ = −7/2</text>
+<rect x="231" y="211" width="38" height="38" fill="none" stroke="#e07b6a" stroke-width="1.5"/>
+<circle cx="250" cy="230" r="16" fill="none" stroke="#e07b6a" stroke-width="2"/>
+<text class="ti r" x="250" y="230">S₆</text>
+<text class="t" x="280" y="230" style="text-anchor:start">P₆ = ∅</text>
+<circle cx="60" cy="320" r="16" fill="#e07b6a" fill-opacity="0.2"/>
 <rect x="41" y="301" width="38" height="38" fill="none" stroke="#e07b6a" stroke-width="1.5"/>
 <circle cx="60" cy="320" r="16" fill="none" stroke="#e07b6a" stroke-width="2"/>
 <text class="ti r" x="60" y="320">S₇</text>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="500" height="290" viewBox="0 0 500 290">
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="290" viewBox="0 0 520 290">
 <style> text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#b8b8b8;text-anchor:middle;dominant-baseline:central} .t{font-size:12px} .ti{font-size:14px;font-style:italic} .r{fill:#e07b6a} </style>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrowr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#e07b6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <g transform="translate(20,20)">
@@ -34,10 +34,13 @@
 <circle cx="100.0" cy="100.0" r="3" fill="#e07b6a" fill-opacity="1"/>
 <circle cx="160.0" cy="100.0" r="3" fill="#e07b6a" fill-opacity="1"/>
 <circle cx="220.0" cy="100.0" r="3" fill="#e07b6a" fill-opacity="1"/>
+<line x1="100.0" y1="220.0" x2="100.0" y2="70.0" stroke="#b8b8b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<line x1="160.0" y1="220.0" x2="160.0" y2="70.0" stroke="#b8b8b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text class="t" x="70.0" y="202.0">x₁ ≤ 1</text>
+<text class="t" x="238.0" y="202.0">x₁ ≥ 2</text>
 <circle cx="120.0" cy="50.0" r="4" fill="#b8b8b8"/>
 <text class="t" x="188.0" y="46.0">x*(R₀) = (4/3, 17/6)ᵀ</text>
-<text class="t" x="238.0" y="85.0" transform="rotate(26 238.0 85.0)">x₁ + 2x₂ = 7</text>
 <text class="t" x="385.0" y="171.0" transform="rotate(45 385.0 175.0)">x₁ + x₂ = 6</text>
-<text class="t" x="67.0" y="76.0" transform="rotate(-45 67.0 76.0)">−2x₁ + 2x₂ = 3</text>
-<text class="ti" x="220.0" y="190.0">P</text>
+<text class="ti" x="70.0" y="182.8">P₁</text>
+<text class="ti" x="238.0" y="182.8">P₂</text>
 </g></svg>

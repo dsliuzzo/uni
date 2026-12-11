@@ -517,32 +517,31 @@ Risolvi un rilassato $(R_i)$ di $(S_i)$: siano $x^*(R_i)$ la soluzione ottima e 
 	- Se $L_i \geq U \Rightarrow$ chiudi $(S_i) \to$ Vai a 2
 	- Se $x^*(R_i) \in S_i \Rightarrow$
 		- chiudi $(S_i)$ e aggiorna l'ottimo corrente: $U := L_i$, $\hat{x} := x^*(R_i)$
-		- **Test di Arresto 2**: se $U - L < 1 \to$ STOP: $z^*(PLI) = U$, $x^*(PLI) = \hat{x}$
+		- **Test di Arresto 2**: se $U - L < 1 \to$ STOP: $z^*(PLI) = U$, $x^*(PLI) = \hat{x}$ (non posso più migliorare la $U$)
 		- Vai a 2
 6. **Separazione**
 Separa $(S_i)$ in sottoproblemi e inseriscili in $Q \to$ Vai a 3.
 
-### Albero di Branch-and-bound
+#### Albero di Branch-and-bound
 L'esecuzione può essere visualizzata mediante un **albero**, in cui il nodo radice rappresenta il problema $(S_0) = (S)$ ed ogni altro nodo $i$ corrisponde ad un sottoproblema $(S_i)$.
 - Ad ogni nodo $i$ è associato il peso $L_i$, che è il lower bound sul valore ottimo del problema corrispondente
 - Il processo di separazione di un nodo $i$ dà luogo alla generazione di due nodi discendenti, legati al nodo padre da rami lungo i quali sono annotati i vincoli aggiuntivi che hanno determinato la partizione della regione ammissibile di $(S_i)$
 - Per definizione di separazione, $L_i$ è un lower bound non solo su $z^*(S_i)$, ma anche sui valori ottimi di ciascuno dei discendenti del nodo $i$
 
-
-### Inizializzazione
-- Inizializzare $U$ equivale a calcolare un estremo destro dell'intervallo di incertezza iniziale (l'estremo sinistro $L = L_0$ verrà calcolato al passo 4)
+#### Inizializzazione
+- Inizializzare $U$ equivale a calcolare un estremo destro dell'intervallo di incertezza iniziale (l'estremo sinistro $L = L_0$ verrà calcolato al passo 4). Tipicamente si usa un'**euristica** per trovare una soluzione ammissibile iniziale, il cui valore fornisce l'upper bound $U$ già in fase di inizializzazione: più $U$ è piccolo (vicino all'ottimo), più sottoproblemi vengono chiusi dal test $L_i \geq U$, quindi l'albero viene potato molto fin dall'inizio.
 - Disporre al più presto di un valore finito (e possibilmente piccolo) dell'ottimo corrente è utile ai fini dell'efficienza dell'algoritmo
 - $U$ è generalmente inizializzato chiamando un **algoritmo euristico** per calcolare una soluzione ammissibile $\hat{x} \in S$, e ponendo $U = c^\top \hat{x}$
 - Se non è disponibile un'euristica, si pone $U = +\infty$ e $\hat{x}$ rimane indefinito, fino a quando l'algoritmo riuscirà ad ottenere la prima soluzione ammissibile del problema
 
-### Scelta del problema candidato
+#### Scelta del problema candidato
 - I criteri di scelta del sottoproblema candidato corrispondono a diverse modalità di visita dell'albero di Branch-and-bound
 - Le due tecniche più usate sono: la **strategia LIFO** e la **visita per priorità**
-- La strategia LIFO consiste nello scegliere come problema candidato da affrontare l'ultimo sottoproblema generato, ossia esplorare l'albero **in profondità**
+- La strategia LIFO consiste nello scegliere come problema candidato da affrontare l'ultimo sottoproblema generato, ossia esplorare l'albero **in profondità**; in questo modo tipicamente i sottoproblemi diventano più semplici e velocizziamo la fase di determinazione dell'ottimo corrente
 - La strategia LIFO consente di ottenere al più presto una soluzione ammissibile del problema
 - La tecnica basata sulla scelta del sottoproblema con massima priorità consente un attraversamento più intelligente dell'albero
 
-### Indeterminazioni
+#### Indeterminazioni
 L'algoritmo più classico si ottiene operando le seguenti scelte:
 - rilassamento lineare
 - separazione binaria
@@ -552,11 +551,11 @@ Restano solo da specificare alcuni dettagli relativi alla separazione: la scelta
 
 >[!important] Scelta di $\alpha$
 >- Consideriamo il sottoproblema $(S_i)$ che deve essere separato e sia $x^*(R_i)$ la soluzione ottima del suo rilassato lineare
->- Certamente $x^*(R_i) \notin \mathbb{Z}^n$
+>- Certamente $x^*(R_i) \notin \mathbb{Z}^n$ (se sto cercando di dividere il problema vuol dire che il valore ottenuto non è soluzione ammissibile del problema intero, quindi $x^*_j(R_i)$ è frazionario)
 >- Scelta una componente $j$ non intera, la variabile di branching sarà $x_j$ e si porrà $\alpha = \lfloor x^*_j(R_i) \rfloor$
 >- I vincoli disgiuntivi da aggiungere a quelli di $(S_i)$ per definire i suoi discendenti saranno, perciò:
 >$$
->x_j \leq \lfloor x^*_j(R_i) \rfloor, \qquad x_j \geq \lfloor x^*_j(R_i) \rfloor + 1 = \lceil x^*_j(R_i) \rceil
+>x_j \leq \lfloor x^*_j(R_i) \rfloor \qquad x_j \geq \lceil x^*_j(R_i) \rceil
 >$$
 
 ![[Programmazione lineare intera-BB-albero.svg|center|420]]
@@ -574,16 +573,32 @@ $$
 
 **Nodo $S_0$** — $Q = \{(S_0)\}$, $U = +\infty$
 Poniamo $U = +\infty$, estraiamo $(S_0)$ dalla lista ($Q = \emptyset$) e risolviamo il suo rilassato lineare $(R_0)$.
-![[Programmazione lineare intera-BB-esempio-R0.svg|center|480]]
 $x^*(R_0) = (4/3, 17/6)^\top$, quindi $L := L_0 = -13/3$.
 $x^*(R_0) \notin S$, scegliamo $x_1$ come variabile di branching: $x_1 \leq 1$ genera $(S_1)$, $x_1 \geq 2$ genera $(S_2)$.
+
+>[!multi-column]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo1-regione.svg]]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo1-albero.svg]]
 
 **Nodo $S_2$** — $Q = \{(S_1), (S_2)\}$, $U = +\infty$, $L = -13/3$
 Estraiamo $(S_2)$ dalla lista e risolviamo il suo rilassato $(R_2)$: $x^*(R_2) = (2, 5/2)^\top$, $L_2 = -3$.
 $x^*(R_2) \notin S$, scegliamo $x_2$ come variabile di branching: $x_2 \leq 2$ genera $(S_3)$, $x_2 \geq 3$ genera $(S_4)$.
 
+>[!multi-column]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo2-regione.svg]]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo2-albero.svg]]
+
 **Nodo $S_4$** — $Q = \{(S_1), (S_3), (S_4)\}$, $U = +\infty$, $L = -13/3$
 Estraiamo $(S_4)$ e risolviamo il suo rilassato $(R_4)$. Osserviamo che $P_4 = \emptyset$, pertanto $(S_4)$ può essere chiuso.
+![[Programmazione lineare intera-BB-esempio-passo3-albero.svg|center|420]]
 
 **Nodo $S_3$** — $Q = \{(S_1), (S_3)\}$, $U = +\infty$, $L = -13/3$
 Estraiamo $(S_3)$ e risolviamo il suo rilassato $(R_3)$: $x^*(R_3) = (2, 2)^\top \in S$, quindi $(S_3)$ può essere chiuso.
@@ -592,18 +607,41 @@ $$
 U = -2 \qquad \hat{x} = (2, 2)^\top
 $$
 
+>[!multi-column]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo4-regione.svg]]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo4-albero.svg]]
+
 **Nodo $S_1$** — $Q = \{(S_1)\}$, $U = -2$, $\hat{x} = (2,2)^\top$, $L = -13/3$
 Estraiamo $(S_1)$ e risolviamo il suo rilassato $(R_1)$: $x^*(R_1) = (1, 5/2)^\top$, $L_1 = -4$.
 $x^*(R_1) \notin S$, scegliamo $x_2$ come variabile di branching: $x_2 \leq 2$ genera $(S_5)$, $x_2 \geq 3$ genera $(S_6)$.
-![[Programmazione lineare intera-BB-esempio-R1-R2.svg|center|480]]
+
+>[!multi-column]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo5-regione.svg]]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo5-albero.svg]]
 
 **Nodo $S_6$** — $Q = \{(S_5), (S_6)\}$, $U = -2$, $\hat{x} = (2,2)^\top$, $L = -13/3$
 Estraiamo $(S_6)$ e risolviamo il suo rilassato $(R_6)$. Osserviamo che $P_6 = \emptyset$, pertanto $(S_6)$ può essere chiuso.
+![[Programmazione lineare intera-BB-esempio-passo6-albero.svg|center|420]]
 
 **Nodo $S_5$** — $Q = \{(S_5)\}$, $U = -2$, $\hat{x} = (2,2)^\top$, $L = -13/3$
 Estraiamo $(S_5)$ e risolviamo il suo rilassato $(R_5)$: $x^*(R_5) = (1/2, 2)^\top$, $L_5 = -7/2$.
 $x^*(R_5) \notin S$, scegliamo $x_1$ come variabile di branching: $x_1 \leq 0$ genera $(S_7)$, $x_1 \geq 1$ genera $(S_8)$.
-![[Programmazione lineare intera-BB-esempio-R3-R5.svg|center|480]]
+
+>[!multi-column]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo7-regione.svg]]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo7-albero.svg]]
 
 **Nodo $S_8$** — $Q = \{(S_7), (S_8)\}$, $U = -2$, $\hat{x} = (2,2)^\top$, $L = -13/3$
 Estraiamo $(S_8)$ e risolviamo il suo rilassato $(R_8)$: $x^*(R_8) = (1, 2)^\top \in S$, quindi $(S_8)$ può essere chiuso.
@@ -612,13 +650,28 @@ $$
 U = -3 \qquad \hat{x} = (1, 2)^\top
 $$
 
+>[!multi-column]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo8-regione.svg]]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo8-albero.svg]]
+
 **Nodo $S_7$** — $Q = \{(S_7)\}$, $U = -3$, $\hat{x} = (1,2)^\top$, $L = -13/3$
 Estraiamo $(S_7)$ e risolviamo il suo rilassato $(R_7)$: $x^*(R_7) = (0, 3/2)^\top \notin S$, ma $L_7 = -3 \geq U$, quindi $(S_7)$ può essere chiuso. Essendo vuota la lista dei sottoproblemi, l'algoritmo termina. La soluzione ottima è
 $$
 x^*(PLI) = \hat{x} = (1, 2)^\top \qquad z^*(PLI) = U = -3
 $$
 
-![[Programmazione lineare intera-BB-esempio-albero.svg|center|520]]
+>[!multi-column]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo9-regione.svg]]
+>
+>>[!blank]
+>>![[Programmazione lineare intera-BB-esempio-passo9-albero.svg]]
+
 ![[Programmazione lineare intera-BB-esempio-finale.svg|center|480]]
 L'algoritmo ha completato l'esecuzione dopo aver risolto **9 problemi di programmazione lineare** ($R_0, \dots, R_8$).
 
