@@ -110,6 +110,7 @@ details > summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
 .copy { font-size: 12px; padding: 2px 8px; }
 .pill.p1 { border-color: var(--orange); }
 body[data-mode=bb] .pl-only { display: none !important; }
+body[data-mode=mf] .mcf-only, body:not([data-mode=mf]) .mf-only { display: none !important; }
 svg.bbtree { width: 100%; height: auto; display: block; }
 .layout.bbpair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; margin-bottom: 8px; }
 @media (max-width: 900px) { .layout.bbpair { grid-template-columns: minmax(0, 1fr); } }
@@ -200,6 +201,7 @@ table.tab td.sel { outline: 2.5px solid var(--text); outline-offset: -2px; }
 .expl .tex { font-size: 15px; }
 .expl p { margin: 4px 0; }
 table.mini { font-size: 12px; }
+table.mini td, table.mini th { white-space: nowrap; }
 table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
 .selpanel { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
 .kbd { font-size: 12px; color: var(--muted); }
@@ -213,6 +215,7 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
       <option value="pl">Programmazione lineare (simplesso)</option>
       <option value="flow">Flusso di costo minimo (simplesso su rete)</option>
       <option value="bb">Programmazione lineare intera (Branch and bound)</option>
+      <option value="mf">Massimo flusso (Ford-Fulkerson)</option>
     </select>
   </div>
   <p class="sub" id="subtitle">Forma standard → base iniziale → forma canonica → tableau T<sup>(0)</sup>, T<sup>(1)</sup>, … con il grafico per i problemi in 2 variabili. Calcoli in frazioni esatte.</p>
@@ -260,7 +263,13 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
       <h2>Rete</h2>
       <div class="row">
         <label>Esempio <select id="fpreset"></select></label>
-        <label>Regola pivot
+        <label class="mf-only">Visita
+          <select id="fvisit">
+            <option value="bfs">in ampiezza (W è una coda)</option>
+            <option value="dfs">in profondità (W è una pila)</option>
+          </select>
+        </label>
+        <label class="mcf-only">Regola pivot
           <select id="frule">
             <option value="bland">Regola di Bland (archi in ordine lessicografico)</option>
             <option value="min">Costo ridotto minimo</option>
@@ -272,7 +281,7 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
       <div class="layout">
         <div>
           <div class="seg" id="ftools">
-            <button data-mode="move" class="on">Sposta</button><button data-mode="node">+ Nodo</button><button data-mode="arc">+ Arco</button><button data-mode="tree">Albero T⁽⁰⁾</button><button data-mode="root">Radice</button><button data-mode="del">Elimina</button>
+            <button data-mode="move" class="on">Sposta</button><button data-mode="node">+ Nodo</button><button data-mode="arc">+ Arco</button><button data-mode="tree" class="mcf-only">Albero T⁽⁰⁾</button><button data-mode="root" class="mcf-only">Radice</button><button data-mode="src" class="mf-only">Sorgente s</button><button data-mode="sink" class="mf-only">Pozzo t</button><button data-mode="del">Elimina</button>
           </div>
           <svg id="fedit" class="plot fedit" viewBox="0 0 640 440"></svg>
           <p class="note" id="fhint">Trascina i nodi per sistemare il disegno.</p>
@@ -305,6 +314,8 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
           <select id="bbvar">
             <option value="first">prima componente frazionaria</option>
             <option value="most">componente più frazionaria</option>
+            <option value="x1">privilegia x₁ (se frazionaria)</option>
+            <option value="x2">privilegia x₂ (se frazionaria)</option>
           </select>
         </label>
         <label>U iniziale (opzionale) <input id="bbU" placeholder="+∞" style="width:90px"></label>
@@ -633,24 +644,84 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
 
   const PRESETS = [
     { name: "— personalizzato —" },
-    { name: "Esempio con tableau (ottimo unico)", sense: "min", c: ["-1", "2"], rows: [[["-1", "1"], "<=", "1"], [["1", "2"], "<=", "8"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "" },
-    { name: "Infinite soluzioni ottime", sense: "min", c: ["-2", "-4"], rows: [[["1", "2"], "<=", "4"], [["-1", "1"], "<=", "1"], [["3", "-2"], "<=", "4"]], rule: "maxdec", basis: "" },
-    { name: "Problema illimitato (base 1, 4, 5)", sense: "max", c: ["5", "2"], rows: [[["2", "1"], ">=", "3"], [["3", "-1"], ">=", "0"], [["2", "-4"], "<=", "6"]], rule: "bland", basis: "1, 4, 5" },
-    { name: "Esercizio 3 (forma standard, 6 variabili)", sense: "min", c: ["1", "2", "1", "1", "1", "1"], rows: [[["1", "2", "3", "1", "0", "0"], "=", "3"], [["2", "-1", "-5", "0", "1", "0"], "=", "2"], [["1", "2", "-1", "0", "0", "1"], "=", "1"]], rule: "bland", basis: "1, 3, 4" },
-    { name: "SBA degeneri (base 1, 2, 3, 6)", sense: "min", c: ["-1", "2"], rows: [[["-1", "1"], "<=", "1"], [["1", "2"], "<=", "8"], [["1", "1"], "<=", "6"], [["2", "1"], "<=", "10"]], rule: "bland", basis: "1, 2, 3, 6" },
-    { name: "Problema illimitato? (base 1, 4, 5)", sense: "max", c: ["4", "-8"], rows: [[["2", "1"], ">=", "3"], [["3", "-1"], ">=", "0"], [["2", "-4"], "<=", "6"]], rule: "bland", basis: "1, 4, 5" },
-    { name: "Infinite soluzioni ottime? (base 1, 2, 5)", sense: "min", c: ["-1", "-2"], rows: [[["2", "1"], "<=", "6"], [["1", "2"], "<=", "6"], [["0", "1"], "<=", "2"]], rule: "bland", basis: "1, 2, 5" },
-    { name: "Prima fase: α fuori base all'ottimo", sense: "min", c: ["2", "3"], rows: [[["1", "1"], ">=", "3"], [["-2", "1"], ">=", "2"]], rule: "bland", basis: "" },
-    { name: "Prima fase: α in base all'ottimo (4 variabili)", sense: "min", c: ["2", "-1", "5", "-3"], rows: [[["1", "-1", "0", "0"], "=", "1"], [["1", "0", "1", "-1"], "=", "2"], [["0", "-2", "1", "-2"], "=", "1"]], rule: "bland", basis: "", choices: [3] },
-    { name: "Prima fase: vincoli sovrabbondanti (3 variabili)", sense: "min", c: ["4", "1", "1"], rows: [[["2", "1", "2"], "=", "4"], [["3", "3", "1"], "=", "3"], [["1", "-1", "3"], "=", "5"]], rule: "bland", basis: "" },
-    { name: "Prima fase: problema inammissibile", sense: "min", c: ["1", "1"], rows: [[["1", "1"], "<=", "1"], [["1", "1"], ">=", "3"]], rule: "bland", basis: "" },
-    { name: "Dualità: esempio 1 (P inammissibile)", sense: "min", c: ["1", "0"], rows: [[["1", "1"], ">=", "1"], [["-1", "-1"], ">=", "1"]], rule: "bland", basis: "", dual: true },
-    { name: "Dualità: esempio 3 (base 2, 4)", sense: "min", c: ["-2", "-3"], rows: [[["1", "2"], "<=", "8"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "2, 4", dual: true },
-    { name: "Dualità: esercizio 1 (base 2, 5)", sense: "min", c: ["6", "6", "-12", "0", "0"], rows: [[["-2", "2", "-2", "-1", "0"], "=", "2"], [["-3", "1", "3", "0", "1"], "=", "1"]], rule: "bland", basis: "2, 5", dual: true },
-    { name: "Duale: esempio 3 (x₃ libera)", sense: "min", c: ["2", "-3", "1"], rows: [[["3", "1", "5"], ">=", "7"], [["1", "1", "-6"], "<=", "9"], [["4", "-1", "-2"], "=", "8"]], rule: "bland", basis: "", dual: true, signs: ["ge", "ge", "free"] },
-    { name: "PLI: esempio del branch and bound", sense: "min", c: ["1", "-2"], rows: [[["-2", "2"], "<=", "3"], [["1", "2"], "<=", "7"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "" },
-    { name: "PLI: esempio della regione ammissibile (max)", sense: "max", c: ["-1", "2"], rows: [[["-2", "2"], "<=", "3"], [["1", "2"], "<=", "7"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "" },
-    { name: "Dualità: esercizio 2 (max)", sense: "max", c: ["3", "6"], rows: [[["1", "2"], "<=", "12"], [["1", "-2"], "<=", "4"], [["-3", "2"], "<=", "4"]], rule: "bland", basis: "", dual: true },
+    { name: "Esempio con tableau (ottimo unico)", group: "Appunti · simplesso", mode: "pl", sense: "min", c: ["-1", "2"], rows: [[["-1", "1"], "<=", "1"], [["1", "2"], "<=", "8"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "" },
+    { name: "Infinite soluzioni ottime", group: "Appunti · simplesso", mode: "pl", sense: "min", c: ["-2", "-4"], rows: [[["1", "2"], "<=", "4"], [["-1", "1"], "<=", "1"], [["3", "-2"], "<=", "4"]], rule: "maxdec", basis: "" },
+    { name: "Problema illimitato (base 1, 4, 5)", group: "Appunti · simplesso", mode: "pl", sense: "max", c: ["5", "2"], rows: [[["2", "1"], ">=", "3"], [["3", "-1"], ">=", "0"], [["2", "-4"], "<=", "6"]], rule: "bland", basis: "1, 4, 5" },
+    { name: "Esercizio 3 (forma standard, 6 variabili)", group: "Appunti · simplesso", mode: "pl", sense: "min", c: ["1", "2", "1", "1", "1", "1"], rows: [[["1", "2", "3", "1", "0", "0"], "=", "3"], [["2", "-1", "-5", "0", "1", "0"], "=", "2"], [["1", "2", "-1", "0", "0", "1"], "=", "1"]], rule: "bland", basis: "1, 3, 4" },
+    { name: "SBA degeneri (base 1, 2, 3, 6)", group: "Appunti · simplesso", mode: "pl", sense: "min", c: ["-1", "2"], rows: [[["-1", "1"], "<=", "1"], [["1", "2"], "<=", "8"], [["1", "1"], "<=", "6"], [["2", "1"], "<=", "10"]], rule: "bland", basis: "1, 2, 3, 6" },
+    { name: "Problema illimitato? (base 1, 4, 5)", group: "Appunti · simplesso", mode: "pl", sense: "max", c: ["4", "-8"], rows: [[["2", "1"], ">=", "3"], [["3", "-1"], ">=", "0"], [["2", "-4"], "<=", "6"]], rule: "bland", basis: "1, 4, 5" },
+    { name: "Infinite soluzioni ottime? (base 1, 2, 5)", group: "Appunti · simplesso", mode: "pl", sense: "min", c: ["-1", "-2"], rows: [[["2", "1"], "<=", "6"], [["1", "2"], "<=", "6"], [["0", "1"], "<=", "2"]], rule: "bland", basis: "1, 2, 5" },
+    { name: "Α fuori base all'ottimo", group: "Appunti · prima fase", mode: "pl", sense: "min", c: ["2", "3"], rows: [[["1", "1"], ">=", "3"], [["-2", "1"], ">=", "2"]], rule: "bland", basis: "" },
+    { name: "Α in base all'ottimo (4 variabili)", group: "Appunti · prima fase", mode: "pl", sense: "min", c: ["2", "-1", "5", "-3"], rows: [[["1", "-1", "0", "0"], "=", "1"], [["1", "0", "1", "-1"], "=", "2"], [["0", "-2", "1", "-2"], "=", "1"]], rule: "bland", basis: "", choices: [3] },
+    { name: "Vincoli sovrabbondanti (3 variabili)", group: "Appunti · prima fase", mode: "pl", sense: "min", c: ["4", "1", "1"], rows: [[["2", "1", "2"], "=", "4"], [["3", "3", "1"], "=", "3"], [["1", "-1", "3"], "=", "5"]], rule: "bland", basis: "" },
+    { name: "Problema inammissibile", group: "Appunti · prima fase", mode: "pl", sense: "min", c: ["1", "1"], rows: [[["1", "1"], "<=", "1"], [["1", "1"], ">=", "3"]], rule: "bland", basis: "" },
+    { name: "Esempio 1 (P inammissibile)", group: "Appunti · dualità", mode: "pl", sense: "min", c: ["1", "0"], rows: [[["1", "1"], ">=", "1"], [["-1", "-1"], ">=", "1"]], rule: "bland", basis: "", dual: true },
+    { name: "Esempio 3 (base 2, 4)", group: "Appunti · dualità", mode: "pl", sense: "min", c: ["-2", "-3"], rows: [[["1", "2"], "<=", "8"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "2, 4", dual: true },
+    { name: "Esercizio 1 (base 2, 5)", group: "Appunti · dualità", mode: "pl", sense: "min", c: ["6", "6", "-12", "0", "0"], rows: [[["-2", "2", "-2", "-1", "0"], "=", "2"], [["-3", "1", "3", "0", "1"], "=", "1"]], rule: "bland", basis: "2, 5", dual: true },
+    { name: "Esempio 3 (x₃ libera)", group: "Appunti · dualità", mode: "pl", sense: "min", c: ["2", "-3", "1"], rows: [[["3", "1", "5"], ">=", "7"], [["1", "1", "-6"], "<=", "9"], [["4", "-1", "-2"], "=", "8"]], rule: "bland", basis: "", dual: true, signs: ["ge", "ge", "free"] },
+    { name: "Esempio del branch and bound", group: "Appunti", mode: "bb", sense: "min", c: ["1", "-2"], rows: [[["-2", "2"], "<=", "3"], [["1", "2"], "<=", "7"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "" },
+    { name: "Esempio della regione ammissibile (max)", group: "Appunti", mode: "bb", sense: "max", c: ["-1", "2"], rows: [[["-2", "2"], "<=", "3"], [["1", "2"], "<=", "7"], [["1", "1"], "<=", "6"]], rule: "bland", basis: "" },
+    { name: "Esercizio 2 (max)", group: "Appunti · dualità", mode: "pl", sense: "max", c: ["3", "6"], rows: [[["1", "2"], "<=", "12"], [["1", "-2"], "<=", "4"], [["-3", "2"], "<=", "4"]], rule: "bland", basis: "", dual: true },
+    { name: "02/09/2026 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["4", "12", "9"], rows: [[["2", "1", "3"], "=", "6"], [["1", "3", "-1"], "=", "3"]], rule: "bland", basis: "" },
+    { name: "06/07/2026 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["10", "10", "10"], rows: [[["5", "-5", "5"], "=", "5"], [["2", "2", "-6"], "=", "2"]], rule: "bland", basis: "" },
+    { name: "18/06/2026 \u00b7 Es. 1 (base 2, 3)", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["4", "5", "1", "3"], rows: [[["-1", "1", "2", "1"], "=", "6"], [["2", "1", "-1", "2"], "=", "3"]], rule: "bland", basis: "2, 3" },
+    { name: "18/02/2026 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["3", "2", "2", "4", "1"], rows: [[["1", "1", "2", "-4", "-1"], "=", "1"], [["-3", "2", "1", "1", "-1"], "=", "1"]], rule: "bland", basis: "" },
+    { name: "20/01/2026 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["15/2", "20", "5"], rows: [[["-1", "-4", "2"], "<=", "4"], [["5/2", "5", "5"], ">=", "10"]], rule: "bland", basis: "" },
+    { name: "08/09/2025 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["4", "5", "5", "7"], rows: [[["1", "2", "-4", "-2"], "=", "1"], [["1", "-1", "3", "-3"], "=", "1"]], rule: "bland", basis: "" },
+    { name: "21/07/2025 \u00b7 Es. 1 (base 1, 5)", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["6", "16", "4", "3", "20"], rows: [[["-1", "2", "2", "-5", "6"], "=", "4"], [["2", "3", "-3", "1", "-5"], "=", "1"]], rule: "bland", basis: "1, 5" },
+    { name: "01/07/2025 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "max", c: ["1", "3"], rows: [[["-3", "2"], "<=", "6"], [["-1", "-1"], "<=", "-2"], [["1", "-3"], "<=", "3"], [["3", "2"], "<=", "12"]], rule: "bland", basis: "" },
+    { name: "31/01/2025 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["6", "8", "2", "6"], rows: [[["-2", "1", "1", "2"], "=", "2"], [["3", "2", "-1", "-3"], "=", "1"]], rule: "bland", basis: "" },
+    { name: "10/01/2025 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["3", "10", "4", "-4"], rows: [[["-1", "1", "1", "-2"], "=", "4"], [["1", "2", "-4", "-1"], "=", "8"]], rule: "bland", basis: "" },
+    { name: "04/09/2024 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "max", c: ["2", "-3", "2"], rows: [[["1", "0", "-1"], "<=", "0"], [["-1", "0", "2"], "<=", "4"], [["-1", "2", "2"], "<=", "6"]], rule: "bland", basis: "" },
+    { name: "12/07/2024 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["3", "1", "2", "0"], rows: [[["-1", "0", "2", "1"], "=", "10"], [["1", "2", "2", "-1"], ">=", "6"], [["-1", "1", "0", "1"], "<=", "2"]], rule: "bland", basis: "" },
+    { name: "14/06/2024 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["8", "-16", "12", "12"], rows: [[["4", "2", "-4", "1"], "<=", "3"], [["3", "-1", "-3", "2"], ">=", "2"]], rule: "bland", basis: "" },
+    { name: "02/02/2024 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["9", "15", "4", "5", "0"], rows: [[["3", "3", "-2", "1", "-2"], "=", "4"], [["-1", "1", "-1", "0", "1"], "=", "3"]], rule: "bland", basis: "" },
+    { name: "12/01/2024 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "max", c: ["10", "6", "4"], rows: [[["2", "-2", "1"], "<=", "6"], [["5", "2", "1"], "<=", "8"]], rule: "bland", basis: "" },
+    { name: "15/09/2023 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["2", "3", "4", "4"], rows: [[["2", "2", "3", "1"], ">=", "3"], [["1", "-1", "1", "-3"], ">=", "2"]], rule: "bland", basis: "" },
+    { name: "07/07/2023 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["5", "1", "9", "11"], rows: [[["-1", "-1", "3", "-3"], "=", "3"], [["-3", "1", "1", "-1"], "=", "1"]], rule: "bland", basis: "" },
+    { name: "16/06/2023 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["-3", "1"], rows: [[["2", "-3"], "<=", "6"], [["3", "2"], "<=", "12"], [["1", "0"], "<=", "5"]], rule: "bland", basis: "" },
+    { name: "10/02/2023 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["2", "9", "8", "2"], rows: [[["1", "6", "2", "2"], ">=", "3"], [["-2", "3", "-4", "1"], ">=", "2"]], rule: "bland", basis: "" },
+    { name: "13/01/2023 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "max", c: ["-2", "-1", "-3", "1"], rows: [[["2", "1", "-2", "2"], "<=", "4"], [["-1", "-2", "-2", "-1"], "<=", "-2"]], rule: "bland", basis: "" },
+    { name: "08/09/2022 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["5", "6", "2", "3"], rows: [[["1", "-3", "1", "-1"], ">=", "3"], [["3", "1", "2", "2"], ">=", "3"]], rule: "bland", basis: "" },
+    { name: "17/06/2022 \u00b7 Es. 1 (base 2, 3)", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["6", "20", "-6", "-2"], rows: [[["-1", "4", "-3", "-1"], "=", "2"], [["3", "-1", "1", "-1"], "=", "3"]], rule: "bland", basis: "2, 3" },
+    { name: "03/06/2022 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["4", "-4", "2"], rows: [[["9", "9", "0"], ">=", "6"], [["-1", "1", "1"], "=", "1"], [["4", "2", "0"], "<=", "8"]], rule: "bland", basis: "" },
+    { name: "07/02/2022 \u00b7 Es. 1 (base 2, 3, 5)", group: "Tracce d'esame", mode: "pl", sense: "max", c: ["4", "3", "0"], rows: [[["1", "1", "1"], "=", "6"], [["2", "4", "0"], "<=", "16"], [["6", "-3", "0"], "<=", "18"]], rule: "bland", basis: "2, 3, 5" },
+    { name: "13/01/2022 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "max", c: ["4", "2"], rows: [[["1", "-1/2"], "<=", "5"], [["3", "-3"], "<=", "9"], [["2", "4"], "<=", "28"]], rule: "bland", basis: "" },
+    { name: "02/09/2021 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["-6", "2", "2"], rows: [[["-5", "1", "1"], "=", "3"], [["-3", "-1", "3"], "=", "1"]], rule: "bland", basis: "" },
+    { name: "14/07/2021 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["2", "8", "4", "0"], rows: [[["-2", "1", "1", "0"], "=", "2"], [["1", "2", "-2", "-1"], "=", "4"]], rule: "bland", basis: "" },
+    { name: "23/06/2021 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["6", "25", "8"], rows: [[["2", "5", "2"], ">=", "2"], [["3", "10", "-4"], ">=", "1"]], rule: "bland", basis: "" },
+    { name: "15/02/2021 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["1", "15", "9", "3"], rows: [[["-1", "1", "2", "2"], "=", "3"], [["1", "3", "-1", "-7"], "=", "9"]], rule: "bland", basis: "" },
+    { name: "22/01/2021 \u00b7 Es. 1", group: "Tracce d'esame", mode: "pl", sense: "min", c: ["3", "6", "6"], rows: [[["-1", "3", "-3"], "=", "3"], [["2", "-2", "-4"], "=", "2"]], rule: "bland", basis: "" },
+    { name: "02/09/2026 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["3", "4"], rows: [[["2", "5"], "<=", "15"], [["4", "3"], "<=", "16"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "06/07/2026 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["3", "2"], rows: [[["2", "3"], "<=", "14"], [["3", "-4"], ">=", "0"], [["1", "0"], ">=", "2"], [["1", "0"], "<=", "11/2"], [["0", "1"], "<=", "2"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "18/06/2026 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["3", "4"], rows: [[["2", "4"], "<=", "15"], [["4", "-2"], "<=", "9"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "18/02/2026 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["3", "1"], rows: [[["-3", "8"], "<=", "28"], [["3", "-5"], "<=", "5"], [["6", "5"], "<=", "25"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "20/01/2026 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "min", c: ["-1", "4"], rows: [[["-2", "3"], "<=", "5"], [["8", "-5"], "<=", "15"], [["2", "4"], ">=", "9"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "08/09/2025 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["4", "1"], rows: [[["3", "4"], "<=", "16"], [["-1", "4"], ">=", "0"], [["1", "0"], "<=", "7/2"], [["0", "1"], "<=", "5/2"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "21/07/2025 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["2", "-1"], rows: [[["1", "2"], "<=", "8"], [["1", "-5"], "<=", "1"], [["-3", "1"], "<=", "3"], [["1", "0"], "<=", "9/2"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "01/07/2025 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["2", "1"], rows: [[["2", "2"], "<=", "9"], [["-2", "1"], "<=", "3/2"], [["1", "5/2"], ">=", "5/2"], [["3/2", "-2"], "<=", "3/2"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "31/01/2025 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "3"], rows: [[["-2", "5"], "<=", "13"], [["2", "2"], "<=", "15"], [["6", "-7"], "<=", "6"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "10/01/2025 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["-1", "4"], rows: [[["-9", "24"], "<=", "48"], [["19", "-14"], "<=", "38"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "04/09/2024 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["-1", "3"], rows: [[["6", "5"], "<=", "23"], [["-7", "8"], "<=", "12"], [["1", "4"], ">=", "5"], [["0", "2"], "<=", "5"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "12/07/2024 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["2", "3"], rows: [[["2", "4"], "<=", "9"], [["5", "2"], "<=", "9"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "14/06/2024 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "2"], rows: [[["1", "1"], ">=", "3"], [["1", "-1"], "<=", "0"], [["2", "2"], "<=", "15"], [["-15", "15"], "<=", "34"], [["-2", "1"], "<=", "1"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "02/02/2024 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "4"], rows: [[["2", "3"], "<=", "18"], [["-3", "2"], "<=", "6"], [["2", "3"], ">=", "12"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "12/01/2024 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "4"], rows: [[["3", "1"], "<=", "12"], [["-1", "2"], "<=", "0"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "15/09/2023 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "2"], rows: [[["4", "1"], ">=", "4"], [["2", "2"], "<=", "9"], [["1", "-1"], "<=", "2"], [["0", "1"], "<=", "5/2"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "07/07/2023 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "5"], rows: [[["2", "3"], ">=", "12"], [["2", "3"], "<=", "18"], [["-3", "2"], "<=", "6"], [["1", "-1"], "<=", "1"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "16/06/2023 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "min", c: ["1", "3"], rows: [[["6", "6"], ">=", "9"], [["2", "-3"], "<=", "2"], [["0", "2"], "<=", "5"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "10/02/2023 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "3"], rows: [[["6", "6"], "<=", "27"], [["2", "-3"], ">=", "0"], [["1", "0"], ">=", "1"], [["0", "1"], "<=", "3/2"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "13/01/2023 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["4", "2"], rows: [[["2", "2"], "<=", "11"], [["2", "2"], ">=", "1"], [["2", "-4"], "<=", "5"], [["-4", "2"], "<=", "5"], [["1", "0"], "<=", "5/2"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "08/09/2022 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["-4", "2"], rows: [[["-2", "2"], "<=", "3"], [["4", "5"], "<=", "24"], [["4", "1"], ">=", "4"], [["0", "1"], ">=", "1"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "17/06/2022 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "2"], rows: [[["-2", "2"], "<=", "1"], [["2", "3"], ">=", "3"], [["2", "2"], "<=", "11"], [["1", "0"], ">=", "1"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "03/06/2022 \u00b7 Es. 3 (branching su x\u2081)", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["-1", "3"], rows: [[["12", "10"], "<=", "60"], [["-7", "8"], "<=", "12"], [["1", "0"], "<=", "4"]], rule: "bland", basis: "", bbvar: "x1" },
+    { name: "07/02/2022 \u00b7 Es. 3 (branching su x\u2082)", group: "Tracce d'esame", mode: "bb", sense: "min", c: ["3", "2"], rows: [[["1", "4"], ">=", "11"], [["4", "4"], ">=", "17"], [["1", "4"], "<=", "13"], [["1", "0"], "<=", "5"]], rule: "bland", basis: "", bbvar: "x2" },
+    { name: "13/01/2022 \u00b7 Es. 3 (branching su x\u2081)", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["-1", "3"], rows: [[["2", "2"], "<=", "9"], [["-6", "5"], "<=", "6"], [["0", "3"], "<=", "8"]], rule: "bland", basis: "", bbvar: "x1" },
+    { name: "02/09/2021 \u00b7 Es. 3 (branching su x\u2082)", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["3", "-1"], rows: [[["5/2", "3"], "<=", "15"], [["4", "-7/2"], "<=", "6"]], rule: "bland", basis: "", bbvar: "x2" },
+    { name: "14/07/2021 \u00b7 Es. 3", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "2"], rows: [[["9", "8"], "<=", "36"], [["2", "-2"], "<=", "5"], [["-4", "2"], "<=", "5"]], rule: "bland", basis: "", bbvar: "first" },
+    { name: "23/06/2021 \u00b7 Es. 3 (branching su x\u2082)", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["1", "5"], rows: [[["1", "-1"], "<=", "1/2"], [["1", "7/2"], "<=", "14"], [["1", "0"], "<=", "5/2"], [["0", "1"], ">=", "1"], [["0", "1"], "<=", "7/2"]], rule: "bland", basis: "", bbvar: "x2" },
+    { name: "15/02/2021 \u00b7 Es. 3 (branching su x\u2082)", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["5", "4"], rows: [[["14", "22"], "<=", "77"], [["6", "3"], "<=", "18"]], rule: "bland", basis: "", bbvar: "x2" },
+    { name: "22/01/2021 \u00b7 Es. 3 (branching su x\u2082)", group: "Tracce d'esame", mode: "bb", sense: "max", c: ["-1", "8"], rows: [[["1", "-1"], "<=", "4"], [["-4", "6"], "<=", "15"], [["7", "11"], "<=", "49"]], rule: "bland", basis: "", bbvar: "x2" },
   ];
 
   const $ = id => document.getElementById(id);
@@ -811,6 +882,7 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
     $("rule").value = p.rule; $("basis").value = p.basis; $("init").value = p.init || "auto";
     if (p.dual) $("showdual").checked = true;
     pendingChoices = p.choices || [];
+    if ($("bbvar")) $("bbvar").value = p.bbvar || "first";
   }
 
   // live: ricalcolo da slider (tiene la posizione nei tableau e la cella selezionata)
@@ -1828,7 +1900,21 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
   });
 
   // ---------- Avvio ----------
-  $("preset").innerHTML = PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+  // menu degli esempi: solo quelli del tipo di problema scelto, divisi per gruppi
+  const GROUPS = { pl: ["Appunti · simplesso", "Appunti · prima fase", "Appunti · dualità", "Tracce d'esame"], bb: ["Appunti", "Tracce d'esame"] };
+  function presetMenu(mode) {
+    const m = mode === "bb" ? "bb" : "pl", cur = +$("preset").value || 0;
+    let h = `<option value="0">— personalizzato —</option>`;
+    for (const g of GROUPS[m]) {
+      const items = PRESETS.map((p, i) => [p, i]).filter(([p]) => p.c && (p.mode || "pl") === m && p.group === g);
+      if (items.length) h += `<optgroup label="${g}">${items.map(([p, i]) => `<option value="${i}">${p.name}</option>`).join("")}</optgroup>`;
+    }
+    $("preset").innerHTML = h;
+    // se è caricato un esempio dell'altro tipo, carico il primo esempio di questo tipo
+    if (cur && (PRESETS[cur].mode || "pl") !== m) { $("preset").value = PRESETS.findIndex(p => p.c && (p.mode || "pl") === m); $("preset").onchange(); }
+    else $("preset").value = cur;
+  }
+  presetMenu("pl");
   $("preset").onchange = () => { const p = PRESETS[+$("preset").value]; if (p.c) { paramCfg = {}; loadPreset(p); solve(); syncSteps(); } };
   $("nvars").onchange = $("ncons").onchange = () => { buildGrid(true); $("preset").value = 0; buildParams(); syncSteps(); };
   $("solve").onclick = () => solve();
@@ -1857,7 +1943,7 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
     const r = readRaw();
     return { sense: r.sense, c: r.c.map(parseQ), rows: r.rows.map(x => ({ a: x.a.map(parseQ), op: x.op, b: parseQ(x.b) })), signs: r.signs };
   }
-  window.PLUI = Object.assign(window.PLUI || {}, { systemTex, renderTex, texBlock, readProblem, planeSVG, signGroups, opTex, bounds: pre => geos[pre] && geos[pre].bounds });
+  window.PLUI = Object.assign(window.PLUI || {}, { presetMenu, systemTex, renderTex, texBlock, readProblem, planeSVG, signGroups, opTex, bounds: pre => geos[pre] && geos[pre].bounds });
 })();
 </script>
 <!-- ===================== SIMPLESSO SU RETE (MCFP) ===================== -->
@@ -1989,7 +2075,50 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
     return { T };
   }
 
-  root.Flow = { lexOrder, components, checkTree, arcLab, treeFlow, potentials, cycleFor, runFlow, autoTree, cmpLab };
+  // ---------- Massimo flusso: Ford-Fulkerson con propagazione di etichette [pred, incr] ----------
+  // P = { nodes: [{ lab }], arcs: [{ u, v, cap: Q }] }, f0: flusso iniziale, visit: 'bfs' (coda) | 'dfs' (pila)
+  const minQ = (a, b) => (a == null ? b : a.cmp(b) <= 0 ? a : b);   // null = +∞
+  function maxFlow(P, s, t, f0, visit) {
+    const order = [s, ...P.nodes.map((_, i) => i).filter(i => i !== s && i !== t).sort((a, b) => cmpLab(P.nodes[a].lab, P.nodes[b].lab)), t];
+    const value = f => P.arcs.reduce((a, arc, e) => (arc.u === s ? a.add(f[e]) : arc.v === s ? a.sub(f[e]) : a), Z);
+    const its = [];
+    let f = f0.slice();
+    for (let it = 0; it < 300; it++) {
+      const lab = { [s]: { pred: null, sign: 0, incr: null } };
+      const W = [s], Ws = new Set([s]);
+      const rows = [{ i: null, labs: [[s, lab[s]]], W: W.slice(), Ws: [...Ws] }];
+      while (W.length && !Ws.has(t)) {
+        const i = visit === "dfs" ? W.pop() : W.shift();
+        const labs = [];
+        for (const j of order) {
+          if (Ws.has(j)) continue;
+          let L = null;
+          // arco in avanti non saturo, altrimenti arco all'indietro non scarico
+          const fw = P.arcs.findIndex((a, e) => a.u === i && a.v === j && f[e].cmp(a.cap) < 0);
+          if (fw >= 0) L = { pred: i, sign: 1, e: fw, incr: minQ(lab[i].incr, P.arcs[fw].cap.sub(f[fw])) };
+          else {
+            const bw = P.arcs.findIndex((a, e) => a.u === j && a.v === i && f[e].sign() > 0);
+            if (bw >= 0) L = { pred: i, sign: -1, e: bw, incr: minQ(lab[i].incr, f[bw]) };
+          }
+          if (L) { lab[j] = L; W.push(j); Ws.add(j); labs.push([j, L]); }
+        }
+        rows.push({ i, labs, W: W.slice(), Ws: [...Ws] });
+      }
+      const st = { f: f.slice(), v: value(f), rows, lab, it: it + 1 };
+      its.push(st);
+      if (!Ws.has(t)) { st.cut = [...Ws]; break; }
+      // ricostruzione del cammino a ritroso da t
+      const delta = lab[t].incr, path = [];
+      for (let j = t; j !== s; j = lab[j].pred) path.unshift({ e: lab[j].e, sign: lab[j].sign, from: lab[j].pred, to: j });
+      const f2 = f.slice();
+      path.forEach(q => (f2[q.e] = q.sign > 0 ? f2[q.e].add(delta) : f2[q.e].sub(delta)));
+      Object.assign(st, { delta, path, fAfter: f2, vAfter: st.v.add(delta) });
+      f = f2;
+    }
+    return { its, order };
+  }
+
+  root.Flow = { maxFlow, lexOrder, components, checkTree, arcLab, treeFlow, potentials, cycleFor, runFlow, autoTree, cmpLab };
 })(window);
 </script>
 
@@ -2007,26 +2136,64 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
   // dati degli esempi degli appunti (Problemi di flusso, esempi 1 e 2)
   const PRESETS = [
     { name: "— personalizzato —" },
-    { name: "Esempio 1 (base A⁽¹⁾, radice 1)", root: "1",
+    { name: "Esempio 1 (base A⁽¹⁾, radice 1)", group: "Appunti", root: "1",
       nodes: [["1", "5", 60, 170], ["2", "0", 160, 60], ["3", "0", 160, 170], ["4", "6", 160, 280], ["5", "0", 270, 170], ["6", "0", 270, 60], ["7", "-7", 380, 60], ["8", "-4", 380, 170]],
       arcs: [["1", "2", "2", 1], ["1", "3", "3", 0], ["1", "4", "7", 1], ["2", "3", "5", 1], ["2", "6", "8", 0], ["3", "6", "2", 0], ["3", "5", "4", 0], ["4", "5", "4", 1], ["5", "6", "1", 1], ["5", "8", "2", 1], ["6", "7", "9", 1], ["7", "8", "2", 0]] },
-    { name: "Esempio 2 (base data, radice 5)", root: "5",
+    { name: "Esempio 2 (base data, radice 5)", group: "Appunti", root: "5",
       nodes: [["7", "-6", 200, 50], ["6", "0", 110, 95], ["2", "4", 290, 95], ["1", "0", 200, 205], ["5", "-6", 110, 315], ["3", "0", 290, 315], ["4", "8", 200, 360]],
       arcs: [["6", "7", "10", 1], ["2", "7", "9", 1], ["7", "1", "5", 0], ["1", "6", "7", 1], ["1", "2", "7", 0], ["6", "5", "6", 0], ["2", "3", "6", 0], ["5", "1", "4", 0], ["3", "1", "4", 1], ["1", "4", "10", 0], ["4", "5", "8", 1], ["4", "3", "8", 1]] },
-    { name: "Esempio 1 senza base (albero trovato)", root: "1", from: 1, noTree: true },
+    { name: "Esempio 1 senza base (albero trovato)", group: "Appunti", root: "1", from: 1, noTree: true },
+    { name: "02/09/2026 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "20", 60, 200], ["2", "-5", 220, 80], ["4", "0", 220, 200], ["3", "-10", 220, 320], ["5", "-5", 380, 200]], arcs: [["1", "2", "3", 1], ["1", "4", "1", 1], ["3", "5", "2", 0], ["4", "2", "1", 0], ["4", "3", "4", 1], ["4", "5", "2", 1]] },
+    { name: "18/06/2026 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "10", 60, 200], ["2", "5", 200, 90], ["3", "0", 200, 310], ["4", "0", 340, 200], ["5", "-7", 480, 90], ["6", "-8", 480, 310]], arcs: [["1", "2", "4", 1], ["1", "3", "2", 1], ["2", "4", "3", 1], ["2", "5", "6", 0], ["3", "4", "1", 0], ["3", "6", "5", 1], ["4", "5", "2", 1], ["4", "6", "3", 0]] },
+    { name: "18/02/2026 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "15", 204, 140], ["7", "-10", 266, 140], ["4", "0", 328, 140], ["2", "10", 390, 140], ["5", "0", 328, 202], ["3", "5", 390, 202], ["6", "0", 453, 202], ["9", "-10", 204, 202], ["8", "-10", 141, 140]], arcs: [["1", "4", "3", 1], ["1", "5", "8", 0], ["2", "4", "5", 0], ["2", "5", "2", 1], ["3", "5", "4", 0], ["3", "6", "2", 1], ["4", "5", "1", 1], ["4", "7", "6", 0], ["4", "8", "10", 0], ["5", "6", "2", 1], ["5", "7", "4", 1], ["5", "8", "3", 1], ["5", "9", "9", 0], ["6", "4", "12", 0], ["6", "8", "2", 0], ["6", "9", "4", 1]] },
+    { name: "21/07/2025 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "10", 210, 625], ["2", "5", 254, 669], ["3", "5", 254, 581], ["4", "-9", 298, 625], ["5", "-12", 342, 581], ["6", "-4", 386, 625], ["7", "5", 342, 669]], arcs: [["1", "2", "6", 1], ["1", "3", "5", 1], ["2", "4", "6", 1], ["2", "7", "7", 0], ["3", "5", "7", 1], ["5", "4", "11", 0], ["4", "1", "3", 0], ["4", "3", "10", 0], ["6", "4", "7", 1], ["6", "5", "6", 0], ["7", "4", "10", 0], ["7", "6", "2", 1]] },
+    { name: "10/01/2025 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "10", 230, 587], ["2", "0", 230, 649], ["4", "-8", 292, 649], ["3", "5", 292, 587], ["5", "-12", 354, 587], ["6", "-5", 354, 649], ["7", "-5", 354, 711], ["8", "15", 292, 711]], arcs: [["1", "2", "5", 1], ["1", "3", "4", 1], ["2", "4", "5", 1], ["2", "8", "8", 0], ["3", "5", "7", 1], ["3", "6", "8", 0], ["4", "1", "3", 0], ["4", "3", "10", 0], ["6", "4", "7", 0], ["6", "5", "6", 0], ["7", "4", "3", 0], ["7", "6", "2", 1], ["8", "4", "9", 1], ["8", "7", "3", 1]] },
+    { name: "04/09/2024 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "100", 171, 664], ["2", "0", 234, 601], ["4", "0", 296, 664], ["3", "-10", 234, 726], ["5", "-50", 358, 601], ["7", "-60", 421, 664], ["6", "20", 358, 726]], arcs: [["1", "2", "4", 0], ["1", "3", "6", 1], ["1", "4", "1", 1], ["2", "5", "3", 1], ["3", "6", "2", 0], ["4", "2", "2", 0], ["4", "3", "5", 0], ["4", "7", "8", 1], ["4", "5", "6", 1], ["5", "7", "9", 0], ["6", "4", "4", 1], ["6", "7", "7", 0]] },
+    { name: "12/07/2024 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "-6", 172, 664], ["2", "10", 234, 601], ["3", "-1", 297, 664], ["4", "4", 234, 726], ["5", "-3", 359, 601], ["6", "3", 421, 664], ["7", "-7", 359, 726]], arcs: [["1", "4", "4", 1], ["2", "1", "5", 1], ["2", "5", "7", 1], ["3", "2", "4", 0], ["3", "7", "4", 0], ["4", "2", "7", 0], ["4", "3", "6", 1], ["4", "7", "6", 1], ["6", "3", "10", 0], ["6", "5", "1", 1], ["6", "7", "10", 0]] },
+    { name: "02/02/2024 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "10", 206, 563], ["2", "0", 268, 563], ["3", "0", 268, 626], ["4", "0", 331, 563], ["5", "0", 331, 626], ["6", "0", 268, 688], ["8", "-5", 393, 563], ["7", "-5", 393, 688]], arcs: [["1", "2", "8", 1], ["1", "3", "9", 1], ["1", "6", "10", 0], ["2", "4", "8", 1], ["3", "2", "7", 0], ["3", "5", "3", 1], ["4", "8", "7", 1], ["5", "7", "8", 1], ["6", "3", "10", 0], ["6", "5", "10", 1], ["7", "6", "1", 0], ["8", "7", "14", 0]] },
+    { name: "15/09/2023 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "60", 203, 650], ["3", "0", 265, 650], ["2", "-15", 265, 587], ["4", "10", 265, 712], ["5", "10", 328, 650], ["6", "-5", 390, 712], ["7", "-60", 390, 587]], arcs: [["1", "2", "8", 1], ["1", "3", "2", 1], ["1", "4", "4", 0], ["2", "5", "3", 0], ["2", "7", "2", 0], ["3", "2", "7", 0], ["3", "5", "1", 1], ["3", "6", "5", 1], ["4", "3", "5", 1], ["5", "6", "6", 0], ["5", "7", "9", 1], ["6", "4", "4", 0], ["6", "7", "1", 0]] },
+    { name: "10/02/2023 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "12", 212, 547], ["2", "-3", 275, 547], ["3", "0", 275, 609], ["4", "2", 275, 671], ["5", "2", 337, 609], ["6", "-1", 337, 671], ["7", "-12", 381, 565]], arcs: [["1", "2", "8", 0], ["1", "3", "2", 0], ["1", "4", "4", 1], ["2", "5", "3", 0], ["2", "7", "2", 0], ["3", "2", "7", 1], ["3", "5", "1", 1], ["3", "6", "5", 0], ["4", "3", "5", 1], ["5", "6", "6", 1], ["5", "7", "9", 1], ["6", "4", "4", 0], ["6", "7", "1", 0]] },
+    { name: "03/06/2022 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "15", 97, 482], ["2", "6", 142, 482], ["3", "0", 142, 528], ["4", "0", 142, 573], ["5", "0", 188, 482], ["6", "0", 188, 528], ["7", "-9", 188, 573], ["8", "0", 233, 528], ["9", "-12", 233, 482]], arcs: [["1", "2", "5", 1], ["1", "3", "11", 0], ["1", "4", "6", 1], ["2", "3", "1", 1], ["2", "5", "6", 1], ["3", "5", "7", 0], ["3", "6", "12", 1], ["4", "3", "2", 0], ["4", "7", "4", 1], ["5", "6", "5", 0], ["5", "9", "13", 0], ["6", "7", "10", 0], ["6", "9", "7", 1], ["7", "8", "6", 1], ["8", "6", "1", 0], ["9", "8", "8", 0]] },
+    { name: "07/02/2022 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "10", 69, 485], ["2", "-2", 126, 485], ["3", "-2", 126, 542], ["4", "0", 183, 485], ["5", "-2", 183, 542], ["6", "-2", 239, 485], ["7", "-2", 239, 542]], arcs: [["1", "2", "15", 1], ["1", "3", "9", 1], ["2", "3", "3", 0], ["2", "4", "3", 1], ["3", "4", "12", 0], ["3", "5", "21", 1], ["4", "6", "9", 0], ["5", "4", "3", 0], ["5", "6", "15", 1], ["5", "7", "3", 1], ["6", "7", "18", 0]] },
+    { name: "02/09/2021 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "50", 184, 579], ["2", "-15", 234, 529], ["3", "0", 234, 629], ["4", "10", 234, 700], ["5", "10", 304, 629], ["7", "-50", 375, 629], ["6", "-5", 375, 700]], arcs: [["1", "2", "10", 0], ["1", "3", "4", 0], ["1", "4", "6", 1], ["2", "7", "4", 0], ["3", "2", "9", 1], ["3", "5", "3", 1], ["4", "3", "7", 1], ["5", "6", "8", 1], ["5", "7", "11", 1], ["6", "4", "6", 0], ["6", "7", "3", 0]] },
+    { name: "14/07/2021 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "30", 192, 644], ["2", "-15", 242, 594], ["3", "-10", 242, 694], ["4", "-10", 312, 594], ["5", "10", 312, 694], ["6", "-20", 383, 594], ["7", "15", 383, 694]], arcs: [["1", "2", "4", 1], ["2", "3", "4", 1], ["2", "5", "5", 0], ["3", "1", "5", 0], ["3", "5", "3", 1], ["4", "2", "2", 0], ["4", "6", "3", 1], ["4", "7", "2", 0], ["5", "4", "4", 1], ["5", "7", "5", 0], ["6", "5", "2", 0], ["7", "6", "3", 1]] },
+    { name: "22/01/2021 \u00b7 Es. 2 (albero dato)", group: "Tracce d'esame", root: "1", nodes: [["1", "20", 215, 586], ["2", "-10", 215, 657], ["3", "-15", 286, 586], ["4", "0", 286, 657], ["5", "-7", 357, 657], ["6", "-3", 357, 586], ["7", "15", 286, 727]], arcs: [["1", "2", "3", 1], ["1", "3", "2", 1], ["3", "6", "5", 0], ["4", "1", "2", 0], ["4", "2", "4", 1], ["4", "3", "1", 0], ["4", "5", "3", 1], ["4", "6", "4", 1], ["6", "5", "6", 0], ["7", "2", "5", 0], ["7", "4", "2", 1], ["7", "5", "6", 0]] },
+    { name: "Esempio degli appunti (v = 6, cammini aumentanti)", group: "Appunti", mf: true, s: "s", t: "t", visit: "bfs", nodes: [["s", "0", 50, 150], ["2", "0", 150, 50], ["1", "0", 150, 250], ["3", "0", 300, 50], ["4", "0", 300, 250], ["t", "0", 400, 150]], arcs: [["s", "2", "6", "5"], ["s", "1", "5", "1"], ["2", "1", "4", "1"], ["2", "3", "8", "4"], ["1", "4", "3", "2"], ["3", "4", "5", "3"], ["3", "t", "1", "1"], ["4", "t", "9", "5"]] },
+    { name: "06/07/2026 · Es. 2 (v⁽⁰⁾ = 19, visita in profondità)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "dfs", nodes: [["s", "0", 166, 639], ["2", "0", 228, 639], ["1", "0", 228, 701], ["3", "0", 228, 576], ["4", "0", 290, 701], ["6", "0", 290, 639], ["5", "0", 352, 639], ["7", "0", 415, 639], ["8", "0", 352, 576], ["t", "0", 415, 576]], arcs: [["s", "1", "12", "11"], ["s", "2", "13", "8"], ["s", "3", "8", "0"], ["1", "4", "7", "7"], ["1", "5", "5", "4"], ["2", "4", "6", "1"], ["2", "6", "8", "7"], ["3", "5", "7", "0"], ["3", "6", "4", "0"], ["4", "5", "3", "0"], ["4", "7", "8", "8"], ["5", "7", "6", "3"], ["5", "8", "5", "1"], ["6", "5", "4", "0"], ["6", "8", "9", "7"], ["7", "8", "2", "2"], ["7", "t", "10", "9"], ["8", "t", "11", "10"]] },
+    { name: "20/01/2026 · Es. 2 (v⁽⁰⁾ = 43, visita in profondità)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "dfs", nodes: [["s", "0", 172, 710], ["2", "0", 234, 710], ["1", "0", 234, 648], ["3", "0", 234, 773], ["4", "0", 297, 648], ["5", "0", 297, 710], ["6", "0", 297, 773], ["7", "0", 359, 648], ["8", "0", 359, 710], ["9", "0", 359, 773], ["t", "0", 421, 710]], arcs: [["s", "1", "20", "15"], ["s", "2", "30", "28"], ["1", "4", "15", "15"], ["2", "1", "22", "0"], ["2", "3", "19", "0"], ["2", "4", "13", "5"], ["2", "5", "25", "23"], ["2", "6", "18", "0"], ["3", "6", "14", "0"], ["4", "5", "21", "1"], ["4", "7", "15", "8"], ["4", "8", "18", "11"], ["5", "6", "20", "18"], ["5", "8", "21", "6"], ["6", "8", "16", "0"], ["6", "9", "19", "18"], ["7", "t", "25", "24"], ["8", "7", "16", "16"], ["8", "9", "18", "1"], ["9", "t", "20", "19"]] },
+    { name: "08/09/2025 · Es. 2 (v⁽⁰⁾ = 28, visita in ampiezza)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "bfs", nodes: [["s", "0", 126, 578], ["1", "0", 211, 578], ["2", "0", 186, 639], ["3", "0", 296, 578], ["4", "0", 271, 639], ["5", "0", 381, 578], ["7", "0", 466, 578], ["6", "0", 356, 639], ["8", "0", 331, 699], ["t", "0", 441, 639]], arcs: [["s", "1", "14", "13"], ["s", "2", "18", "15"], ["1", "3", "8", "7"], ["1", "4", "11", "11"], ["2", "1", "9", "5"], ["2", "4", "13", "10"], ["3", "4", "7", "0"], ["3", "5", "11", "7"], ["4", "5", "8", "6"], ["4", "6", "10", "7"], ["4", "8", "8", "8"], ["5", "7", "8", "7"], ["5", "t", "7", "6"], ["6", "5", "11", "0"], ["6", "t", "8", "7"], ["7", "t", "7", "7"], ["8", "6", "15", "0"], ["8", "t", "8", "8"]] },
+    { name: "01/07/2025 · Es. 2 (v⁽⁰⁾ = 42, visita in ampiezza)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "bfs", nodes: [["s", "0", 133, 630], ["1", "0", 193, 570], ["2", "0", 193, 690], ["3", "0", 278, 570], ["4", "0", 278, 690], ["5", "0", 363, 570], ["7", "0", 448, 570], ["6", "0", 363, 690], ["8", "0", 363, 775], ["9", "0", 448, 775], ["t", "0", 448, 690]], arcs: [["s", "1", "31", "29"], ["s", "2", "15", "13"], ["1", "3", "21", "20"], ["1", "4", "11", "11"], ["2", "1", "18", "2"], ["2", "4", "13", "11"], ["3", "4", "7", "6"], ["3", "5", "15", "14"], ["4", "5", "10", "10"], ["4", "6", "8", "7"], ["4", "8", "15", "11"], ["5", "t", "20", "20"], ["5", "7", "10", "4"], ["7", "t", "5", "4"], ["6", "5", "10", "0"], ["6", "t", "15", "7"], ["8", "6", "12", "0"], ["8", "9", "11", "4"], ["9", "t", "6", "4"], ["8", "t", "8", "7"]] },
+    { name: "31/01/2025 · Es. 2 (v⁽⁰⁾ = 17, visita in profondità)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "dfs", nodes: [["s", "0", 172, 645], ["1", "0", 234, 645], ["2", "0", 234, 707], ["3", "0", 297, 645], ["4", "0", 297, 707], ["5", "0", 297, 769], ["6", "0", 359, 645], ["7", "0", 359, 707], ["8", "0", 359, 769], ["t", "0", 421, 769]], arcs: [["s", "1", "15", "10"], ["s", "2", "20", "7"], ["1", "3", "10", "10"], ["2", "1", "12", "0"], ["2", "4", "10", "7"], ["2", "5", "15", "0"], ["3", "2", "8", "0"], ["3", "4", "12", "10"], ["4", "6", "9", "7"], ["4", "7", "11", "10"], ["5", "4", "10", "0"], ["6", "3", "8", "0"], ["6", "7", "6", "5"], ["6", "t", "10", "2"], ["7", "5", "9", "0"], ["7", "8", "5", "5"], ["7", "t", "12", "10"], ["8", "5", "6", "0"], ["8", "t", "13", "5"]] },
+    { name: "14/06/2024 · Es. 2 (v⁽⁰⁾ = 19, visita in profondità)", group: "Tracce d'esame", mf: true, s: "1", t: "9", visit: "dfs", nodes: [["1", "0", 40, 220], ["2", "0", 150, 220], ["3", "0", 280, 90], ["4", "0", 280, 350], ["5", "0", 380, 220], ["6", "0", 500, 90], ["8", "0", 500, 350], ["7", "0", 600, 220], ["9", "0", 720, 220]], arcs: [["1", "2", "40", "19"], ["2", "3", "10", "10"], ["2", "4", "14", "2"], ["2", "5", "7", "7"], ["3", "6", "11", "10"], ["5", "3", "12", "0"], ["5", "4", "10", "10"], ["4", "8", "12", "12"], ["6", "5", "14", "3"], ["6", "7", "15", "7"], ["7", "5", "16", "0"], ["7", "9", "40", "19"], ["8", "5", "5", "0"], ["8", "7", "14", "12"]] },
+    { name: "12/01/2024 · Es. 2 (v⁽⁰⁾ = 15, visita in profondità)", group: "Tracce d'esame", mf: true, s: "1", t: "7", visit: "dfs", nodes: [["1", "0", 60, 220], ["2", "0", 200, 80], ["3", "0", 200, 220], ["4", "0", 200, 360], ["5", "0", 360, 80], ["6", "0", 360, 360], ["7", "0", 500, 220]], arcs: [["1", "2", "4", "4"], ["1", "3", "10", "5"], ["1", "4", "6", "6"], ["2", "5", "3", "3"], ["2", "7", "4", "4"], ["3", "2", "3", "3"], ["3", "5", "2", "2"], ["3", "6", "3", "3"], ["4", "3", "3", "3"], ["4", "6", "4", "0"], ["4", "7", "3", "3"], ["5", "7", "9", "5"], ["6", "7", "5", "3"]] },
+    { name: "07/07/2023 · Es. 2 (v⁽⁰⁾ = 31, visita in profondità)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "dfs", nodes: [["s", "0", 79, 623], ["1", "0", 152, 623], ["4", "0", 300, 623], ["2", "0", 226, 697], ["3", "0", 226, 550], ["5", "0", 373, 550], ["6", "0", 373, 697], ["7", "0", 447, 623], ["t", "0", 520, 623]], arcs: [["s", "1", "30", "21"], ["s", "2", "25", "10"], ["1", "2", "15", "6"], ["1", "3", "20", "15"], ["2", "4", "21", "16"], ["3", "4", "24", "15"], ["4", "1", "9", "0"], ["4", "5", "30", "20"], ["4", "6", "21", "11"], ["5", "6", "10", "3"], ["5", "t", "26", "23"], ["6", "7", "19", "14"], ["7", "5", "17", "6"], ["7", "t", "24", "8"]] },
+    { name: "16/06/2023 · Es. 2 (v⁽⁰⁾ = 13, visita in profondità)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "dfs", nodes: [["s", "0", 186, 626], ["2", "0", 260, 626], ["1", "0", 260, 552], ["3", "0", 260, 699], ["5", "0", 333, 626], ["4", "0", 333, 552], ["6", "0", 333, 699], ["t", "0", 407, 626]], arcs: [["s", "1", "5", "0"], ["s", "2", "11", "11"], ["s", "3", "9", "2"], ["1", "2", "1", "0"], ["1", "4", "6", "0"], ["2", "4", "12", "11"], ["2", "5", "7", "2"], ["3", "2", "2", "2"], ["3", "6", "6", "0"], ["4", "5", "5", "5"], ["4", "t", "13", "6"], ["5", "6", "10", "2"], ["5", "t", "7", "5"], ["6", "t", "7", "2"]] },
+    { name: "13/01/2023 · Es. 2 (v⁽⁰⁾ = 25, visita in profondità)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "dfs", nodes: [["s", "0", 172, 658], ["2", "0", 234, 658], ["1", "0", 234, 596], ["3", "0", 234, 720], ["4", "0", 297, 596], ["5", "0", 297, 658], ["6", "0", 297, 720], ["7", "0", 359, 596], ["8", "0", 359, 658], ["t", "0", 421, 658]], arcs: [["s", "1", "10", "5"], ["s", "2", "15", "9"], ["s", "3", "12", "11"], ["1", "2", "12", "0"], ["1", "4", "9", "5"], ["2", "3", "11", "9"], ["3", "5", "8", "6"], ["3", "6", "14", "14"], ["4", "2", "8", "0"], ["4", "7", "7", "5"], ["5", "2", "9", "0"], ["5", "4", "10", "0"], ["5", "6", "5", "5"], ["5", "7", "8", "1"], ["5", "8", "11", "0"], ["6", "8", "11", "6"], ["6", "t", "13", "13"], ["7", "8", "15", "0"], ["7", "t", "15", "6"], ["8", "t", "18", "6"]] },
+    { name: "08/09/2022 · Es. 2 (v⁽⁰⁾ = 19, visita in ampiezza)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "bfs", nodes: [["s", "0", 83, 437], ["1", "0", 140, 437], ["2", "0", 140, 493], ["4", "0", 140, 550], ["3", "0", 83, 550], ["5", "0", 196, 493], ["t", "0", 253, 493], ["6", "0", 196, 550], ["7", "0", 196, 437]], arcs: [["s", "1", "8", "8"], ["s", "2", "7", "6"], ["s", "3", "8", "5"], ["1", "2", "5", "1"], ["1", "5", "5", "5"], ["2", "5", "4", "4"], ["2", "4", "7", "5"], ["3", "2", "4", "2"], ["3", "4", "6", "3"], ["5", "4", "5", "4"], ["5", "t", "9", "3"], ["4", "t", "10", "10"], ["4", "6", "5", "2"], ["6", "t", "8", "2"], ["1", "7", "8", "2"], ["5", "7", "8", "2"], ["7", "t", "8", "4"]] },
+    { name: "17/06/2022 · Es. 2 (v⁽⁰⁾ = 15, visita in ampiezza)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "bfs", nodes: [["s", "0", 83, 458], ["1", "0", 140, 458], ["2", "0", 140, 514], ["3", "0", 83, 514], ["4", "0", 196, 514], ["5", "0", 140, 571], ["6", "0", 196, 571], ["t", "0", 253, 514]], arcs: [["s", "1", "7", "6"], ["s", "2", "6", "5"], ["s", "3", "8", "4"], ["1", "2", "5", "1"], ["1", "4", "5", "5"], ["2", "4", "2", "2"], ["2", "5", "7", "5"], ["3", "2", "4", "1"], ["3", "5", "6", "3"], ["4", "5", "5", "4"], ["4", "t", "9", "3"], ["5", "t", "10", "10"], ["5", "6", "5", "2"], ["6", "t", "8", "2"]] },
+    { name: "13/01/2022 · Es. 2 (v⁽⁰⁾ = 16, visita in ampiezza)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "bfs", nodes: [["s", "0", 162, 94], ["1", "0", 247, 94], ["2", "0", 247, 179], ["3", "0", 162, 179], ["7", "0", 247, 264], ["6", "0", 332, 264], ["4", "0", 332, 94], ["5", "0", 332, 179], ["t", "0", 417, 264]], arcs: [["s", "1", "4", "4"], ["s", "2", "10", "9"], ["s", "3", "6", "3"], ["1", "2", "1", "1"], ["1", "4", "5", "3"], ["2", "5", "11", "11"], ["3", "2", "2", "1"], ["3", "7", "4", "2"], ["4", "2", "7", "0"], ["4", "t", "9", "6"], ["5", "4", "5", "3"], ["5", "6", "1", "1"], ["5", "7", "4", "1"], ["5", "t", "6", "6"], ["6", "t", "10", "4"], ["7", "6", "6", "3"]] },
+    { name: "23/06/2021 · Es. 2 (v⁽⁰⁾ = 40, visita in ampiezza)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "bfs", nodes: [["s", "0", 113, 556], ["1", "0", 198, 556], ["2", "0", 198, 640], ["3", "0", 283, 556], ["4", "0", 283, 640], ["5", "0", 368, 556], ["6", "0", 368, 640], ["7", "0", 283, 725], ["t", "0", 453, 640]], arcs: [["s", "1", "30", "26"], ["s", "2", "15", "14"], ["1", "3", "20", "20"], ["1", "4", "10", "9"], ["2", "1", "18", "3"], ["2", "4", "12", "11"], ["3", "4", "7", "6"], ["3", "5", "15", "14"], ["4", "5", "10", "6"], ["4", "6", "8", "7"], ["4", "7", "15", "13"], ["5", "t", "20", "20"], ["6", "5", "10", "0"], ["6", "t", "15", "11"], ["7", "6", "12", "4"], ["7", "t", "10", "9"]] },
+    { name: "15/02/2021 · Es. 2 (v⁽⁰⁾ = 43, visita in ampiezza)", group: "Tracce d'esame", mf: true, s: "s", t: "t", visit: "bfs", nodes: [["s", "0", 113, 605], ["2", "0", 198, 605], ["1", "0", 198, 520], ["3", "0", 198, 690], ["5", "0", 283, 605], ["6", "0", 283, 690], ["7", "0", 368, 605], ["4", "0", 368, 520], ["t", "0", 453, 605]], arcs: [["s", "1", "10", "9"], ["s", "2", "20", "10"], ["s", "3", "25", "24"], ["1", "2", "12", "4"], ["1", "4", "5", "5"], ["2", "3", "15", "7"], ["2", "4", "8", "7"], ["2", "5", "10", "0"], ["3", "5", "20", "17"], ["3", "6", "14", "14"], ["4", "7", "10", "5"], ["4", "t", "20", "18"], ["5", "4", "12", "11"], ["5", "7", "6", "6"], ["6", "5", "10", "0"], ["6", "t", "20", "14"], ["7", "6", "10", "0"], ["7", "t", "15", "11"]] },
   ];
 
   // modello dell'editor: valori come stringhe, come nei campi
-  let G = { nodes: [], arcs: [], root: 0 };
+  let G = { nodes: [], arcs: [], root: 0, s: 0, t: 1 };
+  const MF = () => document.body.dataset.mode === "mf";
+  const models = {};   // un grafo per tipo di problema (flusso di costo minimo / massimo flusso)
   let mode = "move", fstate = null, choices = [];
 
   function loadPreset(i) {
     let p = PRESETS[i];
     if (!p.nodes && p.from == null) return;
     const src = p.from != null ? PRESETS[p.from] : p;
-    G = { nodes: src.nodes.map(([lab, b, x, y]) => ({ lab, b, x, y })), arcs: [], root: 0 };
+    G = { nodes: src.nodes.map(([lab, b, x, y]) => ({ lab, b, x, y })), arcs: [], root: 0, s: 0, t: 1 };
     const idx = lab => G.nodes.findIndex(nd => nd.lab === lab);
-    G.arcs = src.arcs.map(([u, v, c, t]) => ({ u: idx(u), v: idx(v), c, t: !p.noTree && !!t }));
+    if (p.mf) {
+      // archi del massimo flusso: [da, a, capacità u, flusso iniziale f]
+      G.arcs = src.arcs.map(([u, v, cap, f]) => ({ u: idx(u), v: idx(v), c: "1", t: false, cap, f }));
+      G.s = Math.max(0, idx(p.s)); G.t = Math.max(0, idx(p.t));
+      if (p.visit) $("fvisit").value = p.visit;
+    } else G.arcs = src.arcs.map(([u, v, c, t]) => ({ u: idx(u), v: idx(v), c, t: !p.noTree && !!t, cap: "1", f: "0" }));
     G.root = Math.max(0, idx(p.root));
     fitNodes();
     choices = [];
@@ -2072,7 +2239,7 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
     });
     nodes.forEach((n, v) => {
       const sel = o.nodeSel && o.nodeSel(v);
-      g += `<circle cx="${n.x}" cy="${n.y}" r="${R}" class="fnode" data-n="${v}" style="fill:var(--panel);stroke:var(${sel ? "--blue" : "--line"})" stroke-width="${sel ? 3 : 2}"/>`;
+      g += `<circle cx="${n.x}" cy="${n.y}" r="${R}" class="fnode" data-n="${v}" style="fill:${o.nodeFill ? o.nodeFill(v) : "var(--panel)"};stroke:var(${sel ? "--blue" : "--line"})" stroke-width="${sel ? 3 : 2}"/>`;
       g += `<text x="${n.x}" y="${n.y}" style="font-size:14px;font-weight:600;fill:var(--text)" pointer-events="none">${esc(n.lab)}</text>`;
       // divergenza fuori dal nodo, dalla parte opposta al centro del grafo
       let dx = n.x - cx, dy = n.y - cy;
@@ -2093,10 +2260,10 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
     const svg = $("fedit");
     const body = netSVG(G.nodes, G.arcs, {
       pre: "e", hit: true,
-      arcStyle: e => (G.arcs[e].t ? { col: "--red", w: 3.5 } : { col: "--line", w: 2 }),
-      arcLabel: e => ({ t: G.arcs[e].c, col: G.arcs[e].t ? "--red" : "--line" }),
-      nodeNote: v => { const t = divTxt(G.nodes[v].b); return t ? { t, col: "--line" } : null; },
-      nodeSel: v => v === G.root,
+      arcStyle: e => (!MF() && G.arcs[e].t ? { col: "--red", w: 3.5 } : { col: "--line", w: 2 }),
+      arcLabel: e => (MF() ? { t: `${G.arcs[e].f}, ${G.arcs[e].cap}`, col: "--line" } : { t: G.arcs[e].c, col: G.arcs[e].t ? "--red" : "--line" }),
+      nodeNote: v => { if (MF()) return v === G.s ? { t: "s", col: "--blue" } : v === G.t ? { t: "t", col: "--blue" } : null; const t = divTxt(G.nodes[v].b); return t ? { t, col: "--line" } : null; },
+      nodeSel: v => (MF() ? v === G.s || v === G.t : v === G.root),
     });
     svg.innerHTML = body + (temp ? `<line x1="${temp.x1}" y1="${temp.y1}" x2="${temp.x2}" y2="${temp.y2}" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>` : "");
     svg.dataset.mode = mode;
@@ -2108,7 +2275,8 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
   function delNode(v) {
     G.arcs = G.arcs.filter(a => a.u !== v && a.v !== v).map(a => ({ ...a, u: a.u > v ? a.u - 1 : a.u, v: a.v > v ? a.v - 1 : a.v }));
     G.nodes.splice(v, 1);
-    if (G.root >= G.nodes.length || G.root === v) G.root = 0; else if (G.root > v) G.root--;
+    const fix = k => (G[k] >= G.nodes.length || G[k] === v ? 0 : G[k] > v ? G[k] - 1 : G[k]);
+    G.root = fix("root"); G.s = fix("s"); G.t = fix("t");
   }
   function bindEditor() {
     const svg = $("fedit");
@@ -2119,6 +2287,8 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
       else if (mode === "arc" && v >= 0) { temp = { from: v, x1: G.nodes[v].x, y1: G.nodes[v].y, x2: pt.x, y2: pt.y }; svg.setPointerCapture(ev.pointerId); }
       else if (mode === "tree" && ae != null) { G.arcs[+ae].t = !G.arcs[+ae].t; choices = []; changed(); }
       else if (mode === "root" && v >= 0) { G.root = v; changed(); }
+      else if (mode === "src" && v >= 0) { G.s = v; changed(); }
+      else if (mode === "sink" && v >= 0) { G.t = v; changed(); }
       else if (mode === "del") {
         if (v >= 0) { delNode(v); changed(); }
         else if (ae != null) { G.arcs.splice(+ae, 1); changed(); }
@@ -2133,7 +2303,7 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
       else if (temp) {
         const v = nodeAt(svgPt(ev)), u = temp.from;
         temp = null;
-        if (v >= 0 && v !== u && !G.arcs.some(a => a.u === u && a.v === v)) { G.arcs.push({ u, v, c: "1", t: false }); changed(); }
+        if (v >= 0 && v !== u && !G.arcs.some(a => a.u === u && a.v === v)) { G.arcs.push({ u, v, c: "1", t: false, cap: "1", f: "0" }); changed(); }
         else renderEditor();
       }
     });
@@ -2145,12 +2315,15 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
     arc: "Trascina da un nodo a un altro per aggiungere l'arco (costo 1: lo modifichi nella tabella).",
     tree: "Clicca gli archi per metterli o toglierli dall'albero di partenza T⁽⁰⁾ (in rosso). Senza archi selezionati l'albero viene cercato in automatico.",
     root: "Clicca il nodo da usare come radice (λ = 0 e riga eliminata da A).",
+    src: "Clicca il nodo sorgente s.",
+    sink: "Clicca il nodo terminale t.",
     del: "Clicca un nodo o un arco per eliminarlo.",
   };
 
   // ---------- tabelle ----------
   function renderTables() {
     const opts = sel => G.nodes.map((n, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${esc(n.lab)}</option>`).join("");
+    if (MF()) return renderTablesMF(opts);
     $("fnodes").innerHTML = `<tr><th>nodo</th><th>b<sub>i</sub></th><th>radice</th><th></th></tr>` + G.nodes.map((n, i) =>
       `<tr><td><input class="num small" data-n="${i}" data-k="lab" value="${esc(n.lab)}"></td><td><input class="num small" data-n="${i}" data-k="b" value="${esc(n.b)}"></td><td><input type="radio" name="froot" data-root="${i}"${i === G.root ? " checked" : ""}></td><td><button class="copy" data-deln="${i}" title="Elimina il nodo">✕</button></td></tr>`).join("");
     $("farcs").innerHTML = `<tr><th>da</th><th>a</th><th>c<sub>ij</sub></th><th>in T⁽⁰⁾</th><th></th></tr>` + G.arcs.map((a, e) =>
@@ -2161,6 +2334,23 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
     $("farcs").querySelectorAll("[data-k]").forEach(inp => (inp.oninput = inp.onchange = () => {
       const a = G.arcs[+inp.dataset.a], k = inp.dataset.k;
       if (k === "t") { a.t = inp.checked; choices = []; } else if (k === "c") a.c = inp.value; else a[k] = +inp.value;
+      changed(true);
+    }));
+    $("farcs").querySelectorAll("[data-dela]").forEach(b => (b.onclick = () => { G.arcs.splice(+b.dataset.dela, 1); changed(); }));
+  }
+
+  function renderTablesMF(opts) {
+    $("fnodes").innerHTML = `<tr><th>nodo</th><th>s</th><th>t</th><th></th></tr>` + G.nodes.map((n, i) =>
+      `<tr><td><input class="num small" data-n="${i}" data-k="lab" value="${esc(n.lab)}"></td><td><input type="radio" name="fsrc" data-src="${i}"${i === G.s ? " checked" : ""}></td><td><input type="radio" name="fsink" data-sink="${i}"${i === G.t ? " checked" : ""}></td><td><button class="copy" data-deln="${i}" title="Elimina il nodo">✕</button></td></tr>`).join("");
+    $("farcs").innerHTML = `<tr><th>da</th><th>a</th><th>u<sub>ij</sub></th><th>f<sub>ij</sub></th><th></th></tr>` + G.arcs.map((a, e) =>
+      `<tr><td><select data-a="${e}" data-k="u">${opts(a.u)}</select></td><td><select data-a="${e}" data-k="v">${opts(a.v)}</select></td><td><input class="num small" data-a="${e}" data-k="cap" value="${esc(a.cap)}"></td><td><input class="num small" data-a="${e}" data-k="f" value="${esc(a.f)}"></td><td><button class="copy" data-dela="${e}" title="Elimina l'arco">✕</button></td></tr>`).join("");
+    $("fnodes").querySelectorAll("input[data-k]").forEach(inp => (inp.oninput = () => { G.nodes[+inp.dataset.n][inp.dataset.k] = inp.value; changed(true); }));
+    $("fnodes").querySelectorAll("[data-src]").forEach(inp => (inp.onchange = () => { G.s = +inp.dataset.src; changed(true); }));
+    $("fnodes").querySelectorAll("[data-sink]").forEach(inp => (inp.onchange = () => { G.t = +inp.dataset.sink; changed(true); }));
+    $("fnodes").querySelectorAll("[data-deln]").forEach(b => (b.onclick = () => { delNode(+b.dataset.deln); changed(); }));
+    $("farcs").querySelectorAll("[data-k]").forEach(inp => (inp.oninput = inp.onchange = () => {
+      const a = G.arcs[+inp.dataset.a], k = inp.dataset.k;
+      if (k === "cap" || k === "f") a[k] = inp.value; else a[k] = +inp.value;
       changed(true);
     }));
     $("farcs").querySelectorAll("[data-dela]").forEach(b => (b.onclick = () => { G.arcs.splice(+b.dataset.dela, 1); changed(); }));
@@ -2182,6 +2372,7 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
     return { nodes, arcs };
   }
   function solveFlow() {
+    if (MF()) return solveMF();
     $("ferr").textContent = "";
     const out = $("fout");
     let P;
@@ -2314,7 +2505,117 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
     if (st.status === "cycle") h += `<p><span class="badge b-red">Ciclo</span> l'albero è già comparso: con questa regola l'algoritmo cicla.</p>`;
     return h + `</div>`;
   }
+  // ---------- massimo flusso ----------
+  function solveMF() {
+    $("ferr").textContent = "";
+    const out = $("fout");
+    let P, f0;
+    try {
+      P = { nodes: G.nodes.map(n => ({ lab: n.lab })), arcs: G.arcs.map(a => ({ u: a.u, v: a.v, cap: parseQ(a.cap) })) };
+      f0 = G.arcs.map(a => parseQ(a.f));
+    } catch (e) { $("ferr").textContent = "Errore: " + e.message; out.innerHTML = ""; return; }
+    if (P.nodes.length < 2 || !P.arcs.length) { out.innerHTML = ""; fstate = null; return; }
+    if (G.s === G.t) { $("ferr").textContent = "Sorgente e pozzo devono essere nodi diversi."; return; }
+    // flusso iniziale: capacità e conservazione nei nodi di transito
+    const errs = [];
+    P.arcs.forEach((a, e) => { if (f0[e].sign() < 0 || f0[e].cmp(a.cap) > 0) errs.push(`${fh(P, e)} = ${f0[e].pretty()} fuori da [0, ${a.cap.pretty()}]`); });
+    P.nodes.forEach((nd, i) => {
+      if (i === G.s || i === G.t) return;
+      const bal = P.arcs.reduce((acc, a, e) => (a.u === i ? acc.add(f0[e]) : a.v === i ? acc.sub(f0[e]) : acc), Z);
+      if (!bal.isZero()) errs.push(`nel nodo ${esc(nd.lab)} esce ${bal.sign() > 0 ? "più" : "meno"} flusso di quanto entra (differenza ${bal.pretty()})`);
+    });
+    const prevIdx = fstate && fstate.mf ? fstate.idx : null, wasLast = fstate && fstate.mf && fstate.idx === fstate.states.length - 1;
+    const res = errs.length ? { its: [], order: [] } : F.maxFlow(P, G.s, G.t, f0, $("fvisit").value);
+    fstate = { mf: true, P, f0, errs, states: res.its, order: res.order, idx: 0 };
+    if (prevIdx != null && res.its.length) fstate.idx = wasLast ? res.its.length - 1 : Math.min(prevIdx, res.its.length - 1);
+    renderMF();
+  }
+  const labTxt = (P, L) => (L.pred == null ? "[0, +∞]" : `[${L.sign > 0 ? "+" : "−"}${P.nodes[L.pred].lab}, ${L.incr == null ? "+∞" : L.incr.pretty()}]`);
+  function renderMF() {
+    const out = $("fout"), { P, f0, errs, states } = fstate, s = G.s, t = G.t, n = P.arcs.length;
+    const ONE = Simplex.ONE, MONE = ONE.neg();
+    const lb = v => esc(P.nodes[v].lab);
+    // formulazione
+    const cons = P.nodes.map((_, i) => i).filter(i => i !== s && i !== t);
+    const prim = U.systemTex({ pre: "(MFP)", n, name: e => fl(P, e), head: "\\max\\ v =", obj: P.arcs.map(a => (a.u === s ? ONE : a.v === s ? MONE : Z)),
+      rows: cons.map(i => ({ a: P.arcs.map(a => (a.u === i ? ONE : a.v === i ? MONE : Z)), rel: "=", rhs: "0" })), signs: [] });
+    let h = `<section class="card"><h2>1. Problema e flusso iniziale</h2><div class="layout"><div><h3>Problema primale</h3>${U.texBlock(prim)}${U.texBlock(`0 \\le f_{ij} \\le u_{ij} \\qquad \\forall (i,j) \\in E`)}
+      <p class="note">Conservazione del flusso nei nodi di transito (tutti tranne s = ${lb(s)} e t = ${lb(t)}); il valore v è il flusso netto uscente da s.</p></div>`;
+    if ($("fdual").checked) {
+      const m = P.nodes.length, name = k => (k < m ? `\\lambda_{${P.nodes[k].lab}}` : `\\gamma_{${P.nodes[P.arcs[k - m].u].lab}${P.nodes[P.arcs[k - m].v].lab}}`);
+      const rows = P.arcs.map((a, e) => ({ a: [...P.nodes.map((_, i) => (i === a.u ? ONE : i === a.v ? MONE : Z)), ...P.arcs.map((_, k) => (k === e ? ONE : Z))], rel: "\\geq", rhs: "0" }));
+      rows.push({ a: [...P.nodes.map((_, i) => (i === t ? ONE : i === s ? MONE : Z)), ...P.arcs.map(() => Z)], rel: "=", rhs: "1" });
+      const dual = U.systemTex({ pre: "D(MFP)", n: m + n, name, head: "\\min", obj: [...P.nodes.map(() => Z), ...P.arcs.map(a => a.cap)], rows,
+        signs: [{ vars: P.nodes.map((_, i) => i), rel: "\\text{libere}", rhs: "" }, { vars: P.arcs.map((_, e) => m + e), rel: "\\geq", rhs: "0" }] });
+      h += `<div><h3>Duale (taglio di capacità minima)</h3>${U.texBlock(dual)}</div>`;
+    }
+    h += `</div>`;
+    if (errs.length) h += `<p class="err">Il flusso iniziale non è ammissibile:</p><ul class="plain">${errs.map(x => `<li>${x}</li>`).join("")}</ul>`;
+    else if (states.length) {
+      const out0 = P.arcs.map((a, e) => (a.u === s ? e : -1)).filter(e => e >= 0), in0 = P.arcs.map((a, e) => (a.v === s ? e : -1)).filter(e => e >= 0);
+      h += `<p><span class="badge b-ok">Flusso iniziale ammissibile</span> 0 ≤ f<sub>ij</sub> ≤ u<sub>ij</sub> su ogni arco e conservazione in ogni nodo di transito.</p>`;
+      h += `<p><b>v<sup>(0)</sup></b> = ${out0.map(e => fh(P, e)).join(" + ")}${in0.length ? " − " + in0.map(e => fh(P, e)).join(" − ") : ""} = ${[...out0.map(e => f0[e].pretty())].join(" + ")}${in0.length ? " − " + in0.map(e => f0[e].pretty()).join(" − ") : ""} = ${states[0].v.pretty()}</p>`;
+    }
+    h += `</section>`;
+    if (states.length) {
+      const k = fstate.idx, st = states[k], last = st.cut != null;
+      const inP = new Map((st.path || []).map(q => [q.e, q.sign]));
+      const Ws = new Set(last ? st.cut : Object.keys(st.lab).map(Number));
+      const fwdCut = last ? P.arcs.map((a, e) => (Ws.has(a.u) && !Ws.has(a.v) ? e : -1)).filter(e => e >= 0) : [];
+      const bwdCut = last ? P.arcs.map((a, e) => (!Ws.has(a.u) && Ws.has(a.v) ? e : -1)).filter(e => e >= 0) : [];
+      const svg = `<svg class="plot fnet" viewBox="0 0 ${W} ${H}">${netSVG(G.nodes, G.arcs, {
+        pre: "m",
+        arcStyle: e => (inP.get(e) > 0 ? { col: "--red", w: 3.5 } : inP.get(e) < 0 ? { col: "--orange", w: 3, dash: "7 5" } : fwdCut.includes(e) ? { col: "--red", w: 3.5 } : bwdCut.includes(e) ? { col: "--orange", w: 3, dash: "7 5" } : { col: "--line", w: 1.8 }),
+        arcLabel: e => {
+          const sat = st.f[e].eq(P.arcs[e].cap), empty = st.f[e].isZero();
+          const d = inP.get(e) > 0 ? ` +${st.delta.pretty()}` : inP.get(e) < 0 ? ` −${st.delta.pretty()}` : "";
+          return { t: `${st.f[e].pretty()}, ${P.arcs[e].cap.pretty()}${d}`, col: inP.get(e) > 0 ? "--red" : inP.get(e) < 0 ? "--orange" : sat ? "--text" : empty ? "--muted" : "--line" };
+        },
+        nodeNote: v => (v === s ? { t: "s", col: "--blue" } : v === t ? { t: "t", col: "--blue" } : null),
+        nodeNote2: v => (st.lab[v] ? { t: labTxt(P, st.lab[v]), col: "--purple" } : null),
+        nodeFill: v => (Ws.has(v) ? "var(--hl2)" : "var(--panel)"),
+        nodeSel: v => v === s || v === t,
+      })}</svg>`;
+      // tabella delle etichette, come negli appunti
+      const ord = fstate.order;
+      let tab = `<table class="tab mini"><tr><th>estratto</th>${ord.map(v => `<th>${lb(v)}</th>`).join("")}<th>W</th><th>W*</th></tr>`;
+      st.rows.forEach(r => {
+        const m = new Map(r.labs);
+        tab += `<tr><td class="lab">${r.i == null ? "" : lb(r.i)}</td>${ord.map(v => `<td>${m.has(v) ? labTxt(P, m.get(v)) : ""}</td>`).join("")}<td>{${r.W.map(lb).join(", ") || "∅"}}</td><td>{${r.Ws.map(lb).join(", ")}}</td></tr>`;
+      });
+      tab += `</table>`;
+      let txt = `<div class="steps"><p><b>Iterazione ${st.it}</b> (v = ${st.v.pretty()}): propagazione delle etichette [pred, incr] da s, con W gestito come ${$("fvisit").value === "dfs" ? "pila (visita in profondità)" : "coda (visita in ampiezza)"}.</p><div style="overflow-x:auto">${tab}</div>`;
+      if (!last) {
+        const nodes = [s, ...st.path.map(q => q.to)];
+        txt += `<p><b>Cammino aumentante</b>: ${nodes.map((v, i) => (i === 0 ? lb(v) : `${st.path[i - 1].sign > 0 ? "→" : "←"} ${lb(v)}`)).join(" ")}</p>`;
+        txt += `<p>P⁺ = {${st.path.filter(q => q.sign > 0).map(q => al(P, q.e)).join(", ")}}, P⁻ = {${st.path.filter(q => q.sign < 0).map(q => al(P, q.e)).join(", ") || "∅"}}</p>`;
+        txt += `<p><b>δ̂</b> = incr(t) = ${st.delta.pretty()}: il flusso aumenta di δ̂ sugli archi di P⁺ e diminuisce sugli archi di P⁻.</p><ul class="plain">${st.path.map(q => `<li>${fh(P, q.e)}: ${st.f[q.e].pretty()} → ${st.fAfter[q.e].pretty()}</li>`).join("")}</ul>`;
+        txt += `<p>v := ${st.v.pretty()} + ${st.delta.pretty()} = <b>${st.vAfter.pretty()}</b></p>`;
+      } else {
+        const C = fwdCut.reduce((a, e) => a.add(P.arcs[e].cap), Z);
+        txt += `<p><span class="badge b-ok">STOP</span> W = ∅ senza aver etichettato t: non esiste un cammino aumentante, il flusso è ottimo. <b>v* = ${st.v.pretty()}</b></p>`;
+        txt += `<p><b>Sezione s-t</b>: W* = {${[...Ws].map(lb).join(", ")}}, W̄* = {${P.nodes.map((_, i) => i).filter(i => !Ws.has(i)).map(lb).join(", ")}}</p>`;
+        txt += `<p>Archi in avanti del taglio (saturi): ${fwdCut.map(e => `${al(P, e)} ${st.f[e].pretty()} = ${P.arcs[e].cap.pretty()}`).join(", ") || "nessuno"}. Archi all'indietro (scarichi): ${bwdCut.map(e => `${al(P, e)} f = ${st.f[e].pretty()}`).join(", ") || "nessuno"}.</p>`;
+        txt += `<p>C(W*, W̄*) = ${fwdCut.map(e => P.arcs[e].cap.pretty()).join(" + ") || "0"} = ${C.pretty()} = v* (teorema di Ford-Fulkerson, max flow − min cut).</p>`;
+        if ($("fdual").checked) txt += `<p class="note">Soluzione duale ottima associata alla sezione: λ<sub>i</sub> = 0 per i ∈ W*, λ<sub>i</sub> = 1 altrimenti; γ<sub>ij</sub> = 1 sugli archi in avanti del taglio (${fwdCut.map(e => al(P, e)).join(", ")}), 0 sugli altri. uᵀγ = ${C.pretty()} = v*.</p>`;
+      }
+      txt += `</div>`;
+      h += `<section class="card"><h2>2. Algoritmo di Ford-Fulkerson</h2>
+        <div class="stepper"><button id="fprev" ${k === 0 ? "disabled" : ""}>◀ Indietro</button>${states.map((x, i) => `<button class="pill${i === k ? " on" : ""}" data-k="${i}">${x.cut ? "finale" : `it. ${x.it}`}</button>`).join("")}<button id="fnext" ${k === states.length - 1 ? "disabled" : ""}>Avanti ▶</button><span class="kbd">frecce ← → da tastiera</span></div>
+        <div class="layout"><div>${svg}
+          <div class="legend"><span><i style="background:var(--red)"></i>${last ? "archi in avanti del taglio (saturi)" : "P⁺ (flusso +δ̂)"}</span><span><i style="background:var(--orange)"></i>${last ? "archi all'indietro del taglio (scarichi)" : "P⁻ (flusso −δ̂)"}</span><span><i style="background:var(--hl2);border:1px solid var(--line)"></i>nodi etichettati (W*)</span><span><i style="background:var(--purple)"></i>etichette [pred, incr]</span></div>
+          <p class="note">Sugli archi: flusso, capacità (f<sub>ij</sub>, u<sub>ij</sub>), prima dell'aggiornamento.</p></div>
+          <div>${txt}</div></div></section>`;
+    }
+    out.innerHTML = h;
+    U.renderTex(out);
+    $("fprev") && ($("fprev").onclick = () => go(fstate.idx - 1));
+    $("fnext") && ($("fnext").onclick = () => go(fstate.idx + 1));
+    out.querySelectorAll(".pill").forEach(b => (b.onclick = () => go(+b.dataset.k)));
+  }
+
   function renderFlow() {
+    if (fstate && fstate.mf) return renderMF();
     const out = $("fout");
     if (!fstate) { out.innerHTML = ""; return; }
     const { P, states, err, auto } = fstate;
@@ -2351,22 +2652,40 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
 
   // ---------- tipo di problema ----------
   function setMode(m) {
+    const prev = document.body.dataset.mode;
+    if (prev === "flow" || prev === "mf") models[prev] = { G, sel: $("fpreset").value };
     document.body.dataset.mode = m;
-    const flow = m === "flow", bb = m === "bb";
+    const flow = m === "flow" || m === "mf", bb = m === "bb";
+    if (flow && m !== prev) {
+      const first = fpresetMenu(m);
+      fstate = null;
+      if (models[m]) { G = models[m].G; $("fpreset").value = models[m].sel; changed(); }
+      else { $("fpreset").value = first; loadPreset(first); }
+    }
     $("input-card").hidden = flow; $("out").hidden = flow || bb; $("flowapp").hidden = !flow; $("bbapp").hidden = !bb;
     if (flow) $("params").hidden = true; else $("slideb").onchange && $("slideb").onchange();
-    $("subtitle").innerHTML = flow
+    $("subtitle").innerHTML = m === "mf"
+      ? "Problema del massimo flusso: flusso iniziale → propagazione delle etichette [pred, incr] → cammino aumentante e δ̂ → sezione s-t di capacità minima. Calcoli in frazioni esatte."
+      : flow
       ? "Problema del flusso di costo minimo: rete → albero ricoprente → flusso di base, potenziali λ, costi ridotti → ciclo e cambio di base. Calcoli in frazioni esatte."
       : bb
         ? "Programmazione lineare intera: rilassamento lineare di ogni sottoproblema, test di chiusura, separazione binaria e albero di branch and bound. Calcoli in frazioni esatte."
         : "Forma standard → base iniziale → forma canonica → tableau T<sup>(0)</sup>, T<sup>(1)</sup>, … con il grafico per i problemi in 2 variabili. Calcoli in frazioni esatte.";
+    if (!flow && window.PLUI && window.PLUI.presetMenu) window.PLUI.presetMenu(m);
     if (bb && window.BBUI) window.BBUI.solve(false);
     try { localStorage.setItem("simplesso-mode", m); } catch (e) { /* niente */ }
   }
 
-  $("fpreset").innerHTML = PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+  function fpresetMenu(m) {
+    const ok = p => p.group && !!p.mf === (m === "mf");
+    $("fpreset").innerHTML = `<option value="0">— personalizzato —</option>` + ["Appunti", "Tracce d'esame"].map(g =>
+      `<optgroup label="${g === "Appunti" ? g : m === "mf" ? "Tracce d'esame (gli es. 2 di flusso di costo minimo sono nell'altro tipo)" : "Tracce d'esame (gli es. 2 di massimo flusso sono in «Massimo flusso»)"}">${PRESETS.map((p, i) => (ok(p) && p.group === g ? `<option value="${i}">${p.name}</option>` : "")).join("")}</optgroup>`).join("");
+    return PRESETS.findIndex(ok);
+  }
+  fpresetMenu("flow");
   $("fpreset").onchange = () => loadPreset(+$("fpreset").value);
   $("frule").onchange = () => { choices = []; solveFlow(); };
+  $("fvisit").onchange = () => solveFlow();
   $("fdual").onchange = () => renderFlow();
   $("faddnode").onclick = () => { G.nodes.push({ lab: nextLab(), b: "0", x: 60 + (G.nodes.length * 70) % 520, y: 60 + Math.floor(G.nodes.length / 8) * 70 }); changed(); };
   $("faddarc").onclick = () => { if (G.nodes.length >= 2) { G.arcs.push({ u: 0, v: 1, c: "1", t: false }); changed(); } };
@@ -2447,6 +2766,7 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
           // variabile di branching: prima componente frazionaria, oppure la più frazionaria (parte frazionaria vicina a 1/2)
           const fr = lp.x.map((q, j) => (isInt(q) ? -1 : j)).filter(j => j >= 0);
           let j = fr[0];
+          if (/^x\d+$/.test(opt.pick) && fr.includes(+opt.pick.slice(1) - 1)) j = +opt.pick.slice(1) - 1;
           if (opt.pick === "most") {
             const dist = q => Math.abs(q.sub(floorQ(q)).toNumber() - 0.5);
             for (const k of fr) if (dist(lp.x[k]) < dist(lp.x[j]) - 1e-12) j = k;
@@ -2623,7 +2943,7 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
         h += `<p><b>Test di arresto 2</b>: U − L = ${s.Uafter.pretty()} − (${s.Lafter.pretty()}) = ${gap.pretty()} ${gap.cmp(Simplex.ONE) < 0 ? "&lt; 1 ⇒ <b>STOP</b>" : "≥ 1: si prosegue"}.</p>`;
       } else {
         const j = nd.j;
-        h += `<p><span class="badge b-blue">Separazione</span> x*(${Rh(s.id)}) ∉ S e ${Lh(s.id)} &lt; U: scelgo ${xn(j)} = ${lp.x[j].pretty()} come variabile di branching (${$("bbvar").value === "first" ? "prima componente frazionaria" : "componente più frazionaria"}), α = ⌊${lp.x[j].pretty()}⌋ = ${nd.alpha.pretty()}:</p>`;
+        h += `<p><span class="badge b-blue">Separazione</span> x*(${Rh(s.id)}) ∉ S e ${Lh(s.id)} &lt; U: scelgo ${xn(j)} = ${lp.x[j].pretty()} come variabile di branching (${{ first: "prima componente frazionaria", most: "componente più frazionaria" }[$("bbvar").value] || `${$("bbvar").value === `x${j + 1}` ? "variabile privilegiata" : "la variabile privilegiata è intera, prendo la prima componente frazionaria"}`}), α = ⌊${lp.x[j].pretty()}⌋ = ${nd.alpha.pretty()}:</p>`;
         h += `<ul class="plain"><li>${xn(j)} ≤ ${nd.alpha.pretty()} genera (${Sh(nd.children[0])})</li><li>${xn(j)} ≥ ${nd.alpha.add(Simplex.ONE).pretty()} genera (${Sh(nd.children[1])})</li></ul>`;
       }
     }

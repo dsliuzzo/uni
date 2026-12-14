@@ -443,7 +443,7 @@ $$
 \end{array}
 }
 $$
-il numero di nodi sarà pari al numero di pagine (escluso il nodo radice) moltiplicato per il numero minimo di nodi per ogni pagina
+il numero di chiavi sarà pari a 1 (la chiave della radice) più il numero di pagine escluso la radice moltiplicato per il numero minimo di chiavi per pagina
 $$
 \mathbb{N} = 1 + (\mathcal{P} - 1) \left( \left\lceil  \frac{m}{2}  \right\rceil  -1\right) = 1 + 2 \left\lceil  \frac{m}{2}  \right\rceil^{h-1} - 2 = 2 \left\lceil  \frac{m}{2}  \right\rceil^{h-1} - 1
 $$
@@ -475,8 +475,8 @@ Ogni livello costa un solo accesso alla pagina, ma ogni pagina ha tantissimi fig
 Questo avviene perché conviene che l'indice sia popolato nel modo più compatto possibile, per fare meno accessi alla memoria secondaria: infatti la radice si tiene sempre in memoria centrale.
 
 >[!question] Quante tuple con $m = 200$
->$m$ dipende dalla grandezza dei puntatori e delle pagine: con pagine da $4 \ KB$ e puntatori da $32$ bit ci possono essere anche 200 chiavi in una sola pagina, quindi la ricerca costa $\log_{200} N$.
->Con i nodi tutti pieni l'altezza dell'albero è $h = \log_m n$, quindi $n = m^h$. Con $m = 200$ e $h = 3$ si possono rappresentare $n = 200^3 = 8 \cdot 10^8$ tuple rispetto a una chiave. La ricerca attraversa $h = 3$ livelli, quindi costa **3 accessi** (uno per livello); tenendo la radice in memoria ne resto 2 su disco, più l'accesso alla pagina dati.
+>$m$ dipende dalla grandezza dei puntatori e delle pagine: con pagine da $4 \ KB$ e puntatori da $32$ bit ci possono essere circa 200 chiavi (precisamente $m-1 = 199$) in una sola pagina, quindi la ricerca costa $\log_{200} N$.
+>Con i nodi tutti pieni l'altezza dell'albero è $h = \log_m n$, quindi $n = m^h$. Con $m = 200$ e $h = 3$ si possono rappresentare $n = 200^3 = 8 \cdot 10^6$ tuple rispetto a una chiave. La ricerca attraversa $h = 3$ livelli, quindi costa **3 accessi** (uno per livello); tenendo la radice in memoria ne restano 2 su disco, più l'accesso alla pagina dati.
 
 >[!check] Esempio ricerca in un B-tree
 >![[Organizzazione fisica-B-tree-esempio.svg|center|750]]
@@ -807,8 +807,388 @@ Se $T_1$ ottiene per prima il lucchetto su $A$, $T_2$ deve attendere finché $T_
 Generalmente, la proprietà di **serializzabilità** enuncia che:
 
 >[!important] Serializzabilità
->Uno schedule $S$ si dice **serializzabile** quando $S$ è equivalente ad uno schedule seriale.
+>Uno schedule $S$ si dice **serializzabile** quando $S$ è equivalente ad uno schedule seriale, ossia porta allo stesso risultato:
+>$$
+>S \text{ è serializzabile} \iff \exists\, S' \text{ seriale tale che } S \equiv S'
+>$$
 
-dove *equivalente* implica che portano allo stesso risultato.
+>[!important] Schedule equivalenti
+>Due schedule $S$ e $S'$ sono **equivalenti** ($S \equiv S'$) se, per ogni istanza $D$ della base di dati (comunque siano popolate le tabelle), il risultato di $S$ è uguale al risultato di $S'$:
+>$$
+>\forall D: \quad S(D) = S'(D)
+>$$
+>dove $S(D)$ e $S'(D)$ sono le nuove istanze della base di dati ottenute eseguendo i due schedule.
 
-Uno schedule seriale garantisce l'isolamento, ma uno schedule serializzabile non è necessariamente seriale: può contenere interleaving, purché il suo risultato sia equivalente a quello di uno schedule seriale. Uno schedule di un DBMS deve essere serializzabile, ed è questo che lo schedulatore cerca di ottenere: il protocollo a due fasi è un modo per riuscirci.
+Uno schedule seriale garantisce l'isolamento, ma uno schedule serializzabile non è necessariamente seriale: può contenere interleaving, purché il suo risultato sia equivalente a quello di uno schedule seriale. Uno schedule di un DBMS deve essere serializzabile, ed è questo che lo schedulatore cerca di ottenere: pur avendo interleaving, gli schedule serializzabili non presentano [[1. Gestione dei processi#Race condition|race condition]]. Il protocollo a due fasi è un modo per riuscirci.
+
+Stabilire se uno schedule è serializzabile è però un **problema indecidibile** (come il [[Complessità algoritmi|problema della fermata]]): non esiste un algoritmo che, dato uno schedule qualunque, dica se è serializzabile. Per farlo bisognerebbe capire cosa calcolano le transazioni, e capire cosa fa un algoritmo non è automatizzabile (non si può nemmeno stabilire se va in ciclo infinito).
+
+Come si generano allora schedule serializzabili? Nei DBMS non si usa il concetto generale di serializzabilità, ma delle **sottoclassi** per le quali è possibile verificare se uno schedule vi appartiene. Ne vediamo due: la serializzabilità per conflitti e quella per vista.
+
+### Serializzabilità per conflitti
+(*conflict serializability*)
+Prendo uno schedule e cerco di dimostrare che è serializzabile perché vale una **condizione sufficiente**: se, partendo dallo schedule, scambio progressivamente l'ordine di coppie di operazioni senza alterare volta per volta la semantica di ciò che accade, e alla fine ottengo uno schedule seriale, allora lo schedule di partenza è equivalente a uno schedule seriale.
+
+>[!check] Esempio
+>
+>| $T_1$             | $T_2$             |
+>| ----------------- | ----------------- |
+>| R(A)<br>A = 2 · A |                   |
+>|                   | R(B)<br>B = B + 5 |
+>| W(A)              |                   |
+>|                   | W(B)              |
+>
+>Questo schedule non è seriale, c'è interleaving. È serializzabile? Le due transazioni agiscono su risorse diverse (per esempio il mio conto corrente e il suo), quindi comunque si intreccino le operazioni il risultato non cambia: va però dimostrato.
+>- W(A) di $T_1$ si può scambiare con B = B + 5 di $T_2$, che è un'operazione in memoria centrale;
+>- poi W(A) si può scambiare con R(B): leggere $B$ prima o dopo aver scritto $A$ non cambia nulla, visto che $A$ e $B$ sono risorse diverse.
+>
+>Dopo questi scambi si ottiene:
+>
+>| $T_1$             | $T_2$             |
+>| ----------------- | ----------------- |
+>| R(A)<br>A = 2 · A |                   |
+>| W(A)              |                   |
+>|                   | R(B)<br>B = B + 5 |
+>|                   | W(B)              |
+>
+>Ogni scambio è stato fatto tra operazioni **non in conflitto** e non ha alterato il risultato globale. Lo schedule ottenuto è seriale ($T_1$ poi $T_2$), quindi quello di partenza è equivalente a uno schedule seriale: lo schedule dopo uno scambio è equivalente a quello iniziale, quello dopo due scambi a quello dopo uno, e così via.
+
+>[!important] Operazioni in conflitto
+>Due operazioni (di transazioni diverse) sono **in conflitto** quando:
+>- sono entrambe in memoria secondaria (read o write),
+>- operano sulla **stessa risorsa**,
+>- **almeno una** delle due è una **write**.
+>
+>Scambiandole, in generale il risultato cambia.
+
+Di conseguenza:
+- operazioni su **risorse diverse** non sono mai in conflitto;
+- un'operazione in **memoria centrale** (per esempio $A = A + 100$, che lavora su un valore già letto) non è mai in conflitto con nessun'altra;
+- due **read** non sono mai in conflitto, nemmeno sulla stessa risorsa: in qualunque ordine le esegua leggo sempre lo stesso valore.
+
+Due write sulla stessa risorsa sono in conflitto: se una scrive $F$ e l'altra $G$, il valore finale è quello dell'ultima, quindi scambiandole cambia. Anche una read e una write sulla stessa risorsa lo sono: se $A = 0$ e la write scrive $100$, la read legge $0$ o $100$ a seconda dell'ordine, e quello che la transazione scrive dopo (per esempio $B = 2 \cdot A$) cambia di conseguenza. Per *risultato* si intende il contenuto complessivo della base di dati.
+
+>[!important] Conflict serializable
+>Uno schedule $S$ è **conflict serializable** se $\exists$ uno schedule $S'$ seriale tale che $S \equiv_c S'$ (si legge "$S$ è *conflict equivalent* a $S'$").
+>
+>Due schedule $S$ e $S'$ sono **conflict equivalent** ($S \equiv_c S'$) se esiste una sequenza di scambi di operazioni **non** in conflitto che, applicata a $S$, restituisce $S'$.
+
+Se $S \equiv_c S'$, ogni scambio preserva il risultato, quindi alla fine $S$ e $S'$ sono anche equivalenti. È però solo una **condizione sufficiente**: ci possono essere schedule equivalenti per cui non esiste una sequenza di scambi di questo tipo.
+
+>[!attention] Equivalenza ≠ serializzabilità
+>Non si dice che uno schedule "è conflict equivalent" da solo: l'equivalenza presuppone un termine di paragone (si è equivalenti *a qualcuno*). Uno schedule può essere **conflict serializable**, cioè conflict equivalent a uno schedule seriale.
+
+>[!check] Esempio: schedule non conflict serializable
+>Arrivano due transazioni $T_1$ e $T_2$ che agiscono sulla stessa risorsa $A$:
+>
+>| $T_{1}$             | $T_{2}$             |
+>| ------------------- | ------------------- |
+>| R(A)<br>A = A + 100 |                     |
+>|                     | R(A)<br>A = A + 200 |
+>| W(A)                |                     |
+>|                     | W(A)                |
+>
+>Gli schedule seriali possibili sono $T_1, T_2$ e $T_2, T_1$.
+>- **$T_1, T_2$**: posso spostare A = A + 200 sotto W(A) di $T_1$, perché è un'operazione in memoria centrale. Ma per spostare W(A) di $T_1$ sopra la R(A) di $T_2$ dovrei scambiare una read e una write sulla stessa risorsa, che sono in conflitto.
+>- **$T_2, T_1$**: posso spostare A = A + 100 sotto, e la R(A) di $T_2$ sopra la R(A) di $T_1$ (due read non sono mai in conflitto). Ma poi dovrei spostare W(A) di $T_2$ sopra W(A) di $T_1$: due write sulla stessa risorsa, in conflitto.
+>
+>Non c'è modo di ottenere uno schedule seriale con scambi di operazioni non in conflitto: lo schedule non è conflict equivalent a nessuno dei due seriali, quindi **non è conflict serializable**.
+
+#### Grafo delle precedenze
+Non c'è bisogno di provare tutte le sequenze di scambi: si costruisce un **grafo delle precedenze** in cui ogni nodo è una transazione, e si mette un arco $T_i \to T_j$ ogni volta che un'operazione di $T_i$ precede, nell'ordine dello schedule, un'operazione di $T_j$ con cui è in conflitto.
+
+L'arco $T_i \to T_j$ vuol dire che in uno schedule seriale equivalente $T_i$ deve essere eseguita prima di $T_j$: per preservare la semantica, quelle due operazioni non si possono mai scambiare.
+
+Nell'esempio precedente:
+- R(A) di $T_2$ precede W(A) di $T_1$ ed è in conflitto con essa: arco $T_2 \to T_1$;
+- R(A) e W(A) di $T_1$ precedono W(A) di $T_2$: arco $T_1 \to T_2$.
+
+![[Organizzazione fisica-grafo-precedenze-ciclo.svg|center|340]]
+
+$T_1$ deve venire prima di $T_2$, ma anche $T_2$ prima di $T_1$: non è possibile. È presente un **ciclo**, quindi non si riesce a fare un [[Strutture dati#Algoritmo dell'ordinamento topologico|ordinamento topologico]], cioè a trovare un ordine di esecuzione delle transazioni che rispetti tutti gli archi di precedenza.
+
+>[!important] Test di conflict serializability
+>Uno schedule è conflict serializable $\iff$ il suo grafo delle precedenze è **aciclico**.
+
+Verificarlo è quindi facile: basta [[Strutture dati#Verifica aciclicità grafi orientati|verificare se il grafo è aciclico]], e il DBMS deve sapere quanto gli costa.
+
+>[!attention] AGGIUNTA
+>Con $n$ transazioni (nodi) e $m$ archi, l'ordinamento topologico (o una visita in profondità) verifica l'aciclicità in tempo $O(n + m)$, lineare nella dimensione del grafo. A lezione il prof ha solo chiesto il costo, rimandando al corso di Algoritmi.
+
+#### Serializzabile ma non conflict serializable
+La conflict serializability è una condizione sufficiente della serializzabilità: ci sono schedule serializzabili che non sono conflict serializable.
+
+>[!multi-column]
+>
+>>[!check] Esempio 1
+>>$T_1$ aumenta $A$ di 100, $T_2$ legge $A$ e riscrive il valore letto.
+>>
+>>| $T_{1}$             | $T_{2}$       |
+>>| ------------------- | ------------- |
+>>| R(A)<br>A = A + 100 |               |
+>>|                     | R(A)<br>A = A |
+>>| W(A)                |               |
+>>|                     | W(A)          |
+>>
+>>Non è conflict serializable, per lo stesso motivo di prima (le operazioni in memoria centrale non contano). Non è nemmeno serializzabile: partendo da $A_0$, sia $T_1, T_2$ sia $T_2, T_1$ danno $A = A_0 + 100$, mentre questo schedule scrive alla fine il valore iniziale $A_0$.
+>
+>>[!check] Esempio 2
+>>Entrambe le transazioni riscrivono il valore che hanno letto.
+>>
+>>| $T_{1}$       | $T_{2}$       |
+>>| ------------- | ------------- |
+>>| R(A)<br>A = A |               |
+>>|               | R(A)<br>A = A |
+>>| W(A)          |               |
+>>|               | W(A)          |
+>>
+>>Non fa nessuna modifica reale: è ovviamente equivalente sia a $T_1, T_2$ sia a $T_2, T_1$, quindi è **serializzabile**, ma **non** è conflict serializable.
+
+Per capire che il secondo è serializzabile bisogna guardare *cosa calcolano* $T_1$ e $T_2$, cioè entrare nell'algoritmo, e questo non si può automatizzare. La conflict serializability non arriva a quel livello: guarda solo se si può dimostrare la serializzabilità scambiando operazioni non in conflitto.
+
+#### Generazione di schedule conflict serializable
+I DBMS generano schedule conflict serializable grazie al [[Organizzazione fisica#2-Phase Locking|2-Phase Locking]]: le transazioni, al loro interno, chiedono i lucchetti (esclusivi o shared), e acquisizione e rilascio avvengono in due fasi. Appena si comincia a rilasciare i lucchetti non se ne possono più prendere di nuovi.
+
+>[!important] Teorema
+>Se le transazioni seguono il 2PL $\implies$ qualunque schedule generato dallo scheduler (con il time sharing) è conflict serializable.
+
+#dimostrazione per assurdo, con 3 transazioni (con $n$ si generalizza allo stesso modo).
+Supponiamo per assurdo che lo schedule $S$ non sia conflict serializable: allora il suo grafo delle precedenze ha un **ciclo**. Supponiamo che il ciclo coinvolga $T_1$, $T_2$ e $T_3$ (nello schedule ci possono essere anche altre transazioni, non interessa: basta un ciclo).
+
+![[Organizzazione fisica-2PL-ciclo.svg|center|380]]
+
+- **$T_1 \to T_2$**: c'è un'operazione di $T_1$ in conflitto con una di $T_2$, sulla stessa risorsa $A$, che la precede (R(A) e W(A), W(A) e R(A) oppure W(A) e W(A)). Siccome si usano i lucchetti, per eseguire la sua operazione $T_2$ deve acquisire il lucchetto su $A$, che $T_1$ deve aver rilasciato prima: $u_{T_1}(A) < l_{T_2}(A)$.
+- **$T_2 \to T_3$**: allo stesso modo, su una risorsa $B$, $T_2$ deve aver rilasciato il lucchetto prima che $T_3$ lo acquisisca: $u_{T_2}(B) < l_{T_3}(B)$.
+- **$T_3 \to T_1$**: su una risorsa $C$, $T_3$ deve aver rilasciato il lucchetto prima che $T_1$ lo acquisisca: $u_{T_3}(C) < l_{T_1}(C)$.
+
+Inoltre $T_2$ segue il 2PL: dopo un `unlock` non può più fare `lock`, quindi $l_{T_2}(A) < u_{T_2}(B)$. Allo stesso modo in $T_3$: $l_{T_3}(B) < u_{T_3}(C)$. Mettendo tutto in ordine temporale:
+$$
+\underbrace{u(A)}_{T_1} < \underbrace{l(A)}_{T_2} < \underbrace{u(B)}_{T_2} < \underbrace{l(B)}_{T_3} < \underbrace{u(C)}_{T_3} < \underbrace{l(C)}_{T_1}
+$$
+Leggendo il primo e l'ultimo termine della catena, in $T_1$ l'`unlock` di $A$ precede il `lock` di $C$:
+$$
+u_{T_1}(A) < l_{T_1}(C)
+$$
+È **assurdo**, perché $T_1$ segue il 2PL e non può fare un `lock` dopo un `unlock`. $\blacksquare$
+
+Lo scheduler, quindi, non genera schedule a caso per poi verificare se sono conflict serializable (sarebbe troppo complicato): non ne ha bisogno. Le transazioni usano i lucchetti con la politica 2PL, e lo scheduler, applicando il time sharing e rispettando i lucchetti, non potrà mai generare schedule che non siano conflict serializable.
+
+### Serializzabilità per vista
+(*view serializability*)
+Supponiamo di avere 3 transazioni di cui scriviamo solo le operazioni in memoria secondaria (quelle in memoria centrale non danno conflitti, come abbiamo visto):
+
+| $T_{1}$ | $T_{2}$ | $T_{3}$ |
+| ------- | ------- | ------- |
+| R(A)    |         |         |
+|         | W(A)    |         |
+| W(A)    |         |         |
+|         |         | W(A)    |
+
+Non è conflict serializable: R(A) di $T_1$ precede W(A) di $T_2$ (arco $T_1 \to T_2$), W(A) di $T_2$ precede W(A) di $T_1$ (arco $T_2 \to T_1$): c'è un ciclo.
+
+È però **serializzabile**, qualunque cosa facciano le operazioni in memoria centrale: è equivalente a qualunque schedule seriale che esegue $T_3$ per ultima ($T_1, T_2, T_3$ oppure $T_2, T_1, T_3$). Il risultato finale è sempre quello scritto da $T_3$, perché $T_3$ non legge mai il valore di $A$: fa una **blind write** (*scrittura cieca*). Qualunque cosa abbiano fatto $T_1$ e $T_2$ su $A$, $T_3$ la sovrascrive.
+
+L'idea è allora allargare la classe degli schedule conflict serializable, cercando di includere quelli con blind write.
+
+>[!important] View serializable
+>Uno schedule $S$ è **view serializable** se $\exists$ uno schedule $S'$ seriale tale che $S \equiv_v S'$ ("$S$ è *view equivalent* a $S'$").
+
+>[!important] View equivalenza
+>Due schedule $S$ ed $S'$ sono **view equivalent** se:
+>1. $\forall$ risorsa $A$, l'insieme delle transazioni che leggono il valore **iniziale** di $A$ in $S$ è uguale a quello in $S'$;
+>2. $\forall$ risorsa $A$, se in $S$ la transazione $T_i$ legge il valore di $A$ scritto da $T_j$, allora anche in $S'$ $T_i$ legge il valore di $A$ scritto da $T_j$;
+>3. $\forall$ risorsa $A$, la transazione che scrive il valore **finale** di $A$ in $S$ è la stessa che lo scrive in $S'$.
+
+- La prima proprietà dice che i due schedule **partono** allo stesso modo su ogni risorsa.
+- La seconda dice che **procedono** allo stesso modo: resta inalterata la sequenza di "qualcuno legge ciò che ha scritto qualcun altro". Non si possono quindi mai scambiare una lettura e una scrittura sulla stessa risorsa, come nella conflict serializability.
+- La terza dice che la transazione che fa l'ultima scrittura su una risorsa nel primo schedule deve fare l'ultima scrittura su quella risorsa anche nel secondo.
+
+La differenza rispetto alla conflict serializability sta nelle **write**: lì non si potevano mai scambiare due write sulla stessa risorsa, qui conta solo chi fa l'**ultima** scrittura.
+
+>[!check] Esempio
+>Confrontiamo lo schedule $S$ di prima con $S' = T_1, T_2, T_3$:
+>1. lettori del valore iniziale di $A$: solo $T_1$ in $S$, solo $T_1$ in $S'$ ✓
+>2. in $S$ nessuna transazione legge un valore scritto da un'altra, e lo stesso in $S'$ ✓
+>3. l'ultima scrittura su $A$ è di $T_3$ in entrambi ✓
+>
+>Quindi $S \equiv_v S'$ e $S$ è view serializable.
+>
+>Con $S'' = T_2, T_1, T_3$, invece, la terza proprietà vale, ma $T_1$ parte dopo $T_2$ e legge il valore di $A$ scritto da $T_2$: nessuno legge il valore iniziale di $A$, quindi la prima proprietà non vale e $S \not\equiv_v S''$. Non è un problema: come per la serializzabilità, basta essere view equivalent a **uno** schedule seriale, non a tutti (gli schedule seriali spesso hanno risultati diversi tra loro).
+
+Se uno schedule è view equivalent a uno seriale, allora è anche equivalente a quello seriale. Vale quindi la gerarchia:
+$$
+\text{CS} \subset \text{VS} \subset \text{S}
+$$
+con CS = conflict serializable, VS = view serializable, S = serializzabili.
+
+![[Organizzazione fisica-classi-schedule.svg|center|400]]
+
+>[!check] Esempio: serializzabile ma non view serializable
+>Allo schedule di prima aggiungo una lettura di $A$ in $T_2$ (con $A$ unica risorsa):
+>
+>| $T_{1}$ | $T_{2}$ | $T_{3}$ |
+>| ------- | ------- | ------- |
+>| R(A)    |         |         |
+>|         | R(A)    |         |
+>|         | W(A)    |         |
+>| W(A)    |         |         |
+>|         |         | W(A)    |
+>
+>È ancora serializzabile per lo stesso motivo: qualunque cosa facciano $T_1$ e $T_2$, alla fine arriva $T_3$ e sovrascrive $A$. Non è però view serializable: qui il valore iniziale di $A$ lo leggono sia $T_1$ sia $T_2$, mentre in uno schedule seriale lo legge solo la prima transazione eseguita (in $T_1, T_2, T_3$ solo $T_1$). Non esiste quindi uno schedule seriale in cui sia $T_1$ sia $T_2$ leggono il valore iniziale.
+
+Il problema è che capire se uno schedule è view serializable, una classe "un po' più grande", è **NP-completo**: non c'è un algoritmo efficiente come quello del grafo delle precedenze. Per questo nei database non si usa la view serializability, ma la **conflict serializability**. La view serializability serve a capire che c'è un limite: è bastato cercare di includere le blind write per non trovare più strategie efficienti di verifica.
+
+## Robustezza
+Quando ci sono errori, il database li deve saper gestire. Se una transazione dà errore, il DBMS esegue un **rollback** ("riavvolgiti", torna indietro): annulla le modifiche fatte fino a quel momento dalla transazione, per garantire l'[[Organizzazione fisica#ACID|atomicità]]. Se devo scrivere le tre voci di una fattura e la seconda dà errore, non lascio la fattura a metà: la cancello.
+
+>[!attention] Errore comune
+>Fare rollback **non** vuol dire riportare la base di dati allo stato in cui si trovava prima che iniziasse la transazione. Questo è vero solo quando si esegue una transazione per volta.
+
+Con più transazioni in esecuzione:
+
+| $T_{1}$    | $T_{2}$ |
+| ---------- | ------- |
+|            | R(A)    |
+| R(B)       |         |
+|            | W(A)    |
+| W(C)       |         |
+| **errore** |         |
+| W(D)       |         |
+
+la base di dati non torna a prima che iniziasse $T_1$ (nel frattempo $T_2$ ha scritto $A$), ma annulla le modifiche di $T_1$ e porta la base di dati in uno **stato consistente**: uno stato in cui nulla è affetto dall'errore introdotto dall'esecuzione parziale di $T_1$.
+
+**Rollback** vuol dire quindi tornare a uno stato consistente. Ma è sempre possibile?
+
+### Commit e recuperabilità
+Il problema nasce dall'operazione di **commit**, con cui una transazione, alla fine delle sue operazioni, dice alla base di dati "ho finito, rendi definitivo quello che ho fatto". Supponiamo di avere due transazioni:
+
+| $T_{1}$                              | $T_{2}$                |
+| ------------------------------------ | ---------------------- |
+| R(A)<br>W(A)                         |                        |
+|                                      | R(A)<br>W(A)<br>commit |
+| W(B)<br>**errore**<br>W(C)<br>commit |                        |
+
+Supponiamo che avvenga un errore tra W(B) e W(C). La base di dati fa rollback e deve tornare a uno stato consistente, annullando le operazioni di troppo. Rispetto al caso di prima, però, le operazioni da annullare non sono **solo** quelle di $T_1$: $T_2$ ha letto il valore di $A$ scritto da $T_1$ e ci ha fatto delle operazioni. Se $T_1$ aveva aumentato $A$ di 1000 e $T_2$ lo raddoppia, annullando l'aumento $T_2$ ha raddoppiato un valore che in realtà non esiste.
+
+Ma su $T_2$ non si può fare rollback: ha già fatto commit e, per la [[Organizzazione fisica#ACID|durabilità]], una modifica confermata è definitiva (se il giorno dopo accedo alla base di dati, la devo trovare). Il rollback non può annullare una transazione che ha già fatto commit.
+
+Eseguire le transazioni in parallelo crea quindi dipendenze tra le transazioni, e se non le si gestisce bene non si riesce a ripristinare la consistenza in caso di errore.
+
+>[!question] Osservazione
+>Lo schedule dell'esempio è conflict serializable (le operazioni su $B$ e $C$ di $T_1$ riguardano risorse diverse da quelle di $T_2$, quindi si possono portare tutte prima di $T_2$) e può essere generato con il 2PL. Eppure, in caso di errore, potrei non riuscire a recuperare uno stato consistente: la serializzabilità non garantisce questa proprietà.
+
+Oltre alla serializzabilità c'è quindi un'altra proprietà fondamentale da garantire:
+
+>[!important] Recuperabilità
+>Uno schedule è **recuperabile** (*recoverability*) se garantisce che sia sempre possibile recuperare uno stato consistente.
+
+Non potevo recuperare perché la transazione che ha letto il valore scritto da un'altra ha fatto commit: se non l'avesse fatto, avrei potuto annullare anche lei. Una **condizione sufficiente** per la recuperabilità è quindi:
+
+>[!important] Condizione sufficiente di recuperabilità
+>Per ogni coppia di transazioni $T_i$, $T_j$: se $T_i$ legge un valore scritto da $T_j$, allora $T_j$ deve fare `commit` **prima** di $T_i$.
+
+Così, se $T_j$ dà errore, $T_i$ non ha ancora fatto commit e si può annullare anche lei. Unendo questa condizione al 2PL si ottengono schedule serializzabili e recuperabili.
+
+## Efficienza
+Supponiamo di avere tante transazioni che, dopo aver fatto altre operazioni ($\vdots$), leggono e scrivono tutte la stessa risorsa:
+
+| $T_{1}$      | $T_{2}$      | $T_{3}$      | $T_{4}$      |
+| ------------ | ------------ | ------------ | ------------ |
+| $\vdots$     | $\vdots$     | $\vdots$     | $\vdots$     |
+| R(A)<br>W(A) |              |              |              |
+|              | R(A)<br>W(A) |              |              |
+|              |              | R(A)<br>W(A) |              |
+|              |              |              | R(A)<br>W(A) |
+| commit       |              |              |              |
+|              | commit       |              |              |
+|              |              | commit       |              |
+|              |              |              | commit       |
+
+$T_2$ legge il valore scritto da $T_1$, $T_3$ quello scritto da $T_2$, $T_4$ quello scritto da $T_3$. Per la condizione di recuperabilità i commit devono essere in ordine: $T_1$, poi $T_2$, poi $T_3$, poi $T_4$. Così lo schedule è recuperabile: se c'è un errore al momento del commit di $T_1$, nessuna delle altre ha fatto commit, e annullando $T_1$ si annullano anche tutte quelle che dipendono da lei.
+
+Il problema è la **cascata di rollback**: le transazioni dipendono a catena l'una dall'altra, quindi quando se ne annulla una vanno annullate tutte le altre. Dal punto di vista dell'efficienza non va bene: le transazioni potrebbero aver fatto molto altro ($\vdots$), e per effetto di un solo errore si deve cancellare un sacco di lavoro.
+
+Si rafforza allora la condizione di recuperabilità: se $T_2$ deve leggere un valore scritto da $T_1$, non glielo faccio leggere finché $T_1$ non ha fatto commit. Non solo il commit di $T_2$, ma proprio la sua **read** deve avvenire dopo il commit di $T_1$:
+
+| $T_{1}$      | $T_{2}$      | $T_{3}$      | $T_{4}$      |
+| ------------ | ------------ | ------------ | ------------ |
+| $\vdots$     | $\vdots$     | $\vdots$     | $\vdots$     |
+| R(A)<br>W(A) |              |              |              |
+| commit       |              |              |              |
+|              | R(A)<br>W(A) |              |              |
+|              | commit       |              |              |
+|              |              | R(A)<br>W(A) |              |
+|              |              | commit       |              |
+|              |              |              | R(A)<br>W(A) |
+|              |              |              | commit       |
+
+Quando una transazione deve leggere il valore scritto da un'altra che non ha ancora fatto commit, la si mette in attesa. Il motivo non è la serializzabilità, ma evitare le cascate di rollback.
+
+>[!important] Cascadeless
+>Uno schedule è **cascadeless** (senza cascate) se, per ogni coppia di transazioni $T_i$, $T_j$ tali che $T_j$ legge un valore scritto da $T_i$, $T_i$ fa `commit` **prima** che $T_j$ esegua la lettura.
+
+Questa condizione implica la recuperabilità: se $T_i$ fa commit prima ancora che $T_j$ legga, ovviamente lo fa anche prima del commit di $T_j$. È una proprietà più forte.
+
+Lo scheduler del DBMS, quindi, riceve le transazioni e deve produrre schedule con tre proprietà:
+1. **serializzabilità**;
+2. **recuperabilità**;
+3. **cascadeless**.
+
+### Strict 2PL
+Il 2PL **non** garantisce né la recuperabilità né l'assenza di cascate: dice solo che, una volta iniziato a rilasciare lucchetti, non se ne possono acquisire di nuovi, ma non dice nulla sulla posizione dei commit. È proprio la posizione dei commit a creare problemi di recuperabilità, perché a volte una transazione fa commit rendendo definitive modifiche calcolate con valori non definitivi di altre transazioni.
+
+Bisogna quindi unire il 2PL a regole che garantiscano la recuperabilità. Il modo più semplice è lo **strict 2PL** (S2PL):
+
+>[!important] Strict 2PL
+>2PL in cui i lucchetti **esclusivi** vengono rilasciati solo al `commit` (la transazione non li rilascia esplicitamente: ci pensa il DBMS al commit).
+
+Chi acquisisce un lucchetto esclusivo su una risorsa la scrive. Se il lucchetto viene liberato solo al commit, chiunque legga quello che ho scritto può farlo solo dopo il mio commit, perché prima il lucchetto non è libero. Quindi:
+- vale la condizione cascadeless: si legge solo ciò che è già stato confermato;
+- vale anche la recuperabilità: chi legge una risorsa farà sicuramente commit dopo chi l'ha scritta.
+
+I lucchetti shared, invece, vanno rilasciati esplicitamente. Non danno problemi perché vengono acquisiti da transazioni che non scrivono: nessuno può leggere qualcosa che queste hanno scritto.
+
+### Strong strict 2PL
+Per comodità, nelle basi di dati si usa spesso lo **strong strict 2PL** (SS2PL):
+
+>[!important] Strong strict 2PL
+>2PL in cui **tutti** i lucchetti, non solo quelli esclusivi, vengono rilasciati al `commit`.
+
+Anche questo garantisce recuperabilità e assenza di cascate, perché è ancora più forte dello strict 2PL. Si usa perché rende più facile la gestione del DBMS: nessuna transazione deve mai fare `unlock`, i lucchetti si richiedono e vengono rilasciati tutti al commit.
+
+C'è però un rovescio della medaglia: con tutte queste condizioni si limita il parallelismo. Se si può leggere solo dopo che l'altro ha fatto commit, chi deve leggere ciò che ho scritto resta bloccato finché non ho finito, mentre di solito si cerca di far partire un'altra transazione anche se la prima non è finita. Nella pratica si è visto però che non è molto limitativo, e semplifica molto la gestione delle transazioni.
+
+
+# Livelli di isolamento
+Nel gestire la concorrenza, il DBMS garantisce l'isolamento (la I di [[Organizzazione fisica#ACID|ACID]]). I lucchetti però appesantiscono l'esecuzione: lo scheduler deve aggiornare la tabella dei lucchetti, controllare chi ha già un lucchetto, liberarli. Inoltre, come nei [[1. Gestione dei processi#Deadlock|sistemi operativi]], si rischia il **deadlock**, anche con il 2PL.
+
+>[!check] Esempio: deadlock con il 2PL
+>
+>| $T_1$                 | $T_2$                 |
+>| --------------------- | --------------------- |
+>| lock-X(A)<br>R(A)     |                       |
+>|                       | lock-X(B)<br>R(B)     |
+>|                       | lock-X(A) → attesa    |
+>| lock-X(B) → attesa    |                       |
+>
+>$T_2$ non può rilasciare $B$ prima di chiedere $A$ (per il 2PL non potrebbe più richiederlo), quindi resta in attesa di $A$. $T_1$ non può rilasciare $A$ prima di chiedere $B$, quindi resta in attesa di $B$, che ha $T_2$: $T_1$ aspetta $T_2$ e $T_2$ aspetta $T_1$.
+
+Il DBMS deve quindi monitorare le transazioni: quando una non prende più il controllo, deve capire cosa succede. Per risolvere il deadlock simula un errore su una delle transazioni coinvolte: questa è costretta a fare rollback, rilascia i lucchetti e le altre possono proseguire.
+
+Gestire la serializzabilità insieme a rollback, deadlock, cascate e recuperabilità è pesante. Per questo a volte, invece del livello di isolamento massimo (*serializable*), si può dire alla base di dati di usare un livello più leggero. I livelli sono:
+1. **serializable**;
+2. **repeatable read**;
+3. **read committed**;
+4. **read uncommitted**.
+
+**Repeatable read** (*lettura ripetuta*)
+Garantisce che, quando una transazione legge una tupla, nessuno la modifichi per tutta la durata della transazione: rileggendola si ottiene sempre lo stesso contenuto. Non è la stessa cosa della serializzabilità: a questo livello possono verificarsi delle **anomalie**, comunque rare. Anche questo livello resta abbastanza pesante da garantire.
+
+**Read committed**
+Una transazione, quando legge, vede tutti i valori confermati (commit) dalle altre transazioni, anche da quelle che hanno fatto commit dopo il suo inizio. Non è isolamento: man mano che procede, la transazione vede le modifiche fatte dalle altre.
+
+**Read uncommitted**
+In realtà è un non-isolamento: le transazioni vedono anche le modifiche temporanee delle altre (prima del commit), che potrebbero poi essere annullate. È il livello più efficiente, perché non usa nemmeno i lucchetti. Si può usare in alcune sessioni, per esempio se si fanno solo letture, oppure per raccogliere statistiche, dove qualche valore sbagliato non conta.
+
+>[!todo] Da approfondire
+>I livelli di isolamento sono un argomento da studiare per conto proprio: sul libro e con una ricerca bibliografica adeguata (verificando le fonti, non fermandosi alla prima). Bisogna capire le caratteristiche di ciascun livello e in particolare le **anomalie**: quali casi sono consentiti a un livello e non a un altro.

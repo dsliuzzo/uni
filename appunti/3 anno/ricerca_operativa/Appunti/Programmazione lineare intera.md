@@ -523,16 +523,14 @@ Risolvi un rilassato $(R_i)$ di $(S_i)$: siano $x^*(R_i)$ la soluzione ottima e 
 Separa $(S_i)$ in sottoproblemi e inseriscili in $Q \to$ Vai a 3.
 
 #### Albero di Branch-and-bound
-L'esecuzione può essere visualizzata mediante un **albero**, in cui il nodo radice rappresenta il problema $(S_0) = (S)$ ed ogni altro nodo $i$ corrisponde ad un sottoproblema $(S_i)$.
+L'esecuzione può essere visualizzata mediante un **albero**, in cui il nodo radice rappresenta il problema $(S_0) = (S)$ ed ogni altro nodo $i$ corrisponde ad un sottoproblema $(S_i)$
 - Ad ogni nodo $i$ è associato il peso $L_i$, che è il lower bound sul valore ottimo del problema corrispondente
 - Il processo di separazione di un nodo $i$ dà luogo alla generazione di due nodi discendenti, legati al nodo padre da rami lungo i quali sono annotati i vincoli aggiuntivi che hanno determinato la partizione della regione ammissibile di $(S_i)$
 - Per definizione di separazione, $L_i$ è un lower bound non solo su $z^*(S_i)$, ma anche sui valori ottimi di ciascuno dei discendenti del nodo $i$
 
 #### Inizializzazione
 - Inizializzare $U$ equivale a calcolare un estremo destro dell'intervallo di incertezza iniziale (l'estremo sinistro $L = L_0$ verrà calcolato al passo 4).
-  %% rivedi dopo %%
-  Tipicamente si usa un'**euristica** per trovare una soluzione ammissibile iniziale, il cui valore fornisce l'upper bound $U$ già in fase di inizializzazione: più $U$ è piccolo (vicino all'ottimo), più sottoproblemi vengono chiusi dal test $L_i \geq U$, quindi l'albero viene potato molto fin dall'inizio. Se non disponiamo di ulteriori ipotesi sull'upper bound inizializziamo $U = + \infty$
-- Disporre al più presto di un valore finito (e possibilmente piccolo) dell'ottimo corrente è utile ai fini dell'efficienza dell'algoritmo
+- Disporre al più presto di un valore finito (e possibilmente piccolo) dell'ottimo corrente è utile ai fini dell'efficienza dell'algoritmo: più $U$ è piccolo, più sottoproblemi vengono chiusi dal test $L_i \geq U$
 - $U$ è generalmente inizializzato chiamando un **algoritmo euristico** per calcolare una soluzione ammissibile $\hat{x} \in S$, e ponendo $U = c^\top \hat{x}$
 - Se non è disponibile un'euristica, si pone $U = +\infty$ e $\hat{x}$ rimane indefinito, fino a quando l'algoritmo riuscirà ad ottenere la prima soluzione ammissibile del problema
 

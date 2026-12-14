@@ -104,3 +104,17 @@ query
 La prima domanda fa da cut off ed è una di 3 opzioni che dice a lezione
 
 1. Definizione formale del vincolo di chiave primaria e esterna nel modello relazionale
+2. Definizione di schedule [[Organizzazione fisica#Serializzabilità|serializzabile]]
+	- attenzione a non dare la definizione di schedule conflict serializable: se chiede *serializzabile* si dà quella di serializzabile, se chiede *conflict serializable* quella di conflict serializable
+
+All'orale è rarissimo che chieda qualcosa dello scritto (niente query). Le altre domande sono tutte sulla [[Organizzazione fisica#Transazioni e controllo della concorrenza|gestione delle transazioni]]: non è una parte da saltare, e due o tre domande tra queste capitano di sicuro.
+- definizioni di schedule serializzabile, [[Organizzazione fisica#Serializzabilità per conflitti|conflict serializable]] e [[Organizzazione fisica#Serializzabilità per vista|view serializable]], senza confonderle
+	- non dire che uno schedule "è conflict equivalent" da solo: l'equivalenza va data rispetto a un altro schedule
+- esempi di schedule che stanno in una classe e non in un'altra:
+	- view serializable ma non conflict serializable, e dimostrare che è view serializable (trovare lo schedule seriale view equivalent)
+	- serializzabile ma non view serializable
+- cosa vuol dire [[Organizzazione fisica#Commit e recuperabilità|recuperabilità]]: dare la definizione (si può sempre recuperare uno stato consistente), **non** la condizione sufficiente ($T_i$ legge da $T_j$ $\implies$ $T_j$ fa commit prima di $T_i$)
+- quando una transazione segue il [[Organizzazione fisica#2-Phase Locking|2PL]]
+- dimostrare che 2PL $\implies$ conflict serializable
+- il 2PL garantisce la recuperabilità? Se no, come si fa? ([[Organizzazione fisica#Strict 2PL|strict 2PL]] e [[Organizzazione fisica#Strong strict 2PL|strong strict 2PL]])
+- [[Organizzazione fisica#Livelli di isolamento|livelli di isolamento]] (da approfondire da soli): caratteristiche e anomalie di ciascun livello

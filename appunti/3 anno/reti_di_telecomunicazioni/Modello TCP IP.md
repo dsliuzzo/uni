@@ -6,6 +6,26 @@ Prende il nome da due protocolli (anche se ne contiene in realtà di più):
 - **TCP**
 - **IP**
 
+# Architettura
+Corrispondenza tra gli strati OSI e i protocolli della suite TCP/IP:
+
+| Strati OSI | Livello TCP/IP | Protocolli |
+| --- | --- | --- |
+| [[Modello ISO OSI#Livello sessione (livello 5)\|5]]-[[Modello ISO OSI#Livello presentazione (livello 6)\|6]]-[[Modello ISO OSI#Livello applicazione (livello 7)\|7]] | [[#Livello applicazione (livello 4)\|applicazione]] | servizi applicativi: [[Protocolli#TELNET\|TELNET]], [[Protocolli#SMTP e posta elettronica\|SMTP]], [[Protocolli#WWW e HTTP\|HTTP]], [[Protocolli#FTP\|FTP]], X-Window, GOPHER, WAIS, ARCHIE, TALK, WHOIS, News, Listserv ([[Protocolli#Altri applicativi\|altri applicativi]]) sopra TCP; NFS, [[Protocolli#Distance vector\|RIP]], TFTP, SNMP, DNS sopra UDP ([[#Indirizzamento SAP e porte\|well-known port]]) |
+| [[Modello ISO OSI#Livello trasporto (livello 4)\|4]] | [[#Livello di trasporto (livello 3)\|trasporto]] | [[Protocolli#TCP\|TCP]], [[Protocolli#UDP\|UDP]] |
+| [[Modello ISO OSI#Livello rete (livello 3)\|3c]] | [[#Livello di rete (livello 2)\|rete]] | [[Protocolli#IPv4\|IP]] ([[Protocolli#IPv6\|IPv6]]); [[Protocolli#ICMP\|ICMP]] affiancato, a cavallo degli strati 4 e 3c |
+| 3b | [[#Livello di rete (livello 2)\|rete]] | [[Protocolli#ARP e RARP\|ARP/RARP]] |
+| 3a | [[#Livello di accesso alla rete (livello 1)\|accesso alla rete]] | X.25 strato 3, SNA, DECnet, ATM+AAL, PPP, [[Protocolli#Standard IEEE 802\|LLC]], etc. |
+| [[Modello ISO OSI#Livello collegamento (livello 2)\|2]] | [[#Livello di accesso alla rete (livello 1)\|accesso alla rete]] | X.25 strato 2, [[Protocolli#Standard IEEE 802\|802.2]], [[Protocolli#Standard IEEE 802.3\|802.3]], 802.4, [[Protocolli#802.3 vs Ethernet\|Ethernet]] etc. |
+| [[Modello ISO OSI#Livello fisico (livello 1)\|1]] | [[#Livello di accesso alla rete (livello 1)\|accesso alla rete]] | [[Modello ISO OSI#Livello fisico (livello 1)\|strato fisico]] |
+
+Tutti gli strati inferiori a IP, da 3a compreso in giù, sono considerati come **Network Access Layer** (il [[#Livello di accesso alla rete (livello 1)|livello di accesso alla rete]]). Differenze tra i due modelli: [[Reti di telecomunicazioni#Differenze TCP/IP e ISO/OSI|TCP/IP e ISO/OSI]].
+
+>[!attention] AGGIUNTA
+>Due precisazioni sulla tabella (non nelle slide):
+>- **DNS** usa sia UDP sia TCP sulla porta 53 (RFC 1035): le normali interrogazioni viaggiano su UDP, mentre TCP si usa per i trasferimenti di zona tra server e per le risposte troppo lunghe per un datagramma UDP. È corretta quindi la tabella delle [[#Indirizzamento SAP e porte|well-known port]] (TCP e UDP); la slide lo mette solo sopra UDP perché è il caso più comune.
+>- **RIP** è un protocollo di routing ([[Protocolli#Distance vector|distance vector]]), quindi per funzione serve al livello di rete; però i suoi messaggi viaggiano dentro datagrammi UDP (porta 520, RFC 2453), e per questo nella pila sta sopra UDP, tra i servizi applicativi. Le due cose sono vere entrambe.
+
 # Livello di accesso alla rete (livello 1)
 Il livello di accesso alla rete comprende sia il livello di:
 - [[Modello ISO OSI#Livello collegamento (livello 2)]]
@@ -23,6 +43,10 @@ Le sue principali funzioni sono:
   questo livello consente a varie reti componenti di funzionare insieme. Sostanzialmente, maschera le differenze hardware sottostanti impacchettando i dati in un formato universale.
 - **servizio senza connessione**
   il livello fornisce un servizio di strato senza connessione. I dati (datagrammi) vengono inviati nella rete senza stabilire preventivamente un canale dedicato.
+
+Le funzioni di IP sono l'**indirizzamento**, l'**instradamento**, la **frammentazione e l'aggregazione** delle unità informative: la segmentazione è necessaria se la dimensione delle unità informative gestite nella sotto-rete è inferiore a quella massima consentita dal TCP/IP. IP tratta ciascun pacchetto come un messaggio indipendente: in questo strato non esistono i concetti di connessione e circuito logico.
+- **nessuna garanzia sulla qualità di servizio** (integrità informativa, trasparenza temporale, ecc.): il compito di garantirla è demandato agli strati superiori residenti negli host, e la qualità dipende dalle caratteristiche delle sotto-reti attraversate;
+- **servizio inaffidabile**: la consegna di un'unità informativa non è garantita, può essere persa, duplicata o consegnata fuori sequenza. Il servizio è basato sul paradigma **best effort** (la rete cerca di "fare del suo meglio"), vedi [[Protocolli#IPv4|IPv4]].
 
 
 ### Indirizzamento
@@ -377,7 +401,7 @@ L'algoritmo descrive cosa fa un nodo X quando riceve (o genera) un datagramma co
 1. Estrai l'indirizzo IP di destinazione $Y$ dal datagramma in arrivo.
 2. Se nel campo **Source Route Option** è stata richiesta una strada specifica, invia il datagramma su quella strada (trascurando la tabella di routing).
 3. Se $Y$ coincide con l'indirizzo di X, estrai il contenuto informativo e consegnalo agli strati superiori (vale anche per i datagrammi broadcast).
-4. Decrementa il **Time to live**; se è arrivato a zero, scarta il datagramma e comunicalo all'host mittente (tramite **ICMP**).
+4. Decrementa il **Time to live**; se è arrivato a zero, scarta il datagramma e comunicalo all'host mittente (tramite **[[Protocolli#ICMP|ICMP]]**).
 5. Altrimenti determina la componente `Net_Id.Subnet_id` di $Y$ (usando la [[#Subnetting|maschera di sottorete]]).
 6. Se `Net_Id.Subnet_id` coincide con quella di X, invia il datagramma con [[#Instradamento diretto e indiretto|instradamento diretto]]: traduci $Y$ nell'indirizzo locale e incapsula il datagramma nell'unità dati della sottorete (si considera anche la componente `SubHost_id`).
 7. Altrimenti consulta la [[#Tabelle di instradamento|tabella di instradamento]]: se contiene `Net_Id.Subnet_id`, instrada il datagramma come indicato.
@@ -579,6 +603,8 @@ Protocolli di routing: [[Protocolli#IGP (protocolli di routing)|IGP]]
 
 Traduzione degli indirizzi: [[Protocolli#ARP e RARP|ARP e RARP]]
 
+Segnalazione di errori e anomalie: [[Protocolli#ICMP|ICMP]]
+
 # Livello di trasporto (livello 3)
 [[Modello ISO OSI#Livello trasporto (livello 4)]]
 Trasferimento dati host-host.
@@ -728,3 +754,31 @@ Protocollo: [[Protocolli#UDP]]
 [[Modello ISO OSI#Livello sessione (livello 5)]] [[Modello ISO OSI#Livello presentazione (livello 6)]] [[Modello ISO OSI#Livello applicazione (livello 7)]]
 Supporto delle applicazioni di rete.
 Ogni specifica applicazione avrà i suoi protocolli (telnet, ftp, smtp, http, dns).
+
+## Servizi del livello
+Fa da interfaccia diretta per il software: fornisce ai processi applicativi i mezzi per accedere all'ambiente OSI (esempi di servizi: trasferimento di file, terminale virtuale, posta elettronica; vedi [[Modello ISO OSI#Livello applicazione (livello 7)|livello applicazione OSI]]).
+
+Nelle reti IP i protocolli applicativi usano **direttamente** i servizi del livello di trasporto: ogni applicativo si attesta su una porta, e il server di un servizio è raggiungibile sulla sua well-known port ([[#Indirizzamento SAP e porte|porte]]).
+
+![[Modello TCP IP-applicazione-stack.svg|center]]
+
+**Modello client-server.** I protocolli applicativi operano per lo più secondo il paradigma **client-server**:
+
+**Server**
+Qualunque processo che offre un servizio raggiungibile attraverso la inter-rete: accetta le richieste, le elabora, esegue il servizio e restituisce il risultato. Gestisce le **risorse** (es. server "ora esatta"). È attivo **prima** che l'interazione inizi e resta attivo anche dopo.
+
+**Client**
+Il processo applicativo che richiede il servizio e aspetta il risultato. Si attiva al momento della richiesta e si disattiva ricevuta la risposta.
+
+**Autorizzazione**
+Molti servizi si possono usare solo con un'utenza (*account*) concessa dall'amministratore del server, a cui si accede con una *password*: il client comunica account e password prima di accedere al servizio.
+
+## PDU e header
+Il formato dei messaggi dipende dal singolo protocollo applicativo.
+
+## Protocolli
+- Terminale remoto: [[Protocolli#TELNET|TELNET]]
+- Posta elettronica: [[Protocolli#SMTP e posta elettronica|SMTP]] (lettura della posta con POP3 e IMAP)
+- Trasferimento di file: [[Protocolli#FTP|FTP]]
+- Web: [[Protocolli#WWW e HTTP|WWW e HTTP]]
+- Altri servizi (TALK, X-Window, NFS, Gopher, Archie, WAIS, Whois, Listserv, News): [[Protocolli#Altri applicativi|altri applicativi]]

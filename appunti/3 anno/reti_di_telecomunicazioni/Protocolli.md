@@ -637,9 +637,9 @@ Inizialmente il progetto 802 prevedeva la presenza di 6 tipologie di livello MAC
 | **cod**  | **Nome**   | **Velocità**           | **Topologia**                                   | **Tecnica di accesso** | **Mezzo fisico**                                           | **Lunghezza massima** |
 | -------- | ---------- | ---------------------- | ----------------------------------------------- | ---------------------- | ---------------------------------------------------------- | --------------------- |
 | $\vdots$ |            |                        |                                                 |                        |                                                            |                       |
-| 802.3    | CSMA/CD    | $1-10 \ \text{Mbit/s}$ | [[Reti di telecomunicazioni#topologia\|bus]]    | [[#CSMA-CD]]           | [[Modello ISO OSI#Mezzi trasmissivi\|doppino o coassiale]] | 500 m                 |
-| 802.4    | Token bus  | $10 \ \text{Mbit/s}$   | [[Reti di telecomunicazioni#topologia\|bus]]    | token                  | [[Modello ISO OSI#Mezzi trasmissivi\|coassiale]]           | 2000 m                |
-| 802.5    | Token ring | $4-10 \ \text{Mbit/s}$ | [[Reti di telecomunicazioni#topologia\|anello]] | token                  | [[Modello ISO OSI#Mezzi trasmissivi\|coassiale o fibra]]   | 3000 m                |
+| 802.3    | CSMA/CD    | $1-10 \ \text{Mbit/s}$ | [[Reti di telecomunicazioni#Topologia di rete\|bus]]    | [[#CSMA-CD]]           | [[Modello ISO OSI#Mezzi trasmissivi\|doppino o coassiale]] | 500 m                 |
+| 802.4    | Token bus  | $10 \ \text{Mbit/s}$   | [[Reti di telecomunicazioni#Topologia di rete\|bus]]    | token                  | [[Modello ISO OSI#Mezzi trasmissivi\|coassiale]]           | 2000 m                |
+| 802.5    | Token ring | $4-10 \ \text{Mbit/s}$ | [[Reti di telecomunicazioni#Topologia di rete\|anello]] | token                  | [[Modello ISO OSI#Mezzi trasmissivi\|coassiale o fibra]]   | 3000 m                |
 | $\vdots$ |            |                        |                                                 |                        |                                                            |                       |
 | 802.11   | wifi       |                        |                                                 | [[#CSMA-CA]]           |                                                            |                       |
 ### Indirizzi MAC
@@ -743,7 +743,7 @@ Il servizio offerto è **senza connessione**.
 
 >[!bug] In caso di rilevamento di errori il frame viene completamente scartato, il reinvio viene demandato agli altri livelli
 
-**PDU dell'LLC in 802.3**
+##### PDU dell'LLC in 802.3
 Nel campo dati c'è la PDU dell'LLC (payload del livello MAC), con i campi:
 - **DSAP** e **SSAP** (*Destination/Source Service Access Point*): indirizzamento verso il livello superiore. Nel DSAP il primo bit indica indirizzo individuale (0) o di gruppo (1); nell'SSAP indica comando (0) o risposta (1)
 - **Control**: stesso formato di [[#HDLC]]. Può essere **I-frame** (`0`, N(S), P/F, N(R)), **S-frame** (`10`, codice, P/F, N(R)) o **U-frame** (`11`, codice, P/F, codice)
@@ -1648,6 +1648,108 @@ Nelle cache dei due host l'indirizzo IP dell'altro è ora associato al MAC dell'
 >- **voci statiche** nella cache: risolvono il problema, ma sono quasi impossibili da gestire
 >- controllo delle **occorrenze multiple dello stesso MAC** (un MAC associato a più indirizzi IP, come nell'esempio)
 >- **software di rilevamento**: Anti-arpspoof, Xarp, Arpwatch
+
+## ICMP
+>[!protocollo] ICMP
+>**ICMP** (*Internet Control Message Protocol*, RFC 792) è un protocollo **senza connessione** di supporto a IP. Nella pila TCP/IP si trova **a lato** di IP (nella tabella dell'[[Modello TCP IP#Architettura|architettura]] è affiancato a IP), ma anche **sopra** IP, perché i suoi messaggi viaggiano dentro datagrammi IP. Dal punto di vista logico potrebbe sembrare un protocollo del livello superiore (tra rete e trasporto), ma in realtà aiuta IP a funzionare, quindi appartiene al **livello di rete**.
+
+ICMP è **parte integrante di IP** ed è incluso in ogni sua implementazione:
+- i messaggi ICMP viaggiano in rete come il traffico utente, **incapsulati** nella parte dati di un datagramma IP: da questo punto di vista ICMP starebbe *sopra* IP;
+- i messaggi sono gestiti dal **software IP**, non dagli applicativi utente, e sono scambiati tra entità IP remote: da questo punto di vista starebbe *sotto* IP.
+
+ICMP è quindi un **sub-strato** di IP (trasporta messaggi tra due entità IP), ma funzionalmente sta **sopra** IP, perché i suoi messaggi ne governano il funzionamento.
+
+ICMP è usato dai **router** per:
+- segnalare ai sistemi coinvolti eventuali **situazioni anomale**;
+- controllare il trasferimento delle informazioni (in modo semplificato, on/off);
+- effettuare **misure di prestazioni**: su ICMP si basano utility come il ping (vedi sotto), che fanno capire se un nodo è raggiungibile o quali dispositivi intermedi si attraversano.
+
+>[!question] Protocolli con e senza connessione
+>- **Con connessione**: la comunicazione avviene solo se prima c'è un accordo, cioè la comunicazione deve essere accettata (come una chiamata: se non risponde non c'è accordo).
+>- **Senza connessione** (*connectionless*): la comunicazione avviene senza alcun accordo tra mittente e destinatario (come una lettera spedita).
+>
+>IP è connectionless: i pacchetti sono inviati senza un accordo con il destinatario. Anche ICMP è connectionless.
+
+### Possibili anomalie
+Il tipo di messaggio inviato dà informazioni sull'anomalia:
+- un router non riesce a instradare o a consegnare un datagramma (ad es. non trova il destinatario: prima di cestinare il pacchetto manda un messaggio ICMP al mittente per indicare che la comunicazione è fallita);
+- un dispositivo di rete non funziona correttamente o non funziona del tutto (incluse le linee di collegamento);
+- l'host di destinazione è temporaneamente o permanentemente disconnesso dalla rete;
+- il contatore del *Time to Live* arriva a zero;
+- i router o le linee intermedie sono talmente congestionati da non poter gestire il traffico in transito.
+
+### Notifica degli errori
+**Solo notifica**
+ICMP segnala l'errore al sistema di origine, ma **non** dice come rimediare: è l'origine che collega la segnalazione al programma applicativo per risolvere il problema.
+
+**Solo all'origine**
+La notifica va solo al router o all'host che ha originato il datagramma, non ai sistemi intermedi: il datagramma contiene solo gli indirizzi di mittente e destinazione, non la strada percorsa. Se la causa è un sistema intermedio, ICMP non può identificarla.
+
+### Formato del messaggio ICMP
+Il messaggio ICMP è incapsulato nel campo dati del datagramma IP (*IP Data*), dopo l'intestazione IP.
+
+![[Protocolli-ICMP-formato.svg|center|606]]
+- **Tipo** e **Codice**: identificano il tipo di messaggio ICMP;
+- **Checksum**: controllo di errore sul messaggio;
+- **Dati dipendenti dal tipo** ($*$): la motivazione dell'errore notificato, cioè informazioni su come trovare il pacchetto che l'ha causato (messaggi di errore) oppure informazioni che dipendono dal tipo di richiesta (messaggi di richiesta di informazioni);
+- **ICMP data** (lunghezza variabile): intestazione e primi $8$ byte di dati del datagramma originale.
+
+### Messaggi e datagrammi
+**Per datagramma**
+Ogni messaggio ICMP riguarda uno **specifico datagramma** (IP è senza connessione) e ne contiene un identificativo.
+
+**No errori su errori**
+Non si generano messaggi ICMP per errori causati da datagrammi che trasportano a loro volta ICMP: è l'unica differenza nel trattamento di questi datagrammi.
+
+### Messaggi ICMP
+In base al valore del campo Tipo si ha un messaggio (un errore) diverso:
+
+| **Tipo** | **Descrizione**              | **Tipo** | **Descrizione**                  |
+| -------- | ---------------------------- | -------- | -------------------------------- |
+| 0        | Echo Reply                   | 12       | Parameter Problem for a Datagram |
+| 3        | Destination Unreachable      | 13       | Timestamp Request                |
+| 4        | Source Quench                | 14       | Timestamp Reply                  |
+| 5        | Redirect (change a route)    | 15       | Information Request              |
+| 8        | Echo Request                 | 16       | Information Reply                |
+| 11       | Time Exceeded for a Datagram | 17       | Address Mask Request             |
+|          |                              | 18       | Address Mask Reply               |
+
+#### Echo Request / Reply
+Un host che vuole sapere se un altro è raggiungibile e attivo invia un Echo Request verso quella destinazione (con dati casuali o prefissati; si possono scegliere lunghezza dei dati e numero di messaggi). L'ICMP della destinazione risponde con un Echo Reply rimandando gli stessi dati, così il richiedente può anche stimare ritardo minimo, medio e massimo e integrità dei dati.
+##### Ping
+Invia uno o più pacchetti verso una destinazione e misura l'**RTT**, cioè quanto tempo passa tra la sorgente e l'interfaccia raggiunta. Se ne mandano più di uno per avere una statistica più stabile (minimo, massimo e medio) e calcolare le latenze. Serve a capire se una destinazione è **raggiungibile**, ma la diagnosi è debole:
+- la destinazione può essere raggiungibile ma **protetta**: un *firewall* o l'amministratore che ha disabilitato la risposta bloccano il ping. In passato una mancata risposta poteva voler dire che la destinazione era davvero irraggiungibile (fisicamente); può succedere ancora, ma non c'è modo di distinguerlo dalla protezione;
+- la risposta richiede che funzionino sia l'andata sia il ritorno: una mancata risposta non dice **dove** sia il problema (decine di cause possibili). Si migliora facendo ping da sorgenti diverse, per capire se la destinazione è protetta o non collegata.
+
+Il ping si usa anche per fare attacchi, anche se ci sono strumenti migliori.
+
+##### Traceroute
+Ricostruisce la **strada** dei pacchetti verso una destinazione, per capire su quale collegamento c'è un problema. È un ping modificato (*incrementale*): invia un pacchetto con **TTL $=1$**, il primo router porta il TTL a 0, scarta il pacchetto e risponde con un ICMP **Time Exceeded**, rivelando il proprio indirizzo. Si ripete con TTL $=2$, $3$, … finché si raggiunge la destinazione: ogni pacchetto fa un passo in più del precedente, e il TTL finale dice quanti hop servono. Anche qui la diagnosi non è sempre efficace, ad es. se andata e ritorno seguono percorsi diversi e un nodo solo sul ritorno è guasto.
+
+#### Destination Unreachable
+Un router informa il mittente che non riesce a instradare un datagramma, con il motivo: rete o host non raggiungibili o sconosciuti, frammentazione necessaria ma vietata dal bit DF ([[#Frammentazione/aggregazione|frammentazione]]), rete o host non raggiungibili con il tipo di servizio richiesto, divieto amministrativo, ecc.
+
+#### Source Quench (rallentamento)
+La destinazione avvisa la sorgente che il traffico supera le sue capacità; di solito ne genera uno per ogni datagramma scartato, con il suo identificativo. La sorgente riduce il numero di datagrammi inviati finché non ne riceve più, poi torna gradualmente al ritmo originale. Con l'evoluzione del TCP è caduto in disuso: i messaggi ICMP occupano banda e aggraverebbero la congestione, che si preferisce gestire nel livello di trasporto ([[#Controllo di congestione|controllo di congestione]]).
+
+#### Redirect
+Un router avvisa l'host sorgente che la strada scelta non è la migliore o è sbagliata, e gli indica un percorso alternativo: integra l'aggiornamento delle tabelle di instradamento e permette agli host di imparare nuove strade. Normalmente lo ricevono solo gli host, non i router.
+
+#### Time Exceeded
+Il router che vede esaurirsi il *Time to Live* di un datagramma lo elimina e invia questo messaggio alla sorgente (il TTL evita che un datagramma giri in un anello o resti in rete troppo a lungo).
+
+#### Parameter Problem
+Errori nell'intestazione di un datagramma (un difetto nel software dell'host o di un router attraversato).
+
+#### Timestamp Request / Reply
+Richiesta e risposta dell'ora: nel messaggio viaggiano i marcatori temporali dell'istante in cui la macchina sorgente ha inviato la richiesta (*originate*), di quello in cui la destinazione l'ha ricevuta (*receive*) e di quello in cui ha spedito la risposta (*transmit*). Così si possono sincronizzare gli orologi dei due host con precisione accettabile.
+
+#### Information Request / Reply
+Usati in origine per ottenere l'indirizzo Internet della propria rete; oggi si usano RARP e BOOTP ([[#ARP e RARP|ARP e RARP]]).
+
+#### Address Mask Request / Reply
+L'host chiede ai router la maschera di sottorete ([[Modello TCP IP#Subnetting|subnetting]]).
+
 # Livello trasporto (livello 4)
 Equivalente TCP/IP: [[Modello TCP IP#Livello di trasporto (livello 3)|livello di trasporto]]
 Teoria del livello: [[Modello ISO OSI#Livello trasporto (livello 4)]]
@@ -2150,7 +2252,7 @@ Il meccanismo *sliding window* del controllo di flusso funziona da estremo a est
 - il ricevitore può usare la stima dell'RTT come misura della congestione per decidere la finestra da comunicare;
 - il backoff delle ritrasmissioni coopera a ridurre la congestione.
 
-Calibrando bene i parametri, quindi, si fa non solo controllo di flusso ma anche controllo di congestione. Le prime implementazioni usavano anche ICMP, che può rallentare il mittente con messaggi di *Source Quench* quando il destinatario deve rifiutare datagrammi per mancanza di memoria; con rapide variazioni di traffico questo meccanismo si rivelò insufficiente nelle reti ad alta velocità (LAN), e dalla seconda metà degli anni '80 si propose un controllo di congestione basato **solo sui timeout**, senza ICMP.
+Calibrando bene i parametri, quindi, si fa non solo controllo di flusso ma anche controllo di congestione. Le prime implementazioni usavano anche [[#ICMP|ICMP]], che può rallentare il mittente con messaggi di *Source Quench* quando il destinatario deve rifiutare datagrammi per mancanza di memoria; con rapide variazioni di traffico questo meccanismo si rivelò insufficiente nelle reti ad alta velocità (LAN), e dalla seconda metà degli anni '80 si propose un controllo di congestione basato **solo sui timeout**, senza ICMP.
 
 Nota: la sorgente non può capire se il ritmo degli ACK riflette lo stato della rete (congestione) o della destinazione (flusso), [[#Self-clocking|self-clocking]]. Il controllo di flusso non distingue il tipo di bottleneck e non può scegliere la contromisura più adatta: il TCP usa allora la stima dell'RTT come misura di congestione, e lo **scadere del timeout** è considerato un **sintomo di congestione**. Questo approccio non è in grado di determinare da dove deriva il bottleneck, ma sa che c'è, quindi riduce il rate dei pacchetti inviati.
 
@@ -2194,6 +2296,7 @@ Lo slow start impiega $RTT\cdot\log_2(MaxWin)$ a raggiungere la finestra massima
 >$$
 >\sum_{k=0}^{N} 2^k\cdot MSS = MSS\cdot\frac{1-2^{N+1}}{1-2} = MSS\,(2^{N+1}-1) \quad \text{byte}
 >$$
+>La somma parte da $k=0$ perché la finestra iniziale è $cwnd=1=2^0$: al tempo 0 parte un solo segmento, e i termini sono $N+1$ (i tempi $0,\ RTT,\ \dots,\ N\cdot RTT$). Se la finestra iniziale fosse $cwnd=2=2^1$ (si può partire anche da 2) la somma partirebbe da $k=1$ e varrebbe $\sum_{k=1}^{N}2^k\cdot MSS=MSS\,(2^{N+1}-2)$, cioè un MSS in meno.
 >
 >A un certo punto lo slow start deve terminare: si va **a regime**, cioè si raggiunge la saturazione. La finestra di ricezione è un certo numero di volte l'MSS, $RW=m\cdot MSS$. L'ipotesi che la rete non si congestioni serve perché, se si registra una perdita (e quindi c'è una slow start threshold), alcuni segmenti vengono inviati in slow start e altri in congestion avoidance, e i conti seguenti non valgono più. Se $RW=m\cdot MSS$ e la rete non si congestiona, lo slow start finisce quando $CW>RW$:
 >$$
@@ -2232,6 +2335,23 @@ Lo slow start impiega $RTT\cdot\log_2(MaxWin)$ a raggiungere la finestra massima
 >>
 >>Con $B=10$ invece passa tutto in slow start: $L=\lceil\log_2(1+10)-1\rceil=3$.
 
+>[!attention] AGGIUNTA — Slow start seguito da congestion avoidance
+>Non presente nelle slide: ricavato da Claudia. Qui $L$ conta i turni (RTT $0,\dots,L-1$), mentre nel box sopra $L$ è l'indice dell'ultimo turno.
+>
+>Siano $s=ssthresh/MSS$ (potenza di 2) e $n_s=\log_2 s$ gli RTT di slow start. Si sommano i byte dei due tratti:
+>- slow start (RTT $0,\dots,n_s-1$): $MSS\,(2^{n_s}-1)$, alla fine $cwnd=s$;
+>- congestion avoidance: all'RTT $n_s+j$ la finestra vale $s+j$ segmenti, quindi in $J$ RTT si inviano $MSS\left[sJ+\frac{J(J-1)}{2}\right]$ byte.
+>
+>In $L\ge n_s$ RTT, con $J=L-n_s$ e $cwnd$ ancora sotto $RW$:
+>$$
+>B(L)=MSS\left[(2^{n_s}-1)+s\,J+\frac{J(J-1)}{2}\right]
+>$$
+>Per $L=n_s+1$ si ottiene $MSS\,(2^{n_s+1}-1)$, come nel solo slow start. La crescita lineare si ferma quando $s+J=m$: da lì si inviano $m\cdot MSS$ byte per RTT. Per un file di $B$ byte, detto $R=B/MSS-(2^{n_s}-1)$ i segmenti rimasti dopo lo slow start, il numero di RTT di congestion avoidance è il minimo intero $J$ con $sJ+\frac{J(J-1)}{2}\ge R$:
+>$$
+>J=\left\lceil\frac{-(2s-1)+\sqrt{(2s-1)^2+8R}}{2}\right\rceil,\qquad L=n_s+J
+>$$
+>Dopo una perdita il calcolo si ripete tratto per tratto con le nuove condizioni iniziali (timeout: $cwnd=1$ e nuovo slow start fino a $ssthresh=cwnd/2$; 3 ACK duplicati: si riparte da $cwnd=ssthresh$ in congestion avoidance).
+
 >[!question] Domanda d'orale
 >Date alcune caratteristiche della rete, in quanto tempo viene trasferito un file di una certa dimensione $B$?
 >1. Di quanti segmenti ho bisogno? $N=\lceil B/MSS\rceil$.
@@ -2258,6 +2378,8 @@ Usata da sola, questa procedura limiterebbe molto la connessione se l'evento di 
 >1. Si fissa una soglia per il passaggio da slow start a congestion avoidance pari alla metà della congestion window corrente: $ssthresh=cwnd/2$ (in effetti $ssthresh=\min(cwnd/2,\ RW)$).
 >1. Si pone $cwnd=1$ e si esegue lo slow start finché $cwnd<ssthresh$: cwnd cresce di 1 per ogni ACK ricevuto (**apertura esponenziale**).
 >1. Quando $cwnd\ge ssthresh$ parte la congestion avoidance: cwnd cresce di 1 per ogni round trip delay, cioè $cwnd \mathrel{+}= 1/cwnd$ per ACK (**apertura lineare**).
+>
+>La soglia nasce con la prima perdita di un segmento: da lì si procede in congestion avoidance fino al regime. Se non ci fosse nessuna perdita basterebbero lo slow start e poi il regime.
 
 ![[Protocolli-TCP-ssthresh-lavagna.svg|center]]
 
@@ -2269,17 +2391,164 @@ La figura mostra cwnd nel tempo: all'inizio cresce in modo esponenziale (slow st
 >
 >Dopo il timeout $ssthresh=16/2=8$: il TCP usa lo slow start fino a raggiungere la soglia (cwnd $=8$), poi cwnd cresce linearmente con l'RTT (9, 10, …). Servono **11 RTT** per tornare alla dimensione di cwnd che con il solo slow start si raggiunge in 4 RTT: la crescita è molto più prudente.
 
-%%
-**Fast Retransmit.** Migliora le prestazioni quando si perde un **singolo segmento**: velocizza la ritrasmissione del segmento perso ed evita di ritrasmettere i segmenti successivi già ricevuti con successo. Si basa su queste assunzioni (Jacobson, 1990):
+#### Fast Retransmit
+Migliora le prestazioni quando si perde un **singolo segmento**: velocizza la ritrasmissione del segmento perso ed evita di ritrasmettere i segmenti successivi già ricevuti con successo. Si basa su queste assunzioni (Jacobson, 1990):
 - il ricevitore che riceve un segmento fuori sequenza emette subito un ACK per l'ultimo segmento ricevuto in ordine, e continua a ripeterlo per ogni segmento successivo finché non riceve quello mancante;
 - il TCP ricevente genera quindi un ACK cumulativo per tutti i segmenti ricevuti in ordine nel frattempo.
 
 Un **ACK duplicato** può voler dire che il segmento successivo a quello riscontrato è stato ritardato e arriverà fuori sequenza, oppure che si è perso. Per distinguere i due casi Jacobson suggerì che **tre ACK duplicati** per lo stesso segmento sono sintomo di perdita del segmento successivo: in questo caso conviene ritrasmetterlo senza aspettare il timeout. La ritrasmissione parte non appena si ricevono quattro ACK (uno normale e 3 duplicati) del segmento precedente, anche se il timeout non è scaduto.
 
-**Fast Recovery.** Quando il TCP usa il fast retransmit assume che il segmento sia perso anche se il timeout non è scaduto, quindi deve combattere la congestione con un meccanismo simile a slow start e congestion avoidance. L'arrivo di ACK multipli però assicura che i segmenti vengono ricevuti abbastanza regolarmente, e la procedura normale sarebbe troppo conservativa. La tecnica di Fast Recovery (Jacobson), associata al fast retransmit, **evita la fase iniziale di slow start**: si ritrasmette il segmento perso, si dimezza cwnd e si procede aumentandola linearmente a ogni ACK.
+Il ricevitore non applica la logica [[#Go back N|Go-Back-N]]: i segmenti fuori sequenza non vengono scartati ma conservati (fino a un certo limite) per poi riempire i buchi, e per ciascuno si riscontra esplicitamente l'ultimo segmento arrivato in ordine. Un ACK duplicato da solo non dice che la rete sia congestionata: il segmento mancante potrebbe essere solo in ritardo mentre arrivano gli altri.
+
+>[!check] ACK duplicati
+>L'ultimo segmento arrivato in ordine è il 20. Il 21 e il 22 non arrivano; arriva il 23 e il ricevitore risponde con ACK 21, arriva il 24 e risponde di nuovo con ACK 21. Con i duplicati che si accumulano si suppone che il 21 sia andato perso.
+
+Il timeout è sovradimensionato ([[#Dimensionamento dell'RTO|dimensionamento dell'RTO]]) e si è visto che gli ACK duplicati arrivano prima che il timer scada: il fast retransmit ne approfitta, e la ritrasmissione precede la scadenza del timeout.
+
+#### Fast Recovery
+Quando il TCP usa il fast retransmit assume che il segmento sia perso anche se il timeout non è scaduto, quindi deve combattere la congestione con un meccanismo simile a slow start e congestion avoidance. L'arrivo di ACK multipli però assicura che i segmenti vengono ricevuti abbastanza regolarmente, e la procedura normale sarebbe troppo conservativa. La tecnica di Fast Recovery (Jacobson), associata al fast retransmit, **evita la fase iniziale di slow start**: si ritrasmette il segmento perso, si dimezza cwnd e si procede aumentandola linearmente a ogni ACK.
+
+La combinazione di fast retransmit e fast recovery rende il protocollo più veloce: il ricevitore genera un ACK duplicato per ogni segmento fuori sequenza, quindi gli ACK continuano ad arrivare con regolarità, e ripartire con slow start e congestion avoidance farebbe crescere la finestra troppo lentamente. I tre ACK duplicati dicono che i segmenti successivi sono arrivati: non c'è una vera congestione, quindi la finestra continua a crescere anche dopo la perdita, partendo da un livello intermedio (poco più della metà).
 1. Ricevuti tre ACK duplicati si pone $ssthresh=cwnd/2$ e si ritrasmette il segmento perso.
 1. Per tener conto dei segmenti già ricevuti (nella cache del ricevitore, con numeri di sequenza successivi a quello ritrasmesso) si pone $cwnd=ssthresh+3$.
 1. Per ogni ulteriore ACK duplicato dello stesso segmento cwnd cresce di 1 e, se possibile, si trasmette un segmento (si tiene conto degli altri ACK duplicati in viaggio).
-1. Quando arriva un ACK nuovo (riscontro cumulativo del segmento perso e di altri) si pone $cwnd=ssthresh$ e si entra in congestion avoidance.
+1. Quando arriva un ACK nuovo (riscontro cumulativo del segmento perso e di altri) si pone $cwnd=ssthresh$ e si entra in congestion avoidance. Dato che il segmento ritrasmesso ha riempito il buco, la finestra scorre in un colpo solo di molte posizioni.
 
-%%
+>[!attention] AGGIUNTA — Tahoe e Reno
+>Nel calcolo della soglia si usa $ssthresh=\max(cwnd/2,\ 2\,MSS)$. La differenza con **Tahoe** è nella reazione alla perdita: Tahoe, dopo qualsiasi perdita, riporta $cwnd=1$ e riparte con lo slow start; Reno evita questo calo brusco quando la perdita è rilevata dai tre ACK duplicati (fast recovery). Se invece scatta il **timeout**, anche Reno si comporta come Tahoe: $cwnd=1$ e slow start.
+
+>[!question] Fast Recovery: andamento più pulito
+>Stessa perdita (3 ACK duplicati al 9° RTT, con $cwnd=32$): Tahoe riparte da 1 e rifà lo slow start fino a $ssthresh=16$; Reno riparte da 16 direttamente in congestion avoidance, senza il crollo della finestra.
+>![[Protocolli-TCP-tahoe-reno.svg|center]]
+>Per inviare lo stesso file (256 MSS) Tahoe impiega 16 RTT, Reno 13 RTT.
+
+Comportamento con la perdita di un segmento o di tutti (dall'esercitazione E09):
+
+| | **Perdita di un segmento (3 ACK duplicati)** | **Perdita di tutti i segmenti (timeout)** |
+| --- | --- | --- |
+| **Berkeley** | non distingue: aspetta la scadenza dell'RTO ($=2\,SRTT$), poi $ssthresh=cwnd/2$, $cwnd=1$, SS e poi CA | come per un segmento |
+| **Tahoe** | fast retransmit: ritrasmette solo il segmento perso, senza aspettare l'RTO; poi $ssthresh=cwnd/2$, $cwnd=1$, SS e poi CA | aspetta la scadenza dell'RTO, poi $cwnd=1$, SS e poi CA |
+| **Reno** | fast retransmit + fast recovery: ritrasmette il segmento perso e riparte da $cwnd=ssthresh=cwnd/2$ direttamente in CA | come Tahoe: aspetta l'RTO ($\simeq 2$ RTT), poi $cwnd=1$, SS e poi CA |
+
+# Livello applicazione (livello 7)
+Equivalente TCP/IP: [[Modello TCP IP#Livello applicazione (livello 4)|livello applicazione]]
+Teoria del livello: [[Modello ISO OSI#Livello applicazione (livello 7)]]
+
+## TELNET
+(antenato di ssh)
+>[!protocollo] TELNET
+>Permette di usare le funzioni di un calcolatore remoto come se il proprio terminale fosse uno dei terminali locali di quel sistema (**remote login**).
+
+- L'host di destinazione deve avere la componente **server** di TELNET; la componente **client** è un protocollo di **emulazione di terminale** di tipo testuale.
+- Si possono aprire sessioni interattive su host ovunque nella inter-rete, purché si disponga di un'autorizzazione (account $+$ password).
+- Il procedimento può essere **iterativo**: ci si collega a un host remoto e da lì a un altro, e così via.
+
+Usa TCP, porta 23.
+
+## SMTP e posta elettronica
+>[!protocollo] SMTP
+>La posta elettronica (*e-mail*) è uno dei servizi più usati in Internet. **SMTP** (*Simple Mail Transfer Protocol*, RFC 821) offre i meccanismi per trasferire i messaggi in modo **affidabile ed efficiente**: usa **TCP**, con una connessione verso la **porta 25** del destinatario, dove è in ascolto un **mail server**. Il server accetta le connessioni e copia i messaggi ricevuti nelle **caselle postali** (*mailbox*); l'utente legge la posta collegandosi alla propria casella. Il servizio è **confermato**: il destinatario invia riscontri per confermare la corretta ricezione (il formato dei messaggi è nell'RFC 822).
+
+**Scambio SMTP.** SMTP è un semplice protocollo **ASCII**:
+1. il client (*sender-SMTP*) apre la connessione TCP sulla porta 25 e aspetta che il server (*receiver-SMTP*) parli per primo;
+2. il server invia una riga di testo con la propria identità e la disponibilità a ricevere posta;
+3. il client annuncia mittente e destinatario; se la mailbox esiste, il server dà il permesso di inviare il messaggio;
+4. trasferito il messaggio, la connessione viene rilasciata.
+
+![[Protocolli-SMTP-MUA-MTA.svg|center|602]]
+L'utente scrive e legge la posta con il **MUA** (*Mail User Agent*); il trasferimento tra server lo fanno gli **MTA** (*Mail Transfer Agent*) con SMTP.
+
+**Lettura della posta: POP3 e IMAP**
+Un host non collegato direttamente a Internet (ad es. un PC che accede tramite un provider) usa un mail server per inviare e ricevere, e un protocollo specifico per prelevare i messaggi dalla mailbox remota:
+
+**POP3 (*Post Office Protocol*)**
+Preleva i messaggi e li memorizza sul PC locale, dove si leggono (consultazione **off-line**).
+
+**IMAP (*Interactive Mail Access Protocol*)**
+Più sofisticato: i messaggi si leggono direttamente sul server, senza scaricarli (consultazione **on-line**).
+
+## FTP
+>[!protocollo] FTP
+>**FTP** (*File Transfer Protocol*) trasferisce file tra host remoti in modo efficiente e **affidabile** (usa TCP). Consente l'accesso solo a utenti autorizzati (account $+$ password) e permette di visualizzare, modificare e cancellare file e directory remoti. Offre protezione dei file trasmessi e compressione dei dati, ma **non** la conversione di formato.
+
+**Due connessioni TCP**
+FTP si distingue dagli altri applicativi perché usa due connessioni:
+
+**Controllo**
+Aperta dal client verso la **porta 21** del server, resta attiva per tutta la sessione: il client la usa per i comandi, il server per le risposte.
+
+**Dati**
+Aperta dal **server**, con **porta sorgente 20**, solo quando c'è da trasferire qualcosa. Nella modalità *stream* (la più comune) la fine del file è indicata dalla **chiusura** della connessione, quindi se ne apre una nuova per ogni file o lista di directory; la chiude chi sta trasferendo.
+
+**Apertura della connessione dati**
+È sotto il controllo del client, che invia il comando per aprirla:
+- `get` *nome_file*: dal server al client;
+- `put` *nome_file*: dal client al server;
+- `list` *nome_directory*: lista del contenuto di una directory, dal server al client.
+
+Il client sceglie una porta sorgente tra le porte utente e la comunica al server sulla connessione di controllo con il comando `PORT`, che ha **6 interi**: i primi 4 sono l'indirizzo IP del client, gli ultimi 2 la porta ($256\cdot a + b$). Il server apre la connessione dati verso quella porta, usando come sorgente la porta 20.
+
+>[!check] FTP: comando PORT
+>![[Protocolli-FTP-PORT.svg|center|600]]
+>Il client, con controllo sulla porta 1173, sceglie la porta 1174 e la comunica come $4,150$: $256\cdot 4 + 150 = 1174$.
+
+## WWW e HTTP
+>[!protocollo] WWW
+>Il **WWW** (*World Wide Web*, 1989) è un sistema informativo multimediale basato su ipertesti: l'utente acquisisce documenti remoti con la componente client, il **browser**, mentre sull'host che li contiene opera la componente server. I documenti sono:
+>- **multimediali**: testo, grafica e suoni, compressi per ridurre il traffico;
+>- **ipertestuali**: collegati ad altri documenti tramite *link* (parole, immagini o zone del documento).
+
+Il browser ha anche moduli locali per convertire formati, decomprimere e presentare video e audio. Il WWW si basa su due protocolli:
+- **HTML** (*Hyper Text Markup Language*): il **formato** dei documenti. Sono file di testo con sequenze speciali (*tag*) che il client interpreta per impaginare (dimensione dei caratteri, posizione del testo…); per alcuni contenuti (campo *Content-type*) usa applicazioni esterne (*viewer*); vedi [[Web#HTML|HTML]] in Sviluppo di applicazioni web;
+- **HTTP** (*Hyper Text Transfer Protocol*): il **trasferimento** dei documenti; vedi [[Web#HTTP|HTTP]] in Sviluppo di applicazioni web.
+
+**HTTP**
+Il browser comunica con il server Web su una o più connessioni TCP, sulla **porta 80**. Il protocollo è semplice: il client apre la connessione, fa una richiesta e aspetta il documento; il server indica la fine del documento **chiudendo la connessione** (così in HTTP/1.0; da HTTP/1.1 le connessioni sono persistenti, vedi [[Web#Fasi di scambio client/server|versioni di HTTP]]). Due tipi di messaggio ([[Web#Una richiesta|richiesta]] e [[Web#Una risposta|risposta]]):
+
+**Richiesta**
+Il client invia `GET` seguito dall'URL richiesto e dalla versione di HTTP (es. 1.0).
+
+**Risposta**
+Il server risponde con la **status line**: versione di HTTP e un **codice** sullo stato della richiesta (accettata, oppure errore, ad es. documento inesistente; vedi gli [[Web#Status code|status code]]). Se la richiesta va a buon fine invia il documento (es. la home page in HTML), che il browser analizza per ricostruire la pagina.
+
+>[!check] HTTP: richiesta di una pagina
+>L'utente scrive l'URL `http://www.w3.org/pub/WWW/TheProject.html`, che il browser traduce in
+>`GET http://www.w3.org/pub/WWW/TheProject.html HTTP/1.0`
+>cioè protocollo HTTP, server `www.w3.org`, richiesta `GET /pub/WWW/TheProject.html HTTP/1.0`. Il browser:
+>1. risolve il nome `www.w3.org` nell'indirizzo IP (172.16.2.3);
+>2. apre una connessione TCP verso la porta 80 di quell'indirizzo;
+>3. invia `GET /pub/WWW/TheProject.html HTTP/1.0`;
+>4. riceve dal server il file HTML;
+>5. elabora il file e visualizza la pagina.
+>
+>Per ogni immagine contenuta nel file il browser apre un'altra connessione TCP (con porta sorgente diversa) e ripete i passi 2–5 (in HTTP/1.0; con le [[Web#Fasi di scambio client/server|connessioni persistenti]] di HTTP/1.1 basta la stessa connessione).
+
+## Altri applicativi
+Una breve panoramica di altri servizi (molti oggi storici):
+
+**TALK**
+Dialogo in tempo reale tra due utenti: lo schermo è diviso in due, da una parte ciò che si scrive, dall'altra ciò che scrive l'utente remoto.
+
+**X-Window**
+Come TELNET, ma il terminale emulato è **grafico**; permette di accedere contemporaneamente a più applicazioni remote.
+
+**NFS (*Network File System*)**
+Usa un file system remoto come se fosse locale (è "**montato**" sul sistema locale): si vedono, copiano, modificano e cancellano file remoti in modo trasparente, a meno della velocità di accesso. A differenza di FTP, qualunque processo può usare file locali o remoti per input e output.
+
+**Gopher**
+Acquisizione distribuita di documenti, simile al WWW ma precedente e più limitato: le informazioni sono organizzate in menu annidati (directory, sottodirectory, file) e sembrano tutte nello stesso posto anche se stanno su server diversi.
+
+**Archie**
+Servizio di directory **centralizzato**: interroga una base di dati sugli host ad accesso libero e restituisce gli indirizzi dove trovare l'informazione cercata.
+
+**WAIS (*Wide Area Information Server*)**
+Ricerca nelle basi di dati distribuite in Internet (testo, ma anche suoni, immagini e filmati).
+
+**Whois**
+Directory degli utenti registrati (indirizzi e-mail e postali, numeri di telefono); la base dati principale è gestita dall'INTER-NIC (*Internet Network Information Center*).
+
+**Listserv**
+Gestione delle *mailing list*: distribuisce la posta a un gruppo di utenti con interessi comuni.
+
+**News (*Netnews*, *Usenet*)**
+Condivisione di messaggi in formato standard, organizzati per argomento nei *newsgroup*.

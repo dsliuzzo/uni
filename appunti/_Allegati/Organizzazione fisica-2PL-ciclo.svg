@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="270" viewBox="0 0 420 270"><style>text{font-family:"Helvetica Neue",Arial,sans-serif;text-anchor:middle;dominant-baseline:central}.n{font-size:17px}.l{font-size:14px;font-style:italic}</style><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#b8b8b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrowr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#e07b6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<circle cx="90" cy="70" r="16" fill="none" stroke="#b8b8b8" stroke-width="2"/><text x="90" y="70" class="n" fill="#b8b8b8">T<tspan font-size="12" dy="4">1</tspan></text><circle cx="330" cy="70" r="16" fill="none" stroke="#b8b8b8" stroke-width="2"/><text x="330" y="70" class="n" fill="#b8b8b8">T<tspan font-size="12" dy="4">2</tspan></text><circle cx="210" cy="230" r="16" fill="none" stroke="#b8b8b8" stroke-width="2"/><text x="210" y="230" class="n" fill="#b8b8b8">T<tspan font-size="12" dy="4">3</tspan></text>
+<line x1="110" y1="70" x2="308" y2="70" stroke="#e07b6a" stroke-width="2.5" marker-end="url(#arrowr)"/>
+<line x1="318" y1="86" x2="222" y2="214" stroke="#e07b6a" stroke-width="2.5" marker-end="url(#arrowr)"/>
+<line x1="198" y1="214" x2="102" y2="86" stroke="#e07b6a" stroke-width="2.5" marker-end="url(#arrowr)"/>
+<text x="135" y="52" class="l" fill="#b8b8b8">u(A)</text><text x="285" y="52" class="l" fill="#b8b8b8">l(A)</text>
+<text x="350" y="112" class="l" fill="#b8b8b8">u(B)</text><text x="262" y="228" class="l" fill="#b8b8b8">l(B)</text>
+<text x="155" y="232" class="l" fill="#b8b8b8">u(C)</text><text x="52" y="108" class="l" fill="#b8b8b8">l(C)</text>
+</svg>

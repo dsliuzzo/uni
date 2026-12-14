@@ -229,7 +229,7 @@ L'obbiettivo fondamentale di questo livello è quello di individuare il partner 
 La PDU del livello 3 è il **pacchetto** (datagramma in Internet): l'header contiene principalmente gli indirizzi di sorgente e destinazione usati per l'instradamento. Il formato dell'header IP andrà descritto in [[Protocolli#IPv4|IP]].
 
 ## Protocolli
-- [[Protocolli#IPv4|IP]]; [[Protocolli#ARP e RARP|ARP e RARP]]; protocolli di routing ([[Protocolli#IGP (protocolli di routing)|IGP]])
+- [[Protocolli#IPv4|IP]]; [[Protocolli#ARP e RARP|ARP e RARP]]; [[Protocolli#ICMP|ICMP]]; protocolli di routing ([[Protocolli#IGP (protocolli di routing)|IGP]])
 - Indirizzamento e instradamento in Internet: [[Modello TCP IP#Indirizzamento|indirizzamento IP]], [[Modello TCP IP#Instradamento|instradamento]]
 
 # Livello trasporto (livello 4)
@@ -287,4 +287,5 @@ Esempi di servizio:
 Il formato dei messaggi dipende dal singolo protocollo applicativo.
 
 ## Protocolli
-In TCP/IP ogni applicazione ha il suo protocollo (telnet, ftp, smtp, http, dns), vedi [[Modello TCP IP#Livello applicazione (livello 4)|livello applicazione TCP/IP]]. Non ancora presenti in [[Protocolli]].
+In TCP/IP ogni applicazione ha il suo protocollo (telnet, ftp, smtp, http, dns), vedi [[Modello TCP IP#Livello applicazione (livello 4)|livello applicazione TCP/IP]].
+- [[Protocolli#TELNET|TELNET]]; [[Protocolli#SMTP e posta elettronica|SMTP]]; [[Protocolli#FTP|FTP]]; [[Protocolli#WWW e HTTP|WWW e HTTP]]; [[Protocolli#Altri applicativi|altri applicativi]]
