@@ -804,6 +804,9 @@ $$
 Se $T_1$ ottiene per prima il lucchetto su $A$, $T_2$ deve attendere finché $T_1$ non lo rilascia; ma $T_1$ lo rilascia solo dopo aver già preso $B$, quindi $T_2$ non può inserirsi tra le due sezioni critiche di $T_1$ e attende anche la fine di $B$. Se tutte le transazioni rispettano questo protocollo, gli effetti dello schedule sono gli stessi di uno schedule seriale. Un caso particolare, ma più pesante, è prendere tutti i lucchetti all'inizio e rilasciarli alla fine.
 
 ## Serializzabilità
+>[!important] Schedule seriale
+>Uno schedule $S$ su $T_1, \dots, T_n$ si dice **seriale** se esegue le transazioni una dopo l'altra, senza interleaving: per un certo ordine $T_{i_1}, \dots, T_{i_n}$, tutte le operazioni di $T_{i_1}$ precedono tutte quelle di $T_{i_2}$, e così via. Con $n$ transazioni ci sono quindi $n!$ schedule seriali possibili.
+
 Generalmente, la proprietà di **serializzabilità** enuncia che:
 
 >[!important] Serializzabilità
@@ -910,10 +913,10 @@ $T_1$ deve venire prima di $T_2$, ma anche $T_2$ prima di $T_1$: non è possibil
 >[!important] Test di conflict serializability
 >Uno schedule è conflict serializable $\iff$ il suo grafo delle precedenze è **aciclico**.
 
-Verificarlo è quindi facile: basta [[Strutture dati#Verifica aciclicità grafi orientati|verificare se il grafo è aciclico]], e il DBMS deve sapere quanto gli costa.
+Verificarlo è quindi facile: basta [[Strutture dati#Verifica aciclicità grafi orientati|verificare se il grafo è aciclico]], con un costo di $O(n+m)$.
 
 >[!attention] AGGIUNTA
->Con $n$ transazioni (nodi) e $m$ archi, l'ordinamento topologico (o una visita in profondità) verifica l'aciclicità in tempo $O(n + m)$, lineare nella dimensione del grafo. A lezione il prof ha solo chiesto il costo, rimandando al corso di Algoritmi.
+>Con $n$ transazioni (nodi) e $m$ archi, l'ordinamento topologico (o una visita in profondità) verifica l'aciclicità in tempo $O(n + m)$, lineare nella dimensione del grafo.
 
 #### Serializzabile ma non conflict serializable
 La conflict serializability è una condizione sufficiente della serializzabilità: ci sono schedule serializzabili che non sono conflict serializable.

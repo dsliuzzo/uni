@@ -2436,9 +2436,11 @@ table.mini td, table.mini th { padding: 2px 6px; min-width: 28px; }
       arcStyle: e => (e === st.enter ? { col: "--green", w: 3, dash: "7 5" } : e === st.leave ? { col: "--red", w: 3.5, dash: "3 4" } : inT.has(e) ? { col: "--red", w: 3.5 } : { col: "--line", w: 1.8 }),
       arcLabel: e => {
         const d = plus.has(e) ? " +δ" : minus.has(e) ? " −δ" : "";
-        if (inT.has(e)) return { t: `${st.f[e].pretty()}${d}`, col: minus.has(e) ? "--orange" : plus.has(e) ? "--green" : "--red" };
+        if (inT.has(e)) return { t: `f=${st.f[e].pretty()}${d}`, col: minus.has(e) ? "--orange" : plus.has(e) ? "--green" : "--red" };
         const c = st.chat[e];
-        return { t: `ĉ=${c.pretty()}${d}`, col: e === st.enter ? "--green" : c.sign() < 0 ? "--red" : "--line" };
+        // arco entrante: il ±δ va sul flusso (0 fuori base), non sul costo ridotto
+        if (d) return { t: `f=${st.f[e] ? st.f[e].pretty() : "0"}${d} (ĉ=${c.pretty()})`, col: "--green" };
+        return { t: `ĉ=${c.pretty()}`, col: e === st.enter ? "--green" : c.sign() < 0 ? "--red" : "--line" };
       },
       nodeNote: v => { const t = divTxt(G.nodes[v].b); return t ? { t, col: "--line" } : null; },
       nodeNote2: v => ({ t: `λ=${st.lam[v].pretty()}`, col: "--purple" }),
