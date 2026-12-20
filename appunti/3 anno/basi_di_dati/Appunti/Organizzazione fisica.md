@@ -126,8 +126,6 @@ all'$i$-esimo trabocco si incrementa $H(k)$ di $i$: se trabocca anche la pagina 
 
 ![[Esercizi Furfaro-agglomerazione-primaria.svg|center|600]]
 
-%% Libro consigliato: A. Albano - costruire sistemi per basi di dati %%
-
 
 ### Trabocco e frammentazione
 Il **trabocco** è un problema perché fa cadere l'accesso ai dati in tempo **costante**.
@@ -841,7 +839,7 @@ Prendo uno schedule e cerco di dimostrare che è serializzabile perché vale una
 >| W(A)              |                   |
 >|                   | W(B)              |
 >
->Questo schedule non è seriale, c'è interleaving. È serializzabile? Le due transazioni agiscono su risorse diverse (per esempio il mio conto corrente e il suo), quindi comunque si intreccino le operazioni il risultato non cambia: va però dimostrato.
+>Questo schedule non è seriale, c'è interleaving. È serializzabile? Le due transazioni agiscono su risorse diverse, quindi comunque si intreccino le operazioni il risultato non cambia: va però dimostrato.
 >- W(A) di $T_1$ si può scambiare con B = B + 5 di $T_2$, che è un'operazione in memoria centrale;
 >- poi W(A) si può scambiare con R(B): leggere $B$ prima o dopo aver scritto $A$ non cambia nulla, visto che $A$ e $B$ sono risorse diverse.
 >
@@ -873,7 +871,8 @@ Due write sulla stessa risorsa sono in conflitto: se una scrive $F$ e l'altra $G
 
 >[!important] Conflict serializable
 >Uno schedule $S$ è **conflict serializable** se $\exists$ uno schedule $S'$ seriale tale che $S \equiv_c S'$ (si legge "$S$ è *conflict equivalent* a $S'$").
->
+
+>[!important] Conflict equivalent
 >Due schedule $S$ e $S'$ sono **conflict equivalent** ($S \equiv_c S'$) se esiste una sequenza di scambi di operazioni **non** in conflitto che, applicata a $S$, restituisce $S'$.
 
 Se $S \equiv_c S'$, ogni scambio preserva il risultato, quindi alla fine $S$ e $S'$ sono anche equivalenti. È però solo una **condizione sufficiente**: ci possono essere schedule equivalenti per cui non esiste una sequenza di scambi di questo tipo.
@@ -952,13 +951,13 @@ Per capire che il secondo è serializzabile bisogna guardare *cosa calcolano* $T
 #### Generazione di schedule conflict serializable
 I DBMS generano schedule conflict serializable grazie al [[Organizzazione fisica#2-Phase Locking|2-Phase Locking]]: le transazioni, al loro interno, chiedono i lucchetti (esclusivi o shared), e acquisizione e rilascio avvengono in due fasi. Appena si comincia a rilasciare i lucchetti non se ne possono più prendere di nuovi.
 
->[!important] Teorema
+>[!info] Teorema
 >Se le transazioni seguono il 2PL $\implies$ qualunque schedule generato dallo scheduler (con il time sharing) è conflict serializable.
 
 #dimostrazione per assurdo, con 3 transazioni (con $n$ si generalizza allo stesso modo).
 Supponiamo per assurdo che lo schedule $S$ non sia conflict serializable: allora il suo grafo delle precedenze ha un **ciclo**. Supponiamo che il ciclo coinvolga $T_1$, $T_2$ e $T_3$ (nello schedule ci possono essere anche altre transazioni, non interessa: basta un ciclo).
 
-![[Organizzazione fisica-2PL-ciclo.svg|center|380]]
+![[Organizzazione fisica-2PL-ciclo.svg|center|442]]
 
 - **$T_1 \to T_2$**: c'è un'operazione di $T_1$ in conflitto con una di $T_2$, sulla stessa risorsa $A$, che la precede (R(A) e W(A), W(A) e R(A) oppure W(A) e W(A)). Siccome si usano i lucchetti, per eseguire la sua operazione $T_2$ deve acquisire il lucchetto su $A$, che $T_1$ deve aver rilasciato prima: $u_{T_1}(A) < l_{T_2}(A)$.
 - **$T_2 \to T_3$**: allo stesso modo, su una risorsa $B$, $T_2$ deve aver rilasciato il lucchetto prima che $T_3$ lo acquisisca: $u_{T_2}(B) < l_{T_3}(B)$.
@@ -972,7 +971,7 @@ Leggendo il primo e l'ultimo termine della catena, in $T_1$ l'`unlock` di $A$ pr
 $$
 u_{T_1}(A) < l_{T_1}(C)
 $$
-È **assurdo**, perché $T_1$ segue il 2PL e non può fare un `lock` dopo un `unlock`. $\blacksquare$
+È **assurdo**, perché $T_1$ segue il 2PL e non può fare un `lock` dopo un `unlock`.
 
 Lo scheduler, quindi, non genera schedule a caso per poi verificare se sono conflict serializable (sarebbe troppo complicato): non ne ha bisogno. Le transazioni usano i lucchetti con la politica 2PL, e lo scheduler, applicando il time sharing e rispettando i lucchetti, non potrà mai generare schedule che non siano conflict serializable.
 
@@ -996,7 +995,7 @@ L'idea è allora allargare la classe degli schedule conflict serializable, cerca
 >[!important] View serializable
 >Uno schedule $S$ è **view serializable** se $\exists$ uno schedule $S'$ seriale tale che $S \equiv_v S'$ ("$S$ è *view equivalent* a $S'$").
 
->[!important] View equivalenza
+>[!important] View equivalent
 >Due schedule $S$ ed $S'$ sono **view equivalent** se:
 >1. $\forall$ risorsa $A$, l'insieme delle transazioni che leggono il valore **iniziale** di $A$ in $S$ è uguale a quello in $S'$;
 >2. $\forall$ risorsa $A$, se in $S$ la transazione $T_i$ legge il valore di $A$ scritto da $T_j$, allora anche in $S'$ $T_i$ legge il valore di $A$ scritto da $T_j$;
